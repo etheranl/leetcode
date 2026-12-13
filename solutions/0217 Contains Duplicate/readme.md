@@ -1,1 +1,0 @@
-We can use the non-repeat feature of Set,and compare `Set.size()` and `num.length`.If two value is not equal, mean there are repeat elements.

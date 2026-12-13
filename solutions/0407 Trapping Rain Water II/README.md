@@ -1,0 +1,180 @@
+# [407. 接雨水 II (Trapping Rain Water II)](https://leetcode.cn/problems/trapping-rain-water-ii/description/)
+
+> **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`广度优先搜索`、`数组`、`矩阵`、`堆（优先队列）`
+>
+> [力扣中文题面](https://leetcode.cn/problems/trapping-rain-water-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/trapping-rain-water-ii/description/) · [源码文件](./407%20Trapping%20Rain%20Water%20II.js)
+
+## 题目描述
+
+<p>给你一个&nbsp;<code>m x n</code>&nbsp;的矩阵，其中的值均为非负整数，代表二维高度图每个单元的高度，请计算图中形状最多能接多少体积的雨水。</p>
+
+<p>&nbsp;</p>
+
+<p><strong>示例 1:</strong></p>
+
+<p><img alt="" src="./images/trap1-3d.jpg" /></p>
+
+<pre>
+<strong>输入:</strong> heightMap = [[1,4,3,1,3,2],[3,2,1,3,2,4],[2,3,3,2,3,1]]
+<strong>输出:</strong> 4
+<strong>解释:</strong> 下雨后，雨水将会被上图蓝色的方块中。总的接雨水量为1+2+1=4。
+</pre>
+
+<p><strong>示例&nbsp;2:</strong></p>
+
+<p><img alt="" src="./images/trap2-3d.jpg" /></p>
+
+<pre>
+<strong>输入:</strong> heightMap = [[3,3,3,3,3],[3,2,2,2,3],[3,2,1,2,3],[3,2,2,2,3],[3,3,3,3,3]]
+<strong>输出:</strong> 10
+</pre>
+
+<p>&nbsp;</p>
+
+<p><strong>提示:</strong></p>
+
+<ul>
+	<li><code>m == heightMap.length</code></li>
+	<li><code>n == heightMap[i].length</code></li>
+	<li><code>1 &lt;= m, n &lt;= 200</code></li>
+	<li><code>0 &lt;= heightMap[i][j] &lt;= 2 * 10<sup>4</sup></code></li>
+</ul>
+
+<p>&nbsp;</p>
+
+## 解题思路（中文）
+
+### 方法一：优先队列（小根堆）
+
+> **思考**
+>
+> 一维接雨水可用左右最高柱，二维无法用两根指针。水从边界溢出，某格最终水位由「从边界进入的最低瓶颈」决定。
+>
+> 把边界高度放入小根堆并向内扩展：弹出当前最低围栏 $h$，邻格若更矮则积 $h-\textit{height}$，再以 $\max(h,\textit{height})$ 作为新围栏入堆。
+>
+> 小根堆保证先处理最矮瓶颈，水位单调不降，每个格子只入堆一次。
+
+接雨水问题的变种，由于矩阵的边界上的高度是确定的，因此可以将矩阵的边界上的高度加入优先队列，然后从优先队列中取出最小的高度，然后将其四周的高度与其比较，如果四周的高度小于当前高度，则可以接雨水，接雨水的体积为当前高度减去四周的高度，然后将较大的高度加入优先队列，重复上述过程，直到优先队列为空。
+
+时间复杂度 $O(mn \log (mn))$，空间复杂度 $O(mn)$。其中 $m$ 和 $n$ 分别为矩阵的行数和列数。
+
+## Solution Explanation (English)
+
+### Solution 1: Priority Queue (Min Heap)
+
+> **Thinking**
+>
+> The 1-D two-pointer argument does not extend to a matrix. Water escapes over the boundary, so a cell's water level is the lowest bottleneck on a path from the border.
+>
+> Push every border height into a min-heap and grow inward. Pop the lowest wall $h$; a shorter neighbor traps $h-\textit{height}$ and re-enters with wall $\max(h,\textit{height})$.
+>
+> The heap always expands from the current lowest rim, so water levels never decrease and each cell is pushed once.
+
+This is a variant of the trapping rain water problem. Since the heights on the matrix boundaries are fixed, we can add these boundary heights to a priority queue. Then, we repeatedly take out the minimum height from the priority queue and compare it with the heights of its four adjacent cells. If an adjacent cell's height is less than the current height, we can trap water there. The volume of trapped water is the difference between the current height and the adjacent height. We then add the larger height back to the priority queue and repeat this process until the priority queue is empty.
+
+The time complexity is $O(mn \log (mn))$, and the space complexity is $O(mn)$, where $m$ and $n$ are the number of rows and columns in the matrix, respectively.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["输入二维高度矩阵 heightMap"]) --> A["将四周边界格子入小根堆并标记已访问"]
+    A --> B{"小根堆是否非空?"}
+    B -->|"否"| Z(["返回累计接水总量"])
+    B -->|"是"| C["弹出当前最低围栏 (h, r, c)"]
+    C --> D["遍历四邻格，跳过越界或已访问格"]
+    D --> E["累加储水 max(0, h - nh) 并以 max(h, nh) 入堆"]
+    E --> B
+```
+
+## 代码实现 / Implementation
+
+> 源码：[407 Trapping Rain Water II.js](./407%20Trapping%20Rain%20Water%20II.js)
+
+```javascript
+/**
+ * @desc see:https://leetcode.com/problems/trapping-rain-water-ii/description/
+ */
+
+/**
+ * @param {number[][]} heightMap
+ * @return {number}
+ */
+var trapRainWater = function (heightMap) {
+  const m = heightMap.length, n = heightMap[0].length;
+  if (m < 3 || n < 3) return 0;
+  const seen = Array.from({ length: m }, () => new Array(n).fill(false));
+  const heap = new Heap((a, b) => a[0] - b[0]);
+  for (let r = 0; r < m; r++) {
+    for (let c = 0; c < n; c++) {
+      if (r === 0 || c === 0 || r === m - 1 || c === n - 1) {
+        heap.push([heightMap[r][c], r, c]);
+        seen[r][c] = true;
+      }
+    }
+  }
+  let water = 0;
+  while (heap.size) {
+    const [h, r, c] = heap.pop();
+    for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nr = r + dr, nc = c + dc;
+      if (nr < 0 || nc < 0 || nr >= m || nc >= n || seen[nr][nc]) continue;
+      seen[nr][nc] = true;
+      water += Math.max(0, h - heightMap[nr][nc]);
+      heap.push([Math.max(h, heightMap[nr][nc]), nr, nc]);
+    }
+  }
+  return water;
+};
+
+class Heap {
+  constructor(compare) {
+    this.items = [];
+    this.compare = compare;
+  }
+
+  get size() {
+    return this.items.length;
+  }
+
+  peek() {
+    return this.items[0];
+  }
+
+  push(value) {
+    const items = this.items;
+    let i = items.push(value) - 1;
+    while (i > 0) {
+      const parent = (i - 1) >> 1;
+      if (this.compare(items[i], items[parent]) >= 0) break;
+      [items[i], items[parent]] = [items[parent], items[i]];
+      i = parent;
+    }
+  }
+
+  pop() {
+    const items = this.items, top = items[0], last = items.pop();
+    if (items.length) {
+      items[0] = last;
+      let i = 0;
+      while (true) {
+        const l = 2 * i + 1, r = l + 1;
+        let best = i;
+        if (l < items.length && this.compare(items[l], items[best]) < 0) best = l;
+        if (r < items.length && this.compare(items[r], items[best]) < 0) best = r;
+        if (best === i) break;
+        [items[i], items[best]] = [items[best], items[i]];
+        i = best;
+      }
+    }
+    return top;
+  }
+}
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目来源：[力扣中文 #407](https://leetcode.cn/problems/trapping-rain-water-ii/description/) · [LeetCode #407](https://leetcode.com/problems/trapping-rain-water-ii/description/)。

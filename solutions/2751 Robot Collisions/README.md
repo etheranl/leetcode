@@ -1,0 +1,180 @@
+# [2751. 机器人碰撞 (Robot Collisions)](https://leetcode.cn/problems/robot-collisions/description/)
+
+> **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`排序`、`模拟`
+>
+> [力扣中文题面](https://leetcode.cn/problems/robot-collisions/description/) · [LeetCode 英文题面](https://leetcode.com/problems/robot-collisions/description/) · [源码文件](./2751%20Robot%20Collisions.js)
+
+## 题目描述
+
+<p>现有 <code>n</code> 个机器人，编号从 <strong>1</strong> 开始，每个机器人包含在路线上的位置、健康度和移动方向。</p>
+
+<p>给你下标从 <strong>0</strong> 开始的两个整数数组 <code>positions</code>、<code>healths</code> 和一个字符串 <code>directions</code>（<code>directions[i]</code> 为 <strong>'L'</strong> 表示 <strong>向左</strong> 或 <strong>'R'</strong> 表示 <strong>向右</strong>）。 <code>positions</code> 中的所有整数 <strong>互不相同</strong> 。</p>
+
+<p>所有机器人以 <strong>相同速度</strong> <strong>同时</strong> 沿给定方向在路线上移动。如果两个机器人移动到相同位置，则会发生 <strong>碰撞</strong> 。</p>
+
+<p>如果两个机器人发生碰撞，则将 <strong>健康度较低</strong> 的机器人从路线中 <strong>移除</strong> ，并且另一个机器人的健康度 <strong>减少 1</strong> 。幸存下来的机器人将会继续沿着与之前 <strong>相同</strong> 的方向前进。如果两个机器人的健康度相同，则将二者都从路线中移除。</p>
+
+<p>请你确定全部碰撞后幸存下的所有机器人的 <strong>健康度</strong> ，并按照原来机器人编号的顺序排列。即机器人 1 （如果幸存）的最终健康度，机器人 2 （如果幸存）的最终健康度等。 如果不存在幸存的机器人，则返回空数组。</p>
+
+<p>在不再发生任何碰撞后，请你以数组形式，返回所有剩余机器人的健康度（按机器人输入中的编号顺序）。</p>
+
+<p><strong>注意：</strong>位置&nbsp; <code>positions</code> 可能是乱序的。</p>
+
+<p>&nbsp;</p>
+
+<p><strong>示例 1：</strong></p>
+
+<p><img height="169" src="./images/image-20230516011718-12.png" width="808" /></p>
+
+<pre>
+<strong>输入：</strong>positions = [5,4,3,2,1], healths = [2,17,9,15,10], directions = "RRRRR"
+<strong>输出：</strong>[2,17,9,15,10]
+<strong>解释：</strong>在本例中不存在碰撞，因为所有机器人向同一方向移动。所以，从第一个机器人开始依序返回健康度，[2, 17, 9, 15, 10] 。
+</pre>
+
+<p><strong>示例 2：</strong></p>
+
+<p><img height="176" src="./images/image-20230516004433-7.png" width="717" /></p>
+
+<pre>
+<strong>输入：</strong>positions = [3,5,2,6], healths = [10,10,15,12], directions = "RLRL"
+<strong>输出：</strong>[14]
+<strong>解释：</strong>本例中发生 2 次碰撞。首先，机器人 1 和机器人 2 将会碰撞，因为二者健康度相同，二者都将被从路线中移除。接下来，机器人 3 和机器人 4 将会发生碰撞，由于机器人 4 的健康度更小，则它会被移除，而机器人 3 的健康度变为 15 - 1 = 14 。仅剩机器人 3 ，所以返回 [14] 。
+</pre>
+
+<p><strong>示例 3：</strong></p>
+
+<p><img height="172" src="./images/image-20230516005114-9.png" width="732" /></p>
+
+<pre>
+<strong>输入：</strong>positions = [1,2,5,6], healths = [10,10,11,11], directions = "RLRL"
+<strong>输出：</strong>[]
+<strong>解释：</strong>机器人 1 和机器人 2 将会碰撞，因为二者健康度相同，二者都将被从路线中移除。机器人 3 和机器人 4 将会碰撞，因为二者健康度相同，二者都将被从路线中移除。所以返回空数组 [] 。</pre>
+
+<p>&nbsp;</p>
+
+<p><strong>提示：</strong></p>
+
+<ul>
+	<li><code>1 &lt;= positions.length == healths.length == directions.length == n &lt;= 10<sup>5</sup></code></li>
+	<li><code>1 &lt;= positions[i], healths[i] &lt;= 10<sup>9</sup></code></li>
+	<li><code>directions[i] == 'L'</code> 或 <code>directions[i] == 'R'</code></li>
+	<li><code>positions</code> 中的所有值互不相同</li>
+</ul>
+
+## 解题思路（中文）
+
+### 方法一：栈模拟
+
+> **思考**
+>
+> 同一直线上的机器人相向碰撞，健康度较小者消失、较大者减一，相同则同归于尽，求按原顺序剩下的健康度。按时间模拟碰撞需要处理多对相遇，坐标范围大。
+>
+> 按位置排序后，向右者入栈，向左者与栈顶连续对撞，直到自身消失或栈中不再有向右者。存活者按原下标筛出健康度仍为正的项。
+
+我们首先将机器人按照位置从小到大排序，用一个数组 $\textit{idx}$ 存储排序后的机器人编号。然后我们使用一个栈来模拟碰撞过程：
+
+1. 从左到右遍历 $\textit{idx}$ 中的机器人编号 $i$，如果 $\textit{directions}[i]$ 是向右移动，则将 $i$ 入栈。
+2. 如果 $\textit{directions}[i]$ 是向左移动，则与栈顶的向右移动的机器人发生碰撞，直到栈为空或当前机器人被移除。
+    - 如果栈顶机器人健康度大于当前机器人，则当前机器人被移除，栈顶机器人健康度减 1。
+    - 如果栈顶机器人健康度小于当前机器人，则栈顶机器人被移除，当前机器人健康度减 1，并继续与新的栈顶机器人发生碰撞。
+    - 如果两者健康度相同，则两者都被移除。
+
+最后我们返回所有健康度大于 0 的机器人健康度。
+
+时间复杂度 $O(n \log n)$，空间复杂度 $O(n)$。其中 $n$ 是机器人的数量。
+
+## Solution Explanation (English)
+
+### Approach 1: Stack Simulation
+
+> **Thinking**
+>
+> Robots on a line collide head-on: the weaker is removed, the stronger loses one health, and equal health removes both. We must report remaining healths in the original order. Simulating by time needs every meeting, and positions are large.
+>
+> Sort by position. Right-moving robots go on a stack; a left-moving one fights the top until it dies or the stack has no right-mover. Survivors are the original indices whose health stayed positive.
+
+We first sort the robots by position in ascending order, storing the sorted robot indices in an array $\textit{idx}$. We then use a stack to simulate the collision process:
+
+1. Traverse the robot indices $i$ in $\textit{idx}$ from left to right. If $\textit{directions}[i]$ is moving right, push $i$ onto the stack.
+2. If $\textit{directions}[i]$ is moving left, it collides with the right-moving robot at the top of the stack, until the stack is empty or the current robot is removed.
+    - If the top robot's health is greater than the current robot's, the current robot is removed and the top robot's health decreases by 1.
+    - If the top robot's health is less than the current robot's, the top robot is removed, the current robot's health decreases by 1, and the current robot continues to collide with the new top robot.
+    - If both have equal health, both are removed.
+
+Finally, we return the health values of all robots with health greater than 0.
+
+The time complexity is $O(n \log n)$, and the space complexity is $O(n)$, where $n$ is the number of robots.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["输入 positions, healths, directions"]) --> A["按 positions 升序排列机器人下标 idx"]
+    A --> B["初始化空栈 stk，依次扫描排序后的机器人 i"]
+    B --> C{"方向为 'R'?"}
+    C -->|"是"| D["下标 i 入栈"]
+    C -->|"否"| E{"栈非空且健康度未耗尽?"}
+    E -->|"是"| F["与栈顶比较健康度：较小者淘汰，较大者减 1，等则同归于尽"]
+    F --> E
+    E -->|"否"| G{"是否处理完所有机器人?"}
+    D --> G
+    G -->|"否"| B
+    G -->|"是"| Z(["按原下标收集健康度大于 0 的存活者"])
+```
+
+## 代码实现 / Implementation
+
+> 源码：[2751 Robot Collisions.js](./2751%20Robot%20Collisions.js)
+
+```javascript
+/**
+ * @desc see:https://leetcode.com/problems/robot-collisions/description/
+ */
+
+/**
+ * @param {number[]} positions
+ * @param {number[]} healths
+ * @param {string} directions
+ * @return {number[]}
+ */
+var survivedRobotsHealths = function (positions, healths, directions) {
+    const n = positions.length;
+    const idx = Array.from({ length: n }, (_, i) => i).sort((a, b) => positions[a] - positions[b]);
+
+    const stk = [];
+
+    for (const i of idx) {
+        if (directions[i] === 'R') {
+            stk.push(i);
+            continue;
+        }
+
+        while (stk.length && healths[i] > 0) {
+            const j = stk[stk.length - 1];
+
+            if (healths[j] > healths[i]) {
+                healths[j]--;
+                healths[i] = 0;
+            } else if (healths[j] < healths[i]) {
+                healths[i]--;
+                healths[j] = 0;
+                stk.pop();
+            } else {
+                healths[i] = healths[j] = 0;
+                stk.pop();
+                break;
+            }
+        }
+    }
+
+    return healths.filter(h => h > 0);
+};
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目来源：[力扣中文 #2751](https://leetcode.cn/problems/robot-collisions/description/) · [LeetCode #2751](https://leetcode.com/problems/robot-collisions/description/)。

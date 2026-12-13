@@ -1,0 +1,155 @@
+# [3687. 图书馆逾期罚款计算器 (Library Late Fee Calculator) 🔒](https://leetcode.cn/problems/library-late-fee-calculator/description/)
+
+> **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`模拟`
+>
+> [力扣中文题面](https://leetcode.cn/problems/library-late-fee-calculator/description/) · [LeetCode 英文题面](https://leetcode.com/problems/library-late-fee-calculator/description/) · [源码文件](./3687%20Library%20Late%20Fee%20Calculator.js)
+
+## 题目描述
+
+<p>给定一个整数数组&nbsp;<code>daysLate</code>，其中&nbsp;<code>daysLate[i]</code>&nbsp;表示第&nbsp;<code>i</code>&nbsp;书的归还日期晚了几天。</p>
+
+<p>罚款计算如下：</p>
+
+<ul>
+	<li>如果&nbsp;<code>daysLate[i] == 1</code>，罚款为 1。</li>
+	<li>如果&nbsp;<code>2 &lt;= daysLate[i] &lt;= 5</code>，罚款为&nbsp;<code>2 * daysLate[i]</code>。</li>
+	<li>如果&nbsp;<code>daysLate[i] &gt; 5</code>，罚款为&nbsp;<code>3 * daysLate[i]</code>。</li>
+</ul>
+
+<p>返回所有书的总罚款。</p>
+
+<p>&nbsp;</p>
+
+<p><strong class="example">示例&nbsp;1：</strong></p>
+
+<div class="example-block">
+<p><span class="example-io"><b>输入：</b>daysLate = [5,1,7]</span></p>
+
+<p><span class="example-io"><b>输入：</b>32</span></p>
+
+<p><strong>解释：</strong></p>
+
+<ul>
+	<li><code>daysLate[0] = 5</code>：罚款是&nbsp;<code>2 * daysLate[0] = 2 * 5 = 10</code>。</li>
+	<li><code>daysLate[1] = 1</code>：罚款是&nbsp;<code>1</code>。</li>
+	<li><code>daysLate[2] = 7</code>：罚款是&nbsp;<code>3 * daysLate[2] = 3 * 7 = 21</code>。</li>
+	<li>因此，总罚款为&nbsp;<code>10 + 1 + 21 = 32</code>。</li>
+</ul>
+</div>
+
+<p><strong class="example">示例 2：</strong></p>
+
+<div class="example-block">
+<p><span class="example-io"><b>输入：</b>daysLate = [1,1]</span></p>
+
+<p><span class="example-io"><b>输出：</b>2</span></p>
+
+<p><strong>解释：</strong></p>
+
+<ul>
+	<li><code>daysLate[0] = 1</code>：罚款为&nbsp;<code>1</code>。</li>
+	<li><code>daysLate[1] = 1</code>：罚款为&nbsp;<code>1</code>。</li>
+	<li>因此，总罚款为&nbsp;<code>1 + 1 = 2</code>。</li>
+</ul>
+</div>
+
+<p>&nbsp;</p>
+
+<p><strong>提示：</strong></p>
+
+<ul>
+	<li><code>1 &lt;= daysLate.length &lt;= 100</code></li>
+	<li><code>1 &lt;= daysLate[i] &lt;= 100</code></li>
+</ul>
+
+## 解题思路（中文）
+
+### 方法一：模拟
+
+> **思考**
+>
+> 罚款按逾期天数分段： $1$ 天为 $1$， $2\ldots 5$ 天为 $2x$，更长为 $3x$。各项独立，求和即可。
+>
+> 函数 $f$ 实现三段，对 $\textit{daysLate}$ 映射累加。 $n\le 100$，无需额外结构。
+
+我们定义一个函数 $f(x)$ 来计算每本书的罚款：
+
+$$
+f(x) = \begin{cases}
+1 & x = 1 \\
+2x & 2 \leq x \leq 5 \\
+3x & x > 5
+\end{cases}
+$$
+
+然后我们对数组 $\textit{daysLate}$ 中的每个元素 $x$ 计算 $f(x)$ 并累加得到总罚款。
+
+时间复杂度 $O(n)$，空间复杂度 $O(1)$。其中 $n$ 是数组 $\textit{daysLate}$ 的长度。
+
+## Solution Explanation (English)
+
+### Solution 1: Simulation
+
+> **Thinking**
+>
+> The fee is piecewise in the number of late days: $1$ for one day, $2x$ for $2\ldots 5$, and $3x$ beyond. Items are independent.
+>
+> A helper $f$ implements the three branches and is summed over $\textit{daysLate}$. $n\le 100$ needs no extra structure.
+
+We define a function $f(x)$ to calculate the late fee for each book:
+
+$$
+f(x) = \begin{cases}
+1 & x = 1 \\
+2x & 2 \leq x \leq 5 \\
+3x & x > 5
+\end{cases}
+$$
+
+Then, for each element $x$ in the array $\textit{daysLate}$, we compute $f(x)$ and sum them up to get the total late fee.
+
+The time complexity is $O(n)$, and the space complexity is $O(1)$, where $n$ is the length of the array $\textit{daysLate}$.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["输入逾期天数数组 daysLate"]) --> A["遍历每个天数 x"]
+    A --> B{"x 等于 1?"}
+    B -->|"是"| C["累加罚款 1"]
+    B -->|"否"| D{"x 大于 5?"}
+    D -->|"是"| E["累加罚款 3 × x"]
+    D -->|"否"| F["累加罚款 2 × x"]
+    C --> Z(["遍历结束返回总罚款"])
+    E --> Z
+    F --> Z
+```
+
+## 代码实现 / Implementation
+
+> 源码：[3687 Library Late Fee Calculator.js](./3687%20Library%20Late%20Fee%20Calculator.js)
+
+```javascript
+/**
+ * @desc see:https://leetcode.com/problems/library-late-fee-calculator/description/
+ */
+
+function lateFee(daysLate) {
+    const f = (x)=>{
+        if (x === 1) {
+            return 1;
+        } else if (x > 5) {
+            return 3 * x;
+        }
+        return 2 * x;
+    };
+    return daysLate.reduce((acc, days)=>acc + f(days), 0);
+}
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目来源：[力扣中文 #3687](https://leetcode.cn/problems/library-late-fee-calculator/description/) · [LeetCode #3687](https://leetcode.com/problems/library-late-fee-calculator/description/)。

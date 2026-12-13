@@ -1,0 +1,25 @@
+/**
+ * @desc see:https://leetcode.com/problems/most-frequent-even-element/description/
+ */
+
+/**
+ * @param {number[]} nums
+ * @return {number}
+ */
+function mostFrequentEven(nums) {
+    const cnt = new Map();
+    for (const x of nums){
+        if (x % 2 === 0) {
+            cnt.set(x, (cnt.get(x) ?? 0) + 1);
+        }
+    }
+    let ans = -1;
+    let mx = 0;
+    for (const [x, v] of cnt){
+        if (mx < v || mx === v && ans > x) {
+            ans = x;
+            mx = v;
+        }
+    }
+    return ans;
+}

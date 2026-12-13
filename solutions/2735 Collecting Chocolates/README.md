@@ -1,0 +1,169 @@
+# [2735. 收集巧克力 (Collecting Chocolates)](https://leetcode.cn/problems/collecting-chocolates/description/)
+
+> **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`枚举`
+>
+> [力扣中文题面](https://leetcode.cn/problems/collecting-chocolates/description/) · [LeetCode 英文题面](https://leetcode.com/problems/collecting-chocolates/description/) · [源码文件](./2735%20Collecting%20Chocolates.js)
+
+## 题目描述
+
+<p>给你一个长度为 <code>n</code>、下标从 <strong>0</strong> 开始的整数数组 <code>nums</code>，<code>nums[i]</code> 表示收集位于下标 <code>i</code> 处的巧克力成本。每个巧克力都对应一个不同的类型，最初，位于下标 <code>i</code> 的巧克力就对应第 <code>i</code> 个类型。</p>
+
+<p>在一步操作中，你可以用成本 <code>x</code> 执行下述行为：</p>
+
+<ul>
+	<li>同时修改所有巧克力的类型，将巧克力的类型&nbsp;<code>i<sup>th</sup></code>&nbsp;修改为类型&nbsp;<code>((i + 1) mod n)<sup>th</sup></code>。</li>
+</ul>
+
+<p>假设你可以执行任意次操作，请返回收集所有类型巧克力所需的最小成本。</p>
+
+<p>&nbsp;</p>
+
+<p><strong>示例 1：</strong></p>
+
+<pre>
+<strong>输入：</strong>nums = [20,1,15], x = 5
+<strong>输出：</strong>13
+<strong>解释：</strong>最开始，巧克力的类型分别是 [0,1,2] 。我们可以用成本 1 购买第 1 个类型的巧克力。
+接着，我们用成本 5 执行一次操作，巧克力的类型变更为 [1,2,0] 。我们可以用成本 1 购买第 2 个类型的巧克力。
+然后，我们用成本 5 执行一次操作，巧克力的类型变更为 [2,0,1] 。我们可以用成本 1 购买第 0 个类型的巧克力。
+因此，收集所有类型的巧克力需要的总成本是 (1 + 5 + 1 + 5 + 1) = 13 。可以证明这是一种最优方案。
+</pre>
+
+<p><strong>示例 2：</strong></p>
+
+<pre>
+<strong>输入：</strong>nums = [1,2,3], x = 4
+<strong>输出：</strong>6
+<strong>解释：</strong>我们将会按最初的成本收集全部三个类型的巧克力，而不需执行任何操作。因此，收集所有类型的巧克力需要的总成本是 1 + 2 + 3 = 6 。
+</pre>
+
+<p>&nbsp;</p>
+
+<p><strong>提示：</strong></p>
+
+<ul>
+	<li><code>1 &lt;= nums.length &lt;= 1000</code></li>
+	<li><code>1 &lt;= nums[i] &lt;= 10<sup>9</sup></code></li>
+	<li><code>1 &lt;= x &lt;= 10<sup>9</sup></code></li>
+</ul>
+
+## 解题思路（中文）
+
+### 方法一：枚举
+
+> **思考**
+>
+> 买第 $i$ 种巧克力的花费是环形左移若干次后该位置见过的最小值，每次左移另付 $x$。枚举每种糖的购买时机互相耦合，直接搜索不可行。
+>
+> 全局左移次数 $j$ 对所有种类相同，且 $j\ge n$ 不会再降低购买价。预处理 $f[i][j]$ 为第 $i$ 种糖在至多 $j$ 次左移下的最低价，再枚举 $j$ 取 $\sum_i f[i][j]+x\cdot j$ 的最小。
+
+我们考虑枚举操作的次数，定义 $f[i][j]$ 表示第 $i$ 个巧克力进行了 $j$ 次操作后的最小成本。
+
+对于第 $i$ 个巧克力：
+
+- 如果 $j = 0$，即没有进行操作，那么 $f[i][j] = \textit{nums}[i]$；
+- 如果 $0 \lt j \leq n-1$，那么它的最小成本就是下标范围为 $[i,.. (i - j + n) \bmod n]$ 的最小成本，即 $f[i][j] = \min\{\textit{nums}[i], \textit{nums}[i - 1], \cdots, \textit{nums}[(i - j + n) \bmod n]\}$，或者可以写成 $f[i][j] = \min\{f[i][j - 1], \textit{nums}[(i - j + n) \bmod n]\}$。
+- 如果 $j \ge n$，由于当 $j = n - 1$ 时，已经覆盖了所有最小成本，如果 $j$ 继续增大，那么最小成本不会再变化，但是操作次数的增加却会导致最终的成本增加，因此，我们不需要考虑 $j \ge n$ 的情况。
+
+综上，我们可以得到状态转移方程：
+
+$$
+f[i][j] =
+\begin{cases}
+\textit{nums}[i] ,& j = 0 \\
+\min(f[i][j - 1], \textit{nums}[(i - j + n) \bmod n]) ,& 0 \lt j \leq n - 1
+\end{cases}
+$$
+
+最后，我们只需要枚举操作的次数 $j$，计算出每种操作次数下的最小成本，取最小值即可。即答案为 $\min\limits_{0 \leq j \leq n - 1} \sum\limits_{i = 0}^{n - 1} f[i][j] + x \times j$。
+
+时间复杂度 $O(n^2)$，空间复杂度 $O(n^2)$。其中 $n$ 为数组 $\textit{nums}$ 的长度。
+
+## Solution Explanation (English)
+
+### Solution 1: Enumeration
+
+> **Thinking**
+>
+> Chocolate $i$ costs the minimum value seen at that index after some cyclic left shifts, and each shift costs $x$. Searching a separate shift time per type is coupled and intractable.
+>
+> The number of shifts $j$ is global, and $j\ge n$ cannot lower any buy price. Let $f[i][j]$ be the cheapest price of type $i$ after at most $j$ shifts, then minimize $\sum_i f[i][j]+x\cdot j$ over $j$.
+
+We consider enumerating the number of operations, and define $f[i][j]$ as the minimum cost after the $i$-th chocolate has undergone $j$ operations.
+
+For the $i$-th chocolate:
+
+- If $j = 0$, i.e., no operation is performed, then $f[i][j] = \textit{nums}[i]$.
+- If $0 < j \leq n-1$, its minimum cost is the minimum cost within the index range $[i,.. (i - j + n) \bmod n]$, i.e., $f[i][j] = \min\{\textit{nums}[i], \textit{nums}[i - 1], \cdots, \textit{nums}[(i - j + n) \bmod n]\}$, or it can be written as $f[i][j] = \min\{f[i][j - 1], \textit{nums}[(i - j + n) \bmod n]\}$.
+- If $j \ge n$, since when $j = n - 1$, all minimum costs have been covered, if $j$ continues to increase, the minimum cost will not change, but the increase in the number of operations will lead to an increase in the final cost, so we do not need to consider the case where $j \ge n$.
+
+In summary, we can get the state transition equation:
+
+$$
+f[i][j] =
+\begin{cases}
+\textit{nums}[i] ,& j = 0 \\
+\min(f[i][j - 1], \textit{nums}[(i - j + n) \bmod n]) ,& 0 \lt j \leq n - 1
+\end{cases}
+$$
+
+Finally, we only need to enumerate the number of operations $j$, calculate the minimum cost under each number of operations, and take the minimum value. That is, the answer is $\min\limits_{0 \leq j \leq n - 1} \sum\limits_{i = 0}^{n - 1} f[i][j] + x \times j$.
+
+The time complexity is $O(n^2)$, and the space complexity is $O(n^2)$, where $n$ is the length of the array $\textit{nums}$.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["输入价格数组 nums 与操作费 x"]) --> A["预处理 f[i][j]：第 i 种糖左移至多 j 次最低价"]
+    A --> B["枚举全局左移次数 j = 0..n-1"]
+    B --> C["计算总花费 sum_i f[i][j] + j × x"]
+    C --> D["用总花费更新最小值 ans"]
+    D --> E{"j 是否枚举完毕?"}
+    E -->|"否"| B
+    E -->|"是"| Z(["返回最小总成本 ans"])
+```
+
+## 代码实现 / Implementation
+
+> 源码：[2735 Collecting Chocolates.js](./2735%20Collecting%20Chocolates.js)
+
+```javascript
+/**
+ * @desc see:https://leetcode.com/problems/collecting-chocolates/description/
+ */
+
+/**
+ * @param {number[]} nums
+ * @param {number} x
+ * @return {number}
+ */
+function minCost(nums, x) {
+    const n = nums.length;
+    const f = Array.from({
+        length: n
+    }, ()=>Array(n).fill(0));
+    for(let i = 0; i < n; ++i){
+        f[i][0] = nums[i];
+        for(let j = 1; j < n; ++j){
+            f[i][j] = Math.min(f[i][j - 1], nums[(i - j + n) % n]);
+        }
+    }
+    let ans = Infinity;
+    for(let j = 0; j < n; ++j){
+        let cost = x * j;
+        for(let i = 0; i < n; ++i){
+            cost += f[i][j];
+        }
+        ans = Math.min(ans, cost);
+    }
+    return ans;
+}
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目来源：[力扣中文 #2735](https://leetcode.cn/problems/collecting-chocolates/description/) · [LeetCode #2735](https://leetcode.com/problems/collecting-chocolates/description/)。

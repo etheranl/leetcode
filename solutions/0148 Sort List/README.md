@@ -1,0 +1,146 @@
+# [148. 排序链表 (Sort List)](https://leetcode.cn/problems/sort-list/description/)
+
+> **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`链表`、`双指针`、`分治`、`排序`、`归并排序`
+>
+> [力扣中文题面](https://leetcode.cn/problems/sort-list/description/) · [LeetCode 英文题面](https://leetcode.com/problems/sort-list/description/) · [源码文件](./148%20Sort%20List.js)
+
+## 题目描述
+
+<p>给你链表的头结点&nbsp;<code>head</code>&nbsp;，请将其按 <strong>升序</strong> 排列并返回 <strong>排序后的链表</strong> 。</p>
+
+<ul>
+</ul>
+
+<p>&nbsp;</p>
+
+<p><strong>示例 1：</strong></p>
+<img alt="" src="./images/sort_list_1.jpg" style="width: 450px;" />
+<pre>
+<b>输入：</b>head = [4,2,1,3]
+<b>输出：</b>[1,2,3,4]
+</pre>
+
+<p><strong>示例 2：</strong></p>
+<img alt="" src="./images/sort_list_2.jpg" style="width: 550px;" />
+<pre>
+<b>输入：</b>head = [-1,5,3,4,0]
+<b>输出：</b>[-1,0,3,4,5]
+</pre>
+
+<p><strong>示例 3：</strong></p>
+
+<pre>
+<b>输入：</b>head = []
+<b>输出：</b>[]
+</pre>
+
+<p>&nbsp;</p>
+
+<p><b>提示：</b></p>
+
+<ul>
+	<li>链表中节点的数目在范围&nbsp;<code>[0, 5 * 10<sup>4</sup>]</code>&nbsp;内</li>
+	<li><code>-10<sup>5</sup>&nbsp;&lt;= Node.val &lt;= 10<sup>5</sup></code></li>
+</ul>
+
+<p>&nbsp;</p>
+
+<p><b>进阶：</b>你可以在&nbsp;<code>O(n&nbsp;log&nbsp;n)</code> 时间复杂度和常数级空间复杂度下，对链表进行排序吗？</p>
+
+## 解题思路（中文）
+
+### 方法一：归并排序
+
+> **思考**
+>
+> 链表排序，进阶要求 $O(n \log n)$ 时间、常数空间。随机访问缺失，快排交换不方便； $n\le 5\times 10^4$。归并只需要顺序访问：快慢指针断开中点，递归排序两半再线性合并。递归栈是 $O(\log n)$，满足时间要求。
+
+我们可以用归并排序的思想来解决。
+
+首先，我们利用快慢指针找到链表的中点，将链表从中点处断开，形成两个独立的子链表 $\textit{l1}$ 和 $\textit{l2}$。
+
+然后，我们递归地对 $\textit{l1}$ 和 $\textit{l2}$ 进行排序，最后将 $\textit{l1}$ 和 $\textit{l2}$ 合并为一个有序链表。
+
+时间复杂度 $O(n \log n)$，空间复杂度 $O(\log n)$。其中 $n$ 是链表的长度。
+
+## Solution Explanation (English)
+
+### Solution 1: Merge Sort
+
+> **Thinking**
+>
+> Sort a list; the follow-up wants $O(n \log n)$ time and constant extra space. There is no random access, so quicksort swaps are awkward. $n\le 5\times 10^4$. Merge sort only needs sequential scans: split at the midpoint, sort both halves, merge. The recursion stack is $O(\log n)$.
+
+We can use the merge sort approach to solve this problem.
+
+First, we use the fast and slow pointers to find the middle of the linked list and break the list from the middle to form two separate sublists $\textit{l1}$ and $\textit{l2}$.
+
+Then, we recursively sort $\textit{l1}$ and $\textit{l2}$, and finally merge $\textit{l1}$ and $\textit{l2}$ into a sorted linked list.
+
+The time complexity is $O(n \log n)$, and the space complexity is $O(\log n)$, where $n$ is the length of the linked list.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["输入链表 head"]) --> A{"head 为空或仅单节点?"}
+    A -->|"是"| Z(["直接返回 head"])
+    A -->|"否"| B["快慢指针找中点并断开为 l1 与 l2"]
+    B --> C["递归归并排序 l1 与 l2"]
+    C --> D["双指针按值升序合并两条有序链表"]
+    D --> E(["返回合并后链表头"])
+```
+
+## 代码实现 / Implementation
+
+> 源码：[148 Sort List.js](./148%20Sort%20List.js)
+
+```javascript
+/**
+ * @desc see:https://leetcode.com/problems/sort-list/description/
+ */
+
+/**
+ * Definition for singly-linked list.
+ * function ListNode(val, next) {
+ *     this.val = (val===undefined ? 0 : val)
+ *     this.next = (next===undefined ? null : next)
+ * }
+ */
+/**
+ * @param {ListNode} head
+ * @return {ListNode}
+ */
+var sortList = function (head) {
+  if (!head || !head.next) return head;
+  let slow = head, fast = head.next;
+  while (fast && fast.next) {
+    slow = slow.next;
+    fast = fast.next.next;
+  }
+  const mid = slow.next;
+  slow.next = null;
+  let a = sortList(head), b = sortList(mid);
+  const dummy = new ListNode(0);
+  let tail = dummy;
+  while (a && b) {
+    if (a.val <= b.val) {
+      tail.next = a;
+      a = a.next;
+    } else {
+      tail.next = b;
+      b = b.next;
+    }
+    tail = tail.next;
+  }
+  tail.next = a || b;
+  return dummy.next;
+};
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目来源：[力扣中文 #148](https://leetcode.cn/problems/sort-list/description/) · [LeetCode #148](https://leetcode.com/problems/sort-list/description/)。

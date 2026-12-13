@@ -1,0 +1,158 @@
+# [659. 分割数组为连续子序列 (Split Array into Consecutive Subsequences)](https://leetcode.cn/problems/split-array-into-consecutive-subsequences/description/)
+
+> **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`哈希表`、`堆（优先队列）`
+>
+> [力扣中文题面](https://leetcode.cn/problems/split-array-into-consecutive-subsequences/description/) · [LeetCode 英文题面](https://leetcode.com/problems/split-array-into-consecutive-subsequences/description/) · [源码文件](./659%20Split%20Array%20into%20Consecutive%20Subsequences.js)
+
+## 题目描述
+
+<p>给你一个按 <strong>非递减顺序</strong> 排列的整数数组 <code>nums</code> 。</p>
+
+<p>请你判断是否能在将 <code>nums</code> 分割成 <strong>一个或多个子序列</strong> 的同时满足下述 <strong>两个</strong> 条件：</p>
+
+<div class="original__bRMd">
+<div>
+<ul>
+	<li>每个子序列都是一个 <strong>连续递增序列</strong>（即，每个整数 <strong>恰好</strong> 比前一个整数大 <strong>1</strong> ）。</li>
+	<li>所有子序列的长度 <strong>至少</strong> 为 <code>3</code><strong> </strong>。</li>
+</ul>
+
+<p>如果可以分割 <code>nums</code> 并满足上述条件，则返回 <code>true</code> ；否则，返回 <code>false</code> 。</p>
+</div>
+</div>
+
+<p>&nbsp;</p>
+
+<p><strong class="example">示例 1：</strong></p>
+
+<pre>
+<strong>输入：</strong>nums = [1,2,3,3,4,5]
+<strong>输出：</strong>true
+<strong>解释：</strong>nums 可以分割成以下子序列：
+[<em><strong>1</strong></em>,<em><strong>2</strong></em>,<em><strong>3</strong></em>,3,4,5] --&gt; 1, 2, 3
+[1,2,3,<em><strong>3</strong></em>,<em><strong>4</strong></em>,<em><strong>5</strong></em>] --&gt; 3, 4, 5
+</pre>
+
+<p><strong class="example">示例 2：</strong></p>
+
+<pre>
+<strong>输入：</strong>nums = [1,2,3,3,4,4,5,5]
+<strong>输出：</strong>true
+<strong>解释：</strong>nums 可以分割成以下子序列：
+[<em><strong>1</strong></em>,<em><strong>2</strong></em>,<em><strong>3</strong></em>,3,<em><strong>4</strong></em>,4,<em><strong>5</strong></em>,5] --&gt; 1, 2, 3, 4, 5
+[1,2,3,<em><strong>3</strong></em>,4,<em><strong>4</strong></em>,5,<em><strong>5</strong></em>] --&gt; 3, 4, 5
+</pre>
+
+<p><strong class="example">示例 3：</strong></p>
+
+<pre>
+<strong>输入：</strong>nums = [1,2,3,4,4,5]
+<strong>输出：</strong>false
+<strong>解释：</strong>无法将 nums 分割成长度至少为 3 的连续递增子序列。
+</pre>
+
+<p>&nbsp;</p>
+
+<p><b>提示：</b></p>
+
+<ul>
+	<li><code>1 &lt;= nums.length &lt;= 10<sup>4</sup></code></li>
+	<li><code>-1000 &lt;= nums[i] &lt;= 1000</code></li>
+	<li><code>nums</code> 按非递减顺序排列</li>
+</ul>
+
+## 解题思路（中文）
+
+### 方法一：哈希表 + 优先队列（小根堆）
+
+> **思考**
+>
+> 要把数组拆成若干长度至少为 $3$ 的连续递增子序列。贪心「总是开新序列」可能让短序列无法延长。
+>
+> 哈希表把结尾为 $v$ 的各序列长度放进小根堆。当前值优先接到 $v-1$ 的最短序列上，否则新开长度为 $1$ 的序列。最后堆顶都不小于 $3$ 则可行。
+
+由于题目中的子序列是由连续整数组成的，因此，只要知道子序列的最后一个数以及子序列的长度，就能够确定子序列。
+
+我们可以使用哈希表存储每个子序列的最后一个数，使用优先队列存储当前数作为子序列的末尾时，子序列的长度。我们要优先选择长度较短的子序列，因此使用小根堆。
+
+遍历数组 `nums`，对于当前遍历到的数 `num`，如果 `num` 不能加入到任何子序列中，那么我们就创建一个新的子序列，长度为 1；否则，我们就将 `num` 加入到某个子序列中，具体的子序列是哪个呢？我们可以从 `num - 1` 对应的子序列中取出一个长度最短的子序列，将 `num` 加入到该子序列中，然后将该子序列的最后一个数更新为 `num`，同时将该子序列的长度加 1。
+
+如果我们遍历完数组 `nums`，优先队列中所有的子序列的长度都不小于 3，那么我们就可以将数组 `nums` 分割成若干个子序列，否则，我们就无法将数组 `nums` 分割成若干个子序列。
+
+时间复杂度 $O(n \log n)$，空间复杂度 $O(n)$。其中 $n$ 是数组 $\textit{nums}$ 的长度。
+
+## Solution Explanation (English)
+
+### Solution 1
+
+> **Thinking**
+>
+> Split the array into consecutive increasing subsequences of length at least $3$. Always starting a new sequence can leave short ones stranded.
+>
+> A hash map stores min-heaps of lengths ending at each value. Append $v$ to the shortest sequence ending at $v-1$, or start a new one. Every heap minimum must be at least $3$.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["输入非降序整数数组 nums"]) --> A["建立映射 map：末尾值 → 序列长度小根堆"]
+    A --> B{"遍历元素 x?"}
+    B -->|"遍历完成"| F{"所有非空堆顶长度均 ≥ 3?"}
+    B -->|"是"| C{"map[x - 1] 存在非空堆?"}
+    C -->|"是"| D["弹出 x-1 最短长度 L，将 L + 1 压入 map[x] 堆"]
+    C -->|"否"| E["新开长度 1 压入 map[x] 堆"]
+    D --> B
+    E --> B
+    F -->|"是"| T(["返回 true"])
+    F -->|"否"| G(["返回 false"])
+```
+
+## 代码实现 / Implementation
+
+> 源码：[659 Split Array into Consecutive Subsequences.js](./659%20Split%20Array%20into%20Consecutive%20Subsequences.js)
+
+```javascript
+/**
+ * @desc see:https://leetcode.com/problems/split-array-into-consecutive-subsequences/description/
+ */
+
+/**
+ * @param {number[]} nums
+ * @return {boolean}
+ */
+var isPossible = function(nums) {
+  const map = new Map();
+  const map2 = new Map();
+
+  for (const n of nums) {
+    map.set(n, (map.get(n) || 0) + 1);
+  }
+
+  for (const n of nums) {
+    if (map.get(n) === 0) continue;
+
+    if ((map2.get(n) || 0) > 0) {
+      map2.set(n, map2.get(n) - 1);
+      map.set(n, map.get(n) - 1);
+      map2.set(n + 1, (map2.get(n + 1) || 0) + 1);
+    } else if ((map.get(n) || 0) > 0 && (map.get(n + 1) || 0) > 0 && (map.get(n + 2) || 0) > 0) {
+      map.set(n, map.get(n) - 1);
+      map.set(n + 1, map.get(n + 1) - 1);
+      map.set(n + 2, map.get(n + 2) - 1);
+      map2.set(n + 3, (map2.get(n + 3) || 0) + 1);
+    } else {
+      return false;
+    }
+  }
+
+  return true;
+};
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- 题目来源：[力扣中文 #659](https://leetcode.cn/problems/split-array-into-consecutive-subsequences/description/) · [LeetCode #659](https://leetcode.com/problems/split-array-into-consecutive-subsequences/description/)。

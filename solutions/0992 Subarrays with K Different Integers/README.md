@@ -1,0 +1,131 @@
+# [992. K 个不同整数的子数组 (Subarrays with K Different Integers)](https://leetcode.cn/problems/subarrays-with-k-different-integers/description/)
+
+> **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`计数`、`滑动窗口`
+>
+> [力扣中文题面](https://leetcode.cn/problems/subarrays-with-k-different-integers/description/) · [LeetCode 英文题面](https://leetcode.com/problems/subarrays-with-k-different-integers/description/) · [源码文件](./992%20Subarrays%20with%20K%20Different%20Integers.js)
+
+## 题目描述
+
+<p>给定一个正整数数组 <code>nums</code>和一个整数 <code>k</code>，返回 <code>nums</code> 中 「<strong>好子数组」</strong><em>&nbsp;</em>的数目。</p>
+
+<p>如果 <code>nums</code>&nbsp;的某个子数组中不同整数的个数恰好为 <code>k</code>，则称 <code>nums</code>&nbsp;的这个连续、不一定不同的子数组为 <strong>「</strong><strong>好子数组 」</strong>。</p>
+
+<ul>
+	<li>例如，<code>[1,2,3,1,2]</code> 中有&nbsp;<code>3</code>&nbsp;个不同的整数：<code>1</code>，<code>2</code>，以及&nbsp;<code>3</code>。</li>
+</ul>
+
+<p><strong>子数组</strong> 是数组的 <strong>连续</strong> 部分。</p>
+
+<p>&nbsp;</p>
+
+<p><strong>示例 1：</strong></p>
+
+<pre>
+<strong>输入：</strong>nums = [1,2,1,2,3], k = 2
+<strong>输出：</strong>7
+<strong>解释：</strong>恰好由 2 个不同整数组成的子数组：[1,2], [2,1], [1,2], [2,3], [1,2,1], [2,1,2], [1,2,1,2].
+</pre>
+
+<p><strong>示例 2：</strong></p>
+
+<pre>
+<strong>输入：</strong>nums = [1,2,1,3,4], k = 3
+<strong>输出：</strong>3
+<strong>解释：</strong>恰好由 3 个不同整数组成的子数组：[1,2,1,3], [2,1,3], [1,3,4].
+</pre>
+
+<p>&nbsp;</p>
+
+<p><strong>提示：</strong></p>
+
+<ul>
+	<li><code>1 &lt;= nums.length &lt;= 2 * 10<sup>4</sup></code></li>
+	<li><code>1 &lt;= nums[i], k &lt;= nums.length</code></li>
+</ul>
+
+## 解题思路（中文）
+
+### 方法一：双指针
+
+> **思考**
+>
+> 恰含 $k$ 种整数的子数组个数。 $n\le 2\times 10^4$，不能枚举。种类数随窗口单调，于是“至多 $k$ 种”可用滑动窗口。恰为 $k$ 种等于“至多 $k$ 种的最左端”减去“至多 $k-1$ 种的最左端”，对每个右端点求和。
+
+我们遍历数组 $\textit{nums}$，对于每个 $i$，我们需要找到最小的 $j_1$，使得 $\textit{nums}[j_1], \textit{nums}[j_1 + 1], \dots, \textit{nums}[i]$ 中不同的整数个数小于等于 $k$，以及最小的 $j_2$，使得 $\textit{nums}[j_2], \textit{nums}[j_2 + 1], \dots, \textit{nums}[i]$ 中不同的整数个数小于等于 $k-1$。那么 $j_2 - j_1$ 就是以 $i$ 结尾的满足条件的子数组的个数。
+
+在实现上，我们定义一个函数 $f(k)$，表示 $\textit{nums}$ 中每个位置 $i$ 对应的最小的 $j$，使得 $\textit{nums}[j], \textit{nums}[j + 1], \dots, \textit{nums}[i]$ 中不同的整数个数小于等于 $k$。该函数可以通过双指针实现，具体实现见代码。
+
+然后我们调用 $f(k)$ 和 $f(k-1)$，计算出每个位置对应的 $j_1$ 和 $j_2$，然后计算出以每个位置 $i$ 结尾的满足条件的子数组的个数，最后求和即可。
+
+时间复杂度 $O(n)$，空间复杂度 $O(n)$。其中 $n$ 为数组 $\textit{nums}$ 的长度。
+
+## Solution Explanation (English)
+
+### Solution 1
+
+> **Thinking**
+>
+> Count subarrays with exactly $k$ distinct values. $n\le 2\times 10^4$, so enumeration is too slow. The number of distinct values is monotone in the window, so “at most $k$” is a sliding window. Exactly $k$ equals the leftmost index for “at most $k$” minus that for “at most $k-1$”, summed over every right end.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["输入 nums 与 k"]) --> A["定义辅助函数 atMost(d)"]
+    A --> B["右指针遍历并用 Map 统计窗口频次"]
+    B --> C{"窗口不同整数个数 大于 d?"}
+    C -->|"是"| D["左指针右移并减少 Map 计数"]
+    C -->|"否"| E["累加当前窗口子数组数 right - left + 1"]
+    D --> C
+    E --> F["分别求 atMost(k) 与 atMost(k - 1)"]
+    F --> Z(["返回 atMost(k) - atMost(k - 1)"])
+```
+
+## 代码实现 / Implementation
+
+> 源码：[992 Subarrays with K Different Integers.js](./992%20Subarrays%20with%20K%20Different%20Integers.js)
+
+```javascript
+/**
+ * @desc see:https://leetcode.com/problems/subarrays-with-k-different-integers/description/
+ */
+
+/**
+ * @param {number[]} nums
+ * @param {number} k
+ * @return {number}
+ */
+var subarraysWithKDistinct = function(nums, k) {
+  return countAtMostK(k) - countAtMostK(k - 1);
+
+  function countAtMostK(distinct) {
+    const map = new Map();
+    let left = 0;
+    let result = 0;
+
+    for (let right = 0; right < nums.length; right++) {
+      map.set(nums[right], (map.get(nums[right]) || 0) + 1);
+
+      while (map.size > distinct) {
+        map.set(nums[left], map.get(nums[left]) - 1);
+        if (map.get(nums[left]) === 0) {
+          map.delete(nums[left]);
+        }
+        left++;
+      }
+
+      result += right - left + 1;
+    }
+
+    return result;
+  }
+};
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- 题目来源：[力扣中文 #992](https://leetcode.cn/problems/subarrays-with-k-different-integers/description/) · [LeetCode #992](https://leetcode.com/problems/subarrays-with-k-different-integers/description/)。

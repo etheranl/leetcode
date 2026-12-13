@@ -1,0 +1,26 @@
+/**
+ * @desc see:https://leetcode.com/problems/modify-the-matrix/description/
+ */
+
+/**
+ * @param {number[][]} matrix
+ * @return {number[][]}
+ */
+function modifiedMatrix(matrix) {
+    const [m, n] = [
+        matrix.length,
+        matrix[0].length
+    ];
+    for(let j = 0; j < n; ++j){
+        let mx = -1;
+        for(let i = 0; i < m; ++i){
+            mx = Math.max(mx, matrix[i][j]);
+        }
+        for(let i = 0; i < m; ++i){
+            if (matrix[i][j] === -1) {
+                matrix[i][j] = mx;
+            }
+        }
+    }
+    return matrix;
+}

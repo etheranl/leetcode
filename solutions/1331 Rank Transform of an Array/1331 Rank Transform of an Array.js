@@ -1,0 +1,19 @@
+/**
+ * @desc see:https://leetcode.com/problems/rank-transform-of-an-array/description/
+ */
+
+/**
+ * @param {number[]} arr
+ * @return {number[]}
+ */
+function arrayRankTransform(arr) {
+    const sorted = [...new Set(arr)].sort((a, b) => a - b);
+    const map = new Map();
+    let c = 1;
+
+    for (const x of sorted) {
+        map.set(x, c++);
+    }
+
+    return arr.map(x => map.get(x));
+}

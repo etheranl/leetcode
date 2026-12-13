@@ -1,0 +1,171 @@
+# [682. 棒球比赛 (Baseball Game)](https://leetcode.cn/problems/baseball-game/description/)
+
+> **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`栈`、`数组`、`模拟`
+>
+> [力扣中文题面](https://leetcode.cn/problems/baseball-game/description/) · [LeetCode 英文题面](https://leetcode.com/problems/baseball-game/description/) · [源码文件](./682%20Baseball%20Game.js)
+
+## 题目描述
+
+<p>你现在是一场采用特殊赛制棒球比赛的记录员。这场比赛由若干回合组成，过去几回合的得分可能会影响以后几回合的得分。</p>
+
+<p>比赛开始时，记录是空白的。你会得到一个记录操作的字符串列表 <code>ops</code>，其中 <code>ops[i]</code> 是你需要记录的第 <code>i</code> 项操作，<code>ops</code> 遵循下述规则：</p>
+
+<ol>
+	<li>整数 <code>x</code> - 表示本回合新获得分数 <code>x</code></li>
+	<li><code>"+"</code> - 表示本回合新获得的得分是前两次得分的总和。题目数据保证记录此操作时前面总是存在两个有效的分数。</li>
+	<li><code>"D"</code> - 表示本回合新获得的得分是前一次得分的两倍。题目数据保证记录此操作时前面总是存在一个有效的分数。</li>
+	<li><code>"C"</code> - 表示前一次得分无效，将其从记录中移除。题目数据保证记录此操作时前面总是存在一个有效的分数。</li>
+</ol>
+
+<p>请你返回记录中所有得分的总和。</p>
+
+<p> </p>
+
+<p><strong>示例 1：</strong></p>
+
+<pre>
+<strong>输入：</strong>ops = ["5","2","C","D","+"]
+<strong>输出：</strong>30
+<strong>解释：</strong>
+"5" - 记录加 5 ，记录现在是 [5]
+"2" - 记录加 2 ，记录现在是 [5, 2]
+"C" - 使前一次得分的记录无效并将其移除，记录现在是 [5].
+"D" - 记录加 2 * 5 = 10 ，记录现在是 [5, 10].
+"+" - 记录加 5 + 10 = 15 ，记录现在是 [5, 10, 15].
+所有得分的总和 5 + 10 + 15 = 30
+</pre>
+
+<p><strong>示例 2：</strong></p>
+
+<pre>
+<strong>输入：</strong>ops = ["5","-2","4","C","D","9","+","+"]
+<strong>输出：</strong>27
+<strong>解释：</strong>
+"5" - 记录加 5 ，记录现在是 [5]
+"-2" - 记录加 -2 ，记录现在是 [5, -2]
+"4" - 记录加 4 ，记录现在是 [5, -2, 4]
+"C" - 使前一次得分的记录无效并将其移除，记录现在是 [5, -2]
+"D" - 记录加 2 * -2 = -4 ，记录现在是 [5, -2, -4]
+"9" - 记录加 9 ，记录现在是 [5, -2, -4, 9]
+"+" - 记录加 -4 + 9 = 5 ，记录现在是 [5, -2, -4, 9, 5]
+"+" - 记录加 9 + 5 = 14 ，记录现在是 [5, -2, -4, 9, 5, 14]
+所有得分的总和 5 + -2 + -4 + 9 + 5 + 14 = 27
+</pre>
+
+<p><strong>示例 3：</strong></p>
+
+<pre>
+<strong>输入：</strong>ops = ["1"]
+<strong>输出：</strong>1
+</pre>
+
+<p> </p>
+
+<p><strong>提示：</strong></p>
+
+<ul>
+	<li><code>1 <= ops.length <= 1000</code></li>
+	<li><code>ops[i]</code> 为 <code>"C"</code>、<code>"D"</code>、<code>"+"</code>，或者一个表示整数的字符串。整数范围是 <code>[-3 * 10<sup>4</sup>, 3 * 10<sup>4</sup>]</code></li>
+	<li>对于 <code>"+"</code> 操作，题目数据保证记录此操作时前面总是存在两个有效的分数</li>
+	<li>对于 <code>"C"</code> 和 <code>"D"</code> 操作，题目数据保证记录此操作时前面总是存在一个有效的分数</li>
+</ul>
+
+## 解题思路（中文）
+
+### 方法一：栈 + 模拟
+
+> **思考**
+>
+> 操作依赖「上一分」「上两分」或撤销，顺序扫描时必须能取到最近记录。
+>
+> 栈保存每回合得分：`+` 取栈顶两项之和，`D` 翻倍栈顶，`C` 弹出，数字入栈。最后求和。
+
+我们可以使用栈来模拟这个过程。
+
+遍历 $\textit{operations}$，对于每个操作：
+
+- 如果是 `+`，则将栈顶两个元素相加，然后将结果入栈；
+- 如果是 `D`，则将栈顶元素的值乘以 2，然后将结果入栈；
+- 如果是 `C`，则将栈顶元素出栈；
+- 如果是数字，将数字入栈。
+
+最后，将栈中的所有元素求和即为答案。
+
+时间复杂度 $O(n)$，空间复杂度 $O(n)$。其中 $n$ 为 $\textit{operations}$ 的长度。
+
+## Solution Explanation (English)
+
+### Solution 1: Stack + Simulation
+
+> **Thinking**
+>
+> Each operation refers to the last score, the last two, or an undo, so recent values must stay accessible.
+>
+> A stack stores rounds: `+` sums the top two, `D` doubles the top, `C` pops, a number pushes. Sum the stack at the end.
+
+We can use a stack to simulate this process.
+
+Traverse $\textit{operations}$, for each operation:
+
+- If it is `+`, add the top two elements of the stack and push the result onto the stack;
+- If it is `D`, multiply the top element of the stack by 2 and push the result onto the stack;
+- If it is `C`, pop the top element of the stack;
+- If it is a number, push the number onto the stack.
+
+Finally, sum all the elements in the stack to get the answer.
+
+The time complexity is $O(n)$, and the space complexity is $O(n)$, where $n$ is the length of $\textit{operations}$.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["输入操作数组 operations"]) --> A["初始化空得分栈 stk"]
+    A --> B{"遍历操作 op?"}
+    B -->|"遍历结束"| Z(["累加 stk 全部元素返回总分"])
+    B -->|"数字"| C["转为整数直接入栈"]
+    B -->|"+"| D["栈顶两项相加结果入栈"]
+    B -->|"D"| E["栈顶元素乘 2 后入栈"]
+    B -->|"C"| F["弹出栈顶无效分数"]
+    C --> B
+    D --> B
+    E --> B
+    F --> B
+```
+
+## 代码实现 / Implementation
+
+> 源码：[682 Baseball Game.js](./682%20Baseball%20Game.js)
+
+```javascript
+/**
+ * @desc see:https://leetcode.com/problems/baseball-game/description/
+ */
+
+/**
+ * @param {string[]} operations
+ * @return {number}
+ */
+function calPoints(operations) {
+    const stk = [];
+    for (const op of operations){
+        if (op === '+') {
+            stk.push(stk.at(-1) + stk.at(-2));
+        } else if (op === 'D') {
+            stk.push(stk.at(-1) << 1);
+        } else if (op === 'C') {
+            stk.pop();
+        } else {
+            stk.push(+op);
+        }
+    }
+    return stk.reduce((a, b)=>a + b, 0);
+}
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目来源：[力扣中文 #682](https://leetcode.cn/problems/baseball-game/description/) · [LeetCode #682](https://leetcode.com/problems/baseball-game/description/)。

@@ -1,0 +1,144 @@
+# [960. 删列造序 III (Delete Columns to Make Sorted III)](https://leetcode.cn/problems/delete-columns-to-make-sorted-iii/description/)
+
+> **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`、`动态规划`
+>
+> [力扣中文题面](https://leetcode.cn/problems/delete-columns-to-make-sorted-iii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/delete-columns-to-make-sorted-iii/description/) · [源码文件](./960%20Delete%20Columns%20to%20Make%20Sorted%20III.js)
+
+## 题目描述
+
+<p>给定由<meta charset="UTF-8" />&nbsp;<code>n</code>&nbsp;个小写字母字符串组成的数组<meta charset="UTF-8" />&nbsp;<code>strs</code>&nbsp;，其中每个字符串长度相等。</p>
+
+<p>选取一个删除索引序列，对于<meta charset="UTF-8" />&nbsp;<code>strs</code>&nbsp;中的每个字符串，删除对应每个索引处的字符。</p>
+
+<p>比如，有<meta charset="UTF-8" />&nbsp;<code>strs = ["abcdef","uvwxyz"]</code>&nbsp;，删除索引序列<meta charset="UTF-8" />&nbsp;<code>{0, 2, 3}</code>&nbsp;，删除后为<meta charset="UTF-8" />&nbsp;<code>["bef", "vyz"]</code>&nbsp;。</p>
+
+<p>假设，我们选择了一组删除索引<meta charset="UTF-8" />&nbsp;<code>answer</code>&nbsp;，那么在执行删除操作之后，最终得到的数组的行中的 <strong>每个元素</strong> 都是按<strong>字典序</strong>排列的（即&nbsp;<code>(strs[0][0] &lt;= strs[0][1] &lt;= ... &lt;= strs[0][strs[0].length - 1])</code>&nbsp;和&nbsp;<code>(strs[1][0] &lt;= strs[1][1] &lt;= ... &lt;= strs[1][strs[1].length - 1])</code> ，依此类推）。</p>
+
+<p>请返回<meta charset="UTF-8" /><em>&nbsp;<code>answer.length</code>&nbsp;的最小可能值</em>&nbsp;。</p>
+
+<p>&nbsp;</p>
+
+<p><strong>示例 1：</strong></p>
+
+<pre>
+<strong>输入：</strong>strs = ["babca","bbazb"]
+<strong>输出：</strong>3
+<strong>解释：
+</strong>删除 0、1 和 4 这三列后，最终得到的数组是 strs = ["bc", "az"]。
+这两行是分别按字典序排列的（即，strs[0][0] &lt;= strs[0][1] 且 strs[1][0] &lt;= strs[1][1]）。
+注意，strs[0] &gt; strs[1] —— 数组 strs 不一定是按字典序排列的。
+</pre>
+
+<p><strong>示例 2：</strong></p>
+
+<pre>
+<strong>输入：</strong>strs = ["edcba"]
+<strong>输出：</strong>4
+<strong>解释：</strong>如果删除的列少于 4 列，则剩下的行都不会按字典序排列。
+</pre>
+
+<p><strong>示例 3：</strong></p>
+
+<pre>
+<strong>输入：</strong>strs = ["ghi","def","abc"]
+<strong>输出：</strong>0
+<strong>解释：</strong>所有行都已按字典序排列。
+</pre>
+
+<p>&nbsp;</p>
+
+<p><strong>提示：</strong></p>
+<meta charset="UTF-8" />
+
+<ul>
+	<li><code>n == strs.length</code></li>
+	<li><code>1 &lt;= n &lt;= 100</code></li>
+	<li><code>1 &lt;= strs[i].length &lt;= 100</code></li>
+	<li><code>strs[i]</code>&nbsp;由小写英文字母组成</li>
+</ul>
+
+## 解题思路（中文）
+
+### 方法一：动态规划
+
+> **思考**
+>
+> 可删任意列，使留下的列对每一行都非降，求最少删除。等价于在列下标上求最长“对所有行都非降”的子序列，删除数为 $n$ 减该长度。 $f[i]$ 以第 $i$ 列结尾，枚举 $j<i$ 且所有行 $s[j]\le s[i]$ 时转移。
+
+我们定义 $f[i]$ 表示以第 $i$ 列结尾的最长不下降子序列的长度，初始时 $f[i] = 1$，答案即为 $n - \max(f)$。
+
+考虑计算 $f[i]$，我们可以枚举 $j < i$，如果对于所有的字符串 $s$，有 $s[j] \le s[i]$，那么 $f[i] = \max(f[i], f[j] + 1)$。
+
+最后，我们返回 $n - \max(f)$。
+
+时间复杂度 $O(n^2m)$，空间复杂度 $O(n)$。其中 $n$ 和 $m$ 分别是数组 $\textit{strs}$ 每个字符串的长度和数组的长度。
+
+## Solution Explanation (English)
+
+### Solution 1: Dynamic Programming
+
+> **Thinking**
+>
+> We may drop any columns so that the remainder is nondecreasing in every row, and we want the fewest deletions. That is a longest subsequence of columns that is nondecreasing for every row; deletions equal $n$ minus that length. $f[i]$ ends at column $i$ and grows from any $j<i$ with $s[j]\le s[i]$ in every row.
+
+We define $f[i]$ as the length of the longest non-decreasing subsequence ending at column $i$. Initially, $f[i] = 1$, and the final answer is $n - \max(f)$.
+
+To compute $f[i]$, we iterate over all $j < i$. If for all strings $s$, we have $s[j] \leq s[i]$, then we update $f[i]$ as follows:
+$$ f[i] = \max(f[i], f[j] + 1) $$
+
+Finally, we return $n - \max(f)$.
+
+The time complexity is $O(n^2m)$, and the space complexity is $O(n)$, where $n$ is the length of each string in the array $\textit{strs}$, and $m$ is the number of strings in the array.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["输入字符串数组 strs"]) --> A["初始化列 DP 数组 f[0..m-1] 全为 1"]
+    A --> B["枚举右列 i = 1..m-1 与左列 j = 0..i-1"]
+    B --> C{"所有行均满足 s[j] ≤ s[i]?"}
+    C -->|"是"| D["更新 f[i] = max(f[i], f[j] + 1)"]
+    C -->|"否"| B
+    D --> Z(["返回总列数 m 减去 max(f)"])
+```
+
+## 代码实现 / Implementation
+
+> 源码：[960 Delete Columns to Make Sorted III.js](./960%20Delete%20Columns%20to%20Make%20Sorted%20III.js)
+
+```javascript
+/**
+ * @desc see:https://leetcode.com/problems/delete-columns-to-make-sorted-iii/description/
+ */
+
+/**
+ * @param {string[]} strs
+ * @return {number}
+ */
+function minDeletionSize(strs) {
+    const n = strs[0].length;
+    const f = Array(n).fill(1);
+    for(let i = 1; i < n; i++){
+        for(let j = 0; j < i; j++){
+            let ok = true;
+            for (const s of strs){
+                if (s[j] > s[i]) {
+                    ok = false;
+                    break;
+                }
+            }
+            if (ok) {
+                f[i] = Math.max(f[i], f[j] + 1);
+            }
+        }
+    }
+    return n - Math.max(...f);
+}
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目来源：[力扣中文 #960](https://leetcode.cn/problems/delete-columns-to-make-sorted-iii/description/) · [LeetCode #960](https://leetcode.com/problems/delete-columns-to-make-sorted-iii/description/)。

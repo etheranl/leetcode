@@ -1,0 +1,31 @@
+/**
+ * @desc see:https://leetcode.com/problems/adding-two-negabinary-numbers/description/
+ */
+
+/**
+ * @param {number[]} arr1
+ * @param {number[]} arr2
+ * @return {number[]}
+ */
+function addNegabinary(arr1, arr2) {
+    let i = arr1.length - 1, j = arr2.length - 1;
+    const ans = [];
+    for(let c = 0; i >= 0 || j >= 0 || c; --i, --j){
+        const a = i < 0 ? 0 : arr1[i];
+        const b = j < 0 ? 0 : arr2[j];
+        let x = a + b + c;
+        c = 0;
+        if (x >= 2) {
+            x -= 2;
+            c -= 1;
+        } else if (x === -1) {
+            x = 1;
+            c += 1;
+        }
+        ans.push(x);
+    }
+    while(ans.length > 1 && ans[ans.length - 1] === 0){
+        ans.pop();
+    }
+    return ans.reverse();
+}

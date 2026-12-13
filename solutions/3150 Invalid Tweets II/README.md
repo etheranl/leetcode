@@ -1,0 +1,132 @@
+# [3150. 无效的推文 II (Invalid Tweets II) 🔒](https://leetcode.cn/problems/invalid-tweets-ii/description/)
+
+> **难度**：简单 (`Easy`) | **分类**：`Database` | **标签**：`数据库`
+>
+> [力扣中文题面](https://leetcode.cn/problems/invalid-tweets-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/invalid-tweets-ii/description/) · [源码文件](./3150%20Invalid%20Tweets%20II.sql)
+
+## 题目描述
+
+<p>表：<code>Tweets</code></p>
+
+<pre>
++----------------+---------+
+| Column Name    | Type    |
++----------------+---------+
+| tweet_id       | int     |
+| content        | varchar |
++----------------+---------+
+tweet_id 是这个表的主键（有不同值的列）。
+这个表包含某社交媒体 App 中所有的推文。</pre>
+
+<p>编写一个解决方案来找到 <strong>无效的推文</strong>。如果一条推文满足下面 <strong>任一</strong>&nbsp;条件会被认为无效：</p>
+
+<ul>
+	<li>长度超过&nbsp;<code>140</code>&nbsp;个字符。</li>
+	<li>有超过&nbsp;<code>3</code>&nbsp;次提及。</li>
+	<li>有超过&nbsp;<code><font face="monospace">3</font></code>&nbsp;个标签。</li>
+</ul>
+
+<p>以&nbsp;<code>tweet_id</code> <em><strong>升序</strong>&nbsp;</em>返回结果表。</p>
+
+<p>查询结果格式如下所示：</p>
+
+<p>&nbsp;</p>
+
+<p><strong>示例：</strong></p>
+
+<div class="example-block">
+<p><b>输入：</b></p>
+
+<p>Tweets 表：</p>
+
+<pre class="example-io">
+  +----------+-----------------------------------------------------------------------------------+
+  | tweet_id | content                                                                           |
+  +----------+-----------------------------------------------------------------------------------+
+  | 1        | Traveling, exploring, and living my best life @JaneSmith @SaraJohnson @LisaTaylor |
+  |          | @MikeBrown #Foodie #Fitness #Learning                                             | 
+  | 2        | Just had the best dinner with friends! #Foodie #Friends #Fun                      |
+  | 4        | Working hard on my new project #Work #Goals #Productivity #Fun                    |
+  +----------+-----------------------------------------------------------------------------------+
+  </pre>
+
+<p><strong>输出：</strong></p>
+
+<pre class="example-io">
+  +----------+
+  | tweet_id |
+  +----------+
+  | 1        |
+  | 4        |
+  +----------+
+  </pre>
+
+<p><strong>解释：</strong></p>
+
+<ul>
+	<li>tweet_id&nbsp;1 包含 4&nbsp;次提及。</li>
+	<li>tweet_id 4 包含 4 个标签。</li>
+</ul>
+输出表以 tweet_id 升序排序。</div>
+
+## 解题思路（中文）
+
+### 方法一：CHAR_LENGTH() 与 LENGTH() 函数
+
+> **思考**
+>
+> 无效推文是长度超过 $140$，或 `@`、`#` 出现超过三次。三条规则互相独立，过滤后再按 $\textit{tweet\_id}$ 排序即可。
+>
+> SQL 中可用 `LENGTH` 与去掉符号后的长度差统计出现次数；pandas 则直接对字符串计数。
+>
+> 因此用长度、`@` 次数与 `#` 次数的析取筛选行，只保留 $\textit{tweet\_id}$ 并升序输出。
+
+字符数用 `CHAR_LENGTH()` 计算，超过 $140$ 即无效。`@` 和 `#` 的个数用 `LENGTH()` 与 `REPLACE()` 的差值得到。再用 `OR` 连接这三个条件，筛选出对应的 tweet_id，并按照 tweet_id 升序排序。
+
+## Solution Explanation (English)
+
+### Solution 1: CHAR_LENGTH() and LENGTH()
+
+> **Thinking**
+>
+> A tweet is invalid if it is longer than $140$ or contains more than three `@` or `#`. The three predicates are independent.
+>
+> SQL can count symbols via `LENGTH` minus `LENGTH(REPLACE(...))`; pandas counts them on the string column.
+>
+> Filter by the disjunction of the three tests, keep $\textit{tweet\_id}$, and sort ascending.
+
+`CHAR_LENGTH()` counts characters, so a tweet longer than $140$ characters is invalid. The number of `@` and `#` is the `LENGTH()` difference after `REPLACE()`. Connect the three conditions with `OR`, keep the matching $\textit{tweet\_id}$ values, and sort them in ascending order.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["输入 Tweets 表"]) --> A["条件一: CHAR_LENGTH(content) 大于 140"]
+    A --> B["条件二: 去掉 @ 后长度差大于 3"]
+    B --> C["条件三: 去掉 # 后长度差大于 3"]
+    C --> D["WHERE 用 OR 合并三条无效推文条件"]
+    D --> Z(["提取 tweet_id 并按升序输出"])
+```
+
+## 代码实现 / Implementation
+
+> 源码：[3150 Invalid Tweets II.sql](./3150%20Invalid%20Tweets%20II.sql)
+
+```sql
+-- @desc see:https://leetcode.com/problems/invalid-tweets-ii/description/
+
+# Write your MySQL query statement below
+SELECT tweet_id
+FROM Tweets
+WHERE CHAR_LENGTH(content) > 140
+    OR (LENGTH(content) - LENGTH(REPLACE(content, '@', ''))) > 3
+    OR (LENGTH(content) - LENGTH(REPLACE(content, '#', ''))) > 3
+ORDER BY 1;
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目来源：[力扣中文 #3150](https://leetcode.cn/problems/invalid-tweets-ii/description/) · [LeetCode #3150](https://leetcode.com/problems/invalid-tweets-ii/description/)。

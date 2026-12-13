@@ -1,0 +1,140 @@
+# [937. 重新排列日志文件 (Reorder Data in Log Files)](https://leetcode.cn/problems/reorder-data-in-log-files/description/)
+
+> **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`字符串`、`排序`
+>
+> [力扣中文题面](https://leetcode.cn/problems/reorder-data-in-log-files/description/) · [LeetCode 英文题面](https://leetcode.com/problems/reorder-data-in-log-files/description/) · [源码文件](./937%20Reorder%20Data%20in%20Log%20Files.js)
+
+## 题目描述
+
+<p>给你一个日志数组 <code>logs</code>。每条日志都是以空格分隔的字串，其第一个字为字母与数字混合的<em> </em><strong>标识符 </strong>。</p>
+
+<p>有两种不同类型的日志：</p>
+
+<ul>
+	<li><strong>字母日志</strong>：除标识符之外，所有字均由小写字母组成</li>
+	<li><strong>数字日志</strong>：除标识符之外，所有字均由数字组成</li>
+</ul>
+
+<p>请按下述规则将日志重新排序：</p>
+
+<ul>
+	<li>所有 <strong>字母日志</strong> 都排在 <strong>数字日志</strong> 之前。</li>
+	<li><strong>字母日志</strong> 在内容不同时，忽略标识符后，按内容 <strong>字典顺序</strong> 排序；在内容相同时，按标识符排序。</li>
+	<li><strong>数字日志</strong> 应该保留原来的相对顺序。</li>
+</ul>
+
+<p>返回日志的 <strong>最终</strong> 顺序。</p>
+
+<p>&nbsp;</p>
+
+<p><strong>示例 1：</strong></p>
+
+<pre>
+<strong>输入：</strong>logs = ["dig1 8 1 5 1","let1 art can","dig2 3 6","let2 own kit dig","let3 art zero"]
+<strong>输出：</strong>["let1 art can","let3 art zero","let2 own kit dig","dig1 8 1 5 1","dig2 3 6"]
+<strong>解释：</strong>
+字母日志的内容都不同，所以顺序为 "art can", "art zero", "own kit dig" 。
+数字日志保留原来的相对顺序 "dig1 8 1 5 1", "dig2 3 6" 。
+</pre>
+
+<p><strong>示例 2：</strong></p>
+
+<pre>
+<strong>输入：</strong>logs = ["a1 9 2 3 1","g1 act car","zo4 4 7","ab1 off key dog","a8 act zoo"]
+<strong>输出：</strong>["g1 act car","a8 act zoo","ab1 off key dog","a1 9 2 3 1","zo4 4 7"]
+</pre>
+
+<p>&nbsp;</p>
+
+<p><strong>提示：</strong></p>
+
+<ul>
+	<li><code>1 &lt;= logs.length &lt;= 100</code></li>
+	<li><code>3 &lt;= logs[i].length &lt;= 100</code></li>
+	<li><code>logs[i]</code> 中，字与字之间都用 <strong>单个</strong> 空格分隔</li>
+	<li>题目数据保证 <code>logs[i]</code> 都有一个标识符，并且在标识符之后至少存在一个字</li>
+</ul>
+
+## 解题思路（中文）
+
+### 方法一：自定义排序
+
+> **思考**
+>
+> 字母日志按内容再按标识符排序，数字日志保持原相对顺序且整体在后。用稳定的自定义键：字母日志键为 $(0,\textit{content},id)$，数字日志键为 $(1,)$，一次排序即可。
+
+我们可以使用自定义排序的方法，将日志分为两类：字母日志和数字日志。
+
+对于字母日志，我们需要按照题目要求进行排序，即先按内容排序，再按标识符排序。
+
+对于数字日志，我们只需要保留原来的相对顺序。
+
+时间复杂度 $O(n \log n)$，空间复杂度 $O(n)$。其中 $n$ 是日志的数量。
+
+## Solution Explanation (English)
+
+### Solution 1: Custom Sorting
+
+> **Thinking**
+>
+> Letter-logs sort by content then identifier; digit-logs keep their relative order and come last. A stable key does this in one sort: letter-logs use $(0,\textit{content},id)$, digit-logs use $(1,)$.
+
+We can use a custom sorting method to divide the logs into two categories: letter logs and digit logs.
+
+For letter logs, we need to sort them according to the problem requirements, i.e., first by content and then by identifier.
+
+For digit logs, we only need to maintain their original relative order.
+
+The time complexity is $O(n \log n)$, and the space complexity is $O(n)$, where $n$ is the number of logs.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["输入日志数组 logs"]) --> A["按首个空格拆分标识符 id 与内容 content"]
+    A --> B{"首字符判断是字母日志还是数字日志?"}
+    B -->|"均字母"| C["先按 content 字典序, 相同再按 id 排序"]
+    B -->|"一字母一数字"| D["字母日志排在数字日志之前"]
+    B -->|"均数字"| E["保持原有相对顺序 (稳定排序)"]
+    C --> Z(["返回排序后的 logs"])
+    D --> Z
+    E --> Z
+```
+
+## 代码实现 / Implementation
+
+> 源码：[937 Reorder Data in Log Files.js](./937%20Reorder%20Data%20in%20Log%20Files.js)
+
+```javascript
+/**
+ * @desc see:https://leetcode.com/problems/reorder-data-in-log-files/description/
+ */
+
+/**
+ * @param {string[]} logs
+ * @return {string[]}
+ */
+function reorderLogFiles(logs) {
+    return logs.sort((log1, log2)=>{
+        const [id1, content1] = log1.split(/ (.+)/);
+        const [id2, content2] = log2.split(/ (.+)/);
+        const isLetter1 = isNaN(Number(content1[0]));
+        const isLetter2 = isNaN(Number(content2[0]));
+        if (isLetter1 && isLetter2) {
+            const cmp = content1.localeCompare(content2);
+            if (cmp !== 0) {
+                return cmp;
+            }
+            return id1.localeCompare(id2);
+        }
+        return isLetter1 ? -1 : isLetter2 ? 1 : 0;
+    });
+}
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目来源：[力扣中文 #937](https://leetcode.cn/problems/reorder-data-in-log-files/description/) · [LeetCode #937](https://leetcode.com/problems/reorder-data-in-log-files/description/)。

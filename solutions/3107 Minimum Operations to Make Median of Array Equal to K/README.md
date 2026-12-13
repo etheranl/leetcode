@@ -1,0 +1,149 @@
+# [3107. 使数组中位数等于 K 的最少操作数 (Minimum Operations to Make Median of Array Equal to K)](https://leetcode.cn/problems/minimum-operations-to-make-median-of-array-equal-to-k/description/)
+
+> **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`排序`
+>
+> [力扣中文题面](https://leetcode.cn/problems/minimum-operations-to-make-median-of-array-equal-to-k/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-operations-to-make-median-of-array-equal-to-k/description/) · [源码文件](./3107%20Minimum%20Operations%20to%20Make%20Median%20of%20Array%20Equal%20to%20K.js)
+
+## 题目描述
+
+<p>给你一个整数数组&nbsp;<code>nums</code>&nbsp;和一个 <strong>非负</strong>&nbsp;整数&nbsp;<code>k</code>&nbsp;。一次操作中，你可以选择任一元素&nbsp;加&nbsp;<code>1</code>&nbsp;或者减&nbsp;<code>1</code>&nbsp;。</p>
+
+<p>请你返回将 <code>nums</code>&nbsp;<strong>中位数</strong>&nbsp;变为 <code>k</code>&nbsp;所需要的 <strong>最少</strong>&nbsp;操作次数。</p>
+
+<p>一个数组的中位数指的是数组按非递减顺序排序后最中间的元素。如果数组长度为偶数，我们选择中间两个数的较大值为中位数。</p>
+
+<p>&nbsp;</p>
+
+<p><strong class="example">示例 1：</strong></p>
+
+<div class="example-block">
+<p><span class="example-io"><b>输入：</b>nums = [2,5,6,8,5], k = 4</span></p>
+
+<p><span class="example-io"><b>输出：</b>2</span></p>
+
+<p><b>解释：</b>我们将&nbsp;<code>nums[1]</code> 和&nbsp;<code>nums[4]</code>&nbsp;减 <code>1</code>&nbsp;得到&nbsp;<code>[2, 4, 6, 8, 4]</code>&nbsp;。现在数组的中位数等于&nbsp;<code>k</code>&nbsp;。</p>
+</div>
+
+<p><strong class="example">示例 2：</strong></p>
+
+<div class="example-block">
+<p><span class="example-io"><b>输入：</b>nums = [2,5,6,8,5], k = 7</span></p>
+
+<p><span class="example-io"><b>输出：</b>3</span></p>
+
+<p><b>解释：</b>我们将&nbsp;<code>nums[1]</code>&nbsp;增加 1 两次，并且将&nbsp;<code>nums[2]</code>&nbsp;增加 1 一次，得到&nbsp;<code>[2, 7, 7, 8, 5]</code>&nbsp;。</p>
+</div>
+
+<p><strong class="example">示例 3：</strong></p>
+
+<div class="example-block">
+<p><span class="example-io"><b>输入：</b>nums = [1,2,3,4,5,6], k = 4</span></p>
+
+<p><span class="example-io"><b>输出：</b>0</span></p>
+
+<p><b>解释：</b>数组中位数已经等于 <code>k</code>&nbsp;了。</p>
+</div>
+
+<p>&nbsp;</p>
+
+<p><strong>提示：</strong></p>
+
+<ul>
+	<li><code>1 &lt;= nums.length &lt;= 2 * 10<sup>5</sup></code></li>
+	<li><code>1 &lt;= nums[i] &lt;= 10<sup>9</sup></code></li>
+	<li><code>1 &lt;= k &lt;= 10<sup>9</sup></code></li>
+</ul>
+
+## 解题思路（中文）
+
+### 方法一：贪心 + 排序
+
+> **思考**
+>
+> 中位数由有序后的中间位置决定。若不排序而枚举哪些元素增减，组合数过大； $n$ 允许 $O(n \log n)$ 排序。
+>
+> 将中间元改为 $k$ 是必要的。若它大于 $k$，其右侧本已不小于它，只需把左侧仍大于 $k$ 的值压到 $k$；若它不大于 $k$，则只需把右侧仍小于 $k$ 的值抬到 $k$。
+>
+> 为此先排序并定位中位下标 $m$，把 $|\textit{nums}[m]-k|$ 计入答案，再按上述方向单侧扫描补齐。每侧遇已满足 $k$ 的元素即可停止。
+
+我们首先对数组 $\textit{nums}$ 进行排序，然后找到中位数的位置 $m$，那么初始时我们需要的操作次数就是 $|\textit{nums}[m] - k|$。
+
+接下来，我们分情况讨论：
+
+- 如果 $\textit{nums}[m] \gt k$，那么 $m$ 右侧的元素都大于等于 $k$，我们只需要将 $m$ 左侧的元素中，大于 $k$ 的元素减小到 $k$ 即可。
+- 如果 $\textit{nums}[m] \le k$，那么 $m$ 左侧的元素都小于等于 $k$，我们只需要将 $m$ 右侧的元素中，小于 $k$ 的元素增大到 $k$ 即可。
+
+时间复杂度 $O(n \log n)$，空间复杂度 $O(\log n)$。其中 $n$ 是数组 $\textit{nums}$ 的长度。
+
+## Solution Explanation (English)
+
+### Solution 1: Greedy + Sorting
+
+> **Thinking**
+>
+> The median is the middle value after sorting. Enumerating which elements to change without ordering the array explodes combinatorially; $n$ allows an $O(n \log n)$ sort.
+>
+> The middle element must become $k$. If it is larger than $k$, only values to its left that still exceed $k$ need to be lowered; if it is not larger, only values to its right that are still below $k$ need to be raised.
+>
+> Sort, take the middle index $m$, add $|\textit{nums}[m]-k|$, then scan the appropriate side until every value already respects $k$. The total increment is the minimum number of operations.
+
+First, we sort the array $\textit{nums}$ and find the position $m$ of the median. The initial number of operations we need is $|\textit{nums}[m] - k|$.
+
+Next, we discuss in two cases:
+
+- If $\textit{nums}[m] > k$, then all elements to the right of $m$ are greater than or equal to $k$. We only need to reduce the elements greater than $k$ on the left of $m$ to $k$.
+- If $\textit{nums}[m] \le k$, then all elements to the left of $m$ are less than or equal to $k$. We only need to increase the elements less than $k$ on the right of $m$ to $k$.
+
+The time complexity is $O(n \log n)$, and the space complexity is $O(\log n)$, where $n$ is the length of the array $\textit{nums}$.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["输入数组 nums 与目标中位数 k"]) --> A["升序排序并定位中位数下标 m = n/2"]
+    A --> B["累计将中间元素改为 k 的代价 |nums[m]-k|"]
+    B --> C{"nums[m] 大于 k?"}
+    C -->|"是"| D["向左扫描将仍大于 k 的数降至 k 累加差值"]
+    C -->|"否"| E["向右扫描将仍小于 k 的数升至 k 累加差值"]
+    D --> Z(["返回最少总操作次数"])
+    E --> Z
+```
+
+## 代码实现 / Implementation
+
+> 源码：[3107 Minimum Operations to Make Median of Array Equal to K.js](./3107%20Minimum%20Operations%20to%20Make%20Median%20of%20Array%20Equal%20to%20K.js)
+
+```javascript
+/**
+ * @desc see:https://leetcode.com/problems/minimum-operations-to-make-median-of-array-equal-to-k/description/
+ */
+
+/**
+ * @param {number[]} nums
+ * @param {number} k
+ * @return {number}
+ */
+function minOperationsToMakeMedianK(nums, k) {
+    nums.sort((a, b)=>a - b);
+    const n = nums.length;
+    const m = n >> 1;
+    let ans = Math.abs(nums[m] - k);
+    if (nums[m] > k) {
+        for(let i = m - 1; i >= 0 && nums[i] > k; --i){
+            ans += nums[i] - k;
+        }
+    } else {
+        for(let i = m + 1; i < n && nums[i] < k; ++i){
+            ans += k - nums[i];
+        }
+    }
+    return ans;
+}
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目来源：[力扣中文 #3107](https://leetcode.cn/problems/minimum-operations-to-make-median-of-array-equal-to-k/description/) · [LeetCode #3107](https://leetcode.com/problems/minimum-operations-to-make-median-of-array-equal-to-k/description/)。

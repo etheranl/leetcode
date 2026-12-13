@@ -1,0 +1,28 @@
+/**
+ * @desc see:https://leetcode.com/problems/using-a-robot-to-print-the-lexicographically-smallest-string/description/
+ */
+
+/**
+ * @param {string} s
+ * @return {string}
+ */
+function robotWithString(s) {
+    const cnt = new Map();
+    for (const c of s){
+        cnt.set(c, (cnt.get(c) || 0) + 1);
+    }
+    const ans = [];
+    const stk = [];
+    let mi = 'a';
+    for (const c of s){
+        cnt.set(c, (cnt.get(c) || 0) - 1);
+        while(mi < 'z' && (cnt.get(mi) || 0) === 0){
+            mi = String.fromCharCode(mi.charCodeAt(0) + 1);
+        }
+        stk.push(c);
+        while(stk.length > 0 && stk[stk.length - 1] <= mi){
+            ans.push(stk.pop());
+        }
+    }
+    return ans.join('');
+}

@@ -1,0 +1,423 @@
+# [3906. 统计网格路径中好整数的数目 (Count Good Integers on a Grid Path)](https://leetcode.cn/problems/count-good-integers-on-a-grid-path/description/)
+
+> **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`动态规划`
+>
+> [力扣中文题面](https://leetcode.cn/problems/count-good-integers-on-a-grid-path/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-good-integers-on-a-grid-path/description/) · [源码文件](./3906%20Count%20Good%20Integers%20on%20a%20Grid%20Path.js)
+
+## 题目描述
+
+<p>给你两个整数 <code>l</code> 和 <code>r</code>，以及一个由&nbsp;<strong>恰好&nbsp;</strong>三个 <code>'D'</code> 字符和三个 <code>'R'</code> 字符组成的字符串 <code>directions</code>。</p>
+
+<p>对于范围 <code>[l, r]</code>（包含边界）内的每个整数 <code>x</code>，执行以下步骤：</p>
+
+<ol>
+	<li>如果 <code>x</code> 的位数少于 16 位，请在其左侧填充&nbsp;<strong>前导零&nbsp;</strong>，使其成为 16 位的字符串。</li>
+	<li>将这 16 个数字以&nbsp;<strong>行优先&nbsp;</strong>的顺序放入一个 <code>4 × 4</code> 的网格中（前 4 个数字从左到右构成第一行，接下来的 4 个数字构成第二行，依此类推）。</li>
+	<li>从<strong>左上角</strong>单元格（<code>row = 0</code>，<code>column = 0</code>）开始，按顺序应用 <code>directions</code> 中的 6 个字符：
+	<ul>
+		<li><code>'D'</code> 使行数加 1。</li>
+		<li><code>'R'</code> 使列数加 1。</li>
+	</ul>
+	</li>
+	<li>记录沿路径访问的数字序列（包括起始单元格），生成一个长度为 7 的序列。</li>
+</ol>
+
+<p>如果记录的序列是&nbsp;<strong>非递减&nbsp;</strong>的，则认为整数 <code>x</code> 是一个&nbsp;<strong>好&nbsp;</strong>整数。</p>
+
+<p>返回一个整数，表示在范围 <code>[l, r]</code> 内好整数的数量。</p>
+
+<p>&nbsp;</p>
+
+<p><strong class="example">示例 1：</strong></p>
+
+<div class="example-block">
+<p><strong>输入：</strong> <span class="example-io">l = 8, r = 10, directions = "DDDRRR"</span></p>
+
+<p><strong>输出：</strong> <span class="example-io">2</span></p>
+
+<p><strong>解释：</strong></p>
+
+<p><code>x = 8</code> 的网格：</p>
+
+<table style="border: 1px solid black;">
+	<tbody>
+		<tr style="background:none;">
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+		</tr>
+		<tr style="background:none;">
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+		</tr>
+		<tr style="background:none;">
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+		</tr>
+		<tr style="background:none;">
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">8</td>
+		</tr>
+	</tbody>
+</table>
+
+<ul>
+	<li>路径：<code>(0,0) → (1,0) → (2,0) → (3,0) → (3,1) → (3,2) → (3,3)</code></li>
+	<li>访问的数字序列为 <code>[0, 0, 0, 0, 0, 0, 8]</code>。</li>
+	<li>由于访问的数字序列是非递减的，因此 8 是一个好整数。</li>
+</ul>
+
+<p><code>x = 9</code> 的网格：</p>
+
+<table style="border: 1px solid black;">
+	<tbody>
+		<tr style="background:none;">
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+		</tr>
+		<tr style="background:none;">
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+		</tr>
+		<tr style="background:none;">
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+		</tr>
+		<tr style="background:none;">
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">9</td>
+		</tr>
+	</tbody>
+</table>
+
+<ul>
+	<li>访问的数字序列为 <code>[0, 0, 0, 0, 0, 0, 9]</code>。</li>
+	<li>由于访问的数字序列是非递减的，因此 9 是一个好整数。</li>
+</ul>
+
+<p><code>x = 10</code> 的网格：</p>
+
+<table style="border: 1px solid black;">
+	<tbody>
+		<tr style="background:none;">
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+		</tr>
+		<tr style="background:none;">
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+		</tr>
+		<tr style="background:none;">
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+		</tr>
+		<tr style="background:none;">
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">1</td>
+			<td style="border: 1px solid black;">0</td>
+		</tr>
+	</tbody>
+</table>
+
+<ul>
+	<li>访问的数字序列为 <code>[0, 0, 0, 0, 0, 1, 0]</code>。</li>
+	<li>由于访问的数字序列不是非递减的，因此 10 不是一个好整数。</li>
+	<li>因此，只有 8 和 9 是好整数，在该范围内总共有 2 个好整数。</li>
+</ul>
+</div>
+
+<p><strong class="example">示例 2：</strong></p>
+
+<div class="example-block">
+<p><strong>输入：</strong> <span class="example-io">l = 123456789, r = 123456790, directions = "DDRRDR"</span></p>
+
+<p><strong>输出：</strong> <span class="example-io">1</span></p>
+
+<p><strong>解释：</strong></p>
+
+<p><code>x = 123456789</code> 的网格：</p>
+
+<table style="border: 1px solid black;">
+	<tbody>
+		<tr style="background:none;">
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+		</tr>
+		<tr style="background:none;">
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">1</td>
+		</tr>
+		<tr style="background:none;">
+			<td style="border: 1px solid black;">2</td>
+			<td style="border: 1px solid black;">3</td>
+			<td style="border: 1px solid black;">4</td>
+			<td style="border: 1px solid black;">5</td>
+		</tr>
+		<tr style="background:none;">
+			<td style="border: 1px solid black;">6</td>
+			<td style="border: 1px solid black;">7</td>
+			<td style="border: 1px solid black;">8</td>
+			<td style="border: 1px solid black;">9</td>
+		</tr>
+	</tbody>
+</table>
+
+<ul>
+	<li>路径：<code>(0,0) → (1,0) → (2,0) → (2,1) → (2,2) → (3,2) → (3,3)</code></li>
+	<li>访问的数字序列为 <code>[0, 0, 2, 3, 4, 8, 9]</code>。</li>
+	<li>由于访问的数字序列是非递减的，因此 123456789 是一个好整数。</li>
+</ul>
+
+<p><code>x = 123456790</code> 的网格：</p>
+
+<table style="border: 1px solid black;">
+	<tbody>
+		<tr style="background:none;">
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+		</tr>
+		<tr style="background:none;">
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">0</td>
+			<td style="border: 1px solid black;">1</td>
+		</tr>
+		<tr style="background:none;">
+			<td style="border: 1px solid black;">2</td>
+			<td style="border: 1px solid black;">3</td>
+			<td style="border: 1px solid black;">4</td>
+			<td style="border: 1px solid black;">5</td>
+		</tr>
+		<tr style="background:none;">
+			<td style="border: 1px solid black;">6</td>
+			<td style="border: 1px solid black;">7</td>
+			<td style="border: 1px solid black;">9</td>
+			<td style="border: 1px solid black;">0</td>
+		</tr>
+	</tbody>
+</table>
+
+<ul>
+	<li>访问的数字序列为 <code>[0, 0, 2, 3, 4, 9, 0]</code>。</li>
+	<li>由于访问的数字序列不是非递减的，因此 123456790 不是一个好整数。</li>
+	<li>因此，只有 123456789 是好整数，在该范围内总共有 1 个好整数。</li>
+</ul>
+</div>
+
+<p><strong class="example">示例 3：</strong></p>
+
+<div class="example-block">
+<p><strong>输入：</strong> <span class="example-io">l = 1288561398769758, r = 1288561398769758, directions = "RRRDDD"</span></p>
+
+<p><strong>输出：</strong> <span class="example-io">0</span></p>
+
+<p><strong>解释：</strong></p>
+
+<p><code>x = 1288561398769758</code> 的网格：</p>
+
+<table style="border: 1px solid black;">
+	<tbody>
+		<tr style="background:none;">
+			<td style="border: 1px solid black;">1</td>
+			<td style="border: 1px solid black;">2</td>
+			<td style="border: 1px solid black;">8</td>
+			<td style="border: 1px solid black;">8</td>
+		</tr>
+		<tr style="background:none;">
+			<td style="border: 1px solid black;">5</td>
+			<td style="border: 1px solid black;">6</td>
+			<td style="border: 1px solid black;">1</td>
+			<td style="border: 1px solid black;">3</td>
+		</tr>
+		<tr style="background:none;">
+			<td style="border: 1px solid black;">9</td>
+			<td style="border: 1px solid black;">8</td>
+			<td style="border: 1px solid black;">7</td>
+			<td style="border: 1px solid black;">6</td>
+		</tr>
+		<tr style="background:none;">
+			<td style="border: 1px solid black;">9</td>
+			<td style="border: 1px solid black;">7</td>
+			<td style="border: 1px solid black;">5</td>
+			<td style="border: 1px solid black;">8</td>
+		</tr>
+	</tbody>
+</table>
+
+<ul>
+	<li>路径：<code>(0,0) → (0,1) → (0,2) → (0,3) → (1,3) → (2,3) → (3,3)</code></li>
+	<li>访问的数字序列为 <code>[1, 2, 8, 8, 3, 6, 8]</code>。</li>
+	<li>由于访问的数字序列不是非递减的，因此 1288561398769758 不是一个好整数。</li>
+	<li>没有好整数，在该范围内总共有 0 个好整数。</li>
+</ul>
+</div>
+
+<p>&nbsp;</p>
+
+<p><strong>提示：</strong></p>
+
+<ul>
+	<li><code>1 &lt;= l &lt;= r &lt;= 9 × 10<sup>15</sup></code></li>
+	<li><code>directions.length == 6</code></li>
+	<li><code>directions</code> 由&nbsp;<strong>恰好&nbsp;</strong>三个 <code>'D'</code> 字符和三个 <code>'R'</code> 字符组成。</li>
+</ul>
+
+## 解题思路（中文）
+
+### 方法一：数位 DP
+
+> **思考**
+>
+> 区间上界达 $9\times 10^{15}$，无法枚举整数。路径由六个 `D`/`R` 决定，在 $4\times 4$ 网格上访问恰好 $16$ 个格子中的一条轨迹，关键格上的数位须关于访问顺序非降。
+>
+> 将 $l,r$ 上的计数化为 $[0,r]$ 与 $[0,l-1]$ 之差后，对固定 $16$ 位数做数位 DP。状态 $(\textit{pos},\textit{last},\textit{lim})$ 记录当前位、上一个关键格数字以及是否贴上界。
+>
+> 非关键格可从 $0$ 起填；关键格的下界为 $\textit{last}$。路径上的关键格由 $\textit{directions}$ 预计算为布尔数组 $\textit{key}$。
+
+由于 $\textit{directions}$ 中的 6 个字符决定了路径，因此我们可以预处理出一个长度为 16 的布尔数组 $\textit{key}$，其中 $\textit{key}[i]$ 表示路径上第 $i$ 个访问的单元格是否是一个关键单元格（即路径上访问的第 $i$ 个单元格）。我们可以根据 $\textit{directions}$ 来计算出 $\textit{key}$ 数组。
+
+接下来，我们可以使用数位 DP 来计算在范围 $[l, r]$ 内满足条件的整数的数量。我们将 $r$ 和 $l - 1$ 分别转成 16 位的字符串 $s$，然后使用一个递归函数来计算在范围 $[0, r]$ 内满足条件的整数的数量，再减去在范围 $[0, l - 1]$ 内满足条件的整数的数量，就得到了在范围 $[l, r]$ 内满足条件的整数的数量。
+
+我们定义一个递归函数 $\textit{dfs}(\textit{pos}, \textit{last}, \textit{lim})$，其中 $\textit{pos}$ 表示当前处理的数字的位置，而 $\textit{last}$ 表示上一个访问的单元格的数字，另外 $\textit{lim}$ 表示当前处理的数字是否受限于 $s$（即当前处理的数字是否已经超过了 $s$ 的对应位置的数字）。
+
+在递归函数中，我们首先判断是否已经处理完了所有的位置，如果是，则返回 1。否则，我们根据 $\textit{key}[\textit{pos}]$ 来确定当前处理的位置是否是一个关键单元格，如果是，则当前处理的位置的数字必须大于等于 $\textit{last}$，否则当前处理的位置的数字可以从 0 开始。我们还需要根据 $\textit{lim}$ 来确定当前处理的位置的数字的上限，如果 $\textit{lim}$ 为真，则上限为 $s[\textit{pos}]$，否则上限为 9。
+
+我们枚举当前处理的位置的数字，从起始数字到上限数字，如果当前处理的位置是一个关键单元格，则更新 $\textit{last}$ 的值为当前处理的位置的数字，否则 $\textit{last}$ 的值不变。我们还需要更新 $\textit{lim}$ 的值，如果当前处理的位置的数字等于上限数字，则 $\textit{lim}$ 的值不变，否则 $\textit{lim}$ 的值为假。我们将枚举的结果累加起来，并返回最终的结果。
+
+时间复杂度 $O(D^2 \log r)$，空间复杂度 $O(D \log r)$。其中 $D = 10$ 是数字的范围，而 $\log r$ 是数字 $r$ 的位数。
+
+## Solution Explanation (English)
+
+### Solution 1: Digit DP
+
+> **Thinking**
+>
+> The upper bound is $9\times 10^{15}$, so listing integers is impossible. Six `D`/`R` steps trace a path on a $4\times 4$ grid; digits on the visited cells must be non-decreasing in visit order.
+>
+> Count on $[l,r]$ as $[0,r]$ minus $[0,l-1]$, then run digit DP on a $16$-digit string. The state $(\textit{pos},\textit{last},\textit{lim})$ stores the current position, the last key-cell digit, and whether we are still tight against the upper bound.
+>
+> Non-key cells may start from $0$; a key cell is bounded below by $\textit{last}$. Which cells are keys is precomputed from $\textit{directions}$ into a Boolean array $\textit{key}$.
+
+Since the 6 characters in $\textit{directions}$ determine the path, we can preprocess a boolean array $\textit{key}$ of length 16, where $\textit{key}[i]$ indicates whether the $i$-th cell visited along the path is a key cell (i.e., a cell visited on the path). We can compute the $\textit{key}$ array based on $\textit{directions}$.
+
+Next, we use digit dynamic programming (digit DP) to count the number of integers in the range $[l, r]$ that satisfy the condition. We convert $r$ and $l - 1$ to 16-digit strings $s$, then use a recursive function to count the number of valid integers in $[0, r]$, and subtract the count in $[0, l - 1]$ to get the answer for $[l, r]$.
+
+We define a recursive function $\textit{dfs}(\textit{pos}, \textit{last}, \textit{lim})$, where $\textit{pos}$ is the current digit position, $\textit{last}$ is the digit of the previous key cell, and $\textit{lim}$ indicates whether the current digit is restricted by $s$ (i.e., whether the current prefix matches $s$ so far).
+
+In the recursive function, we first check if all positions have been processed; if so, return 1. Otherwise, we determine the range of digits to try at the current position: if $\textit{key}[\textit{pos}]$ is true, the digit must be at least $\textit{last}$; otherwise, it can start from 0. The upper bound is $s[\textit{pos}]$ if $\textit{lim}$ is true, or 9 otherwise.
+
+We enumerate all possible digits for the current position, updating $\textit{last}$ to the current digit if this is a key cell, or keeping it unchanged otherwise. We also update $\textit{lim}$: if the current digit equals the upper bound, $\textit{lim}$ remains true; otherwise, it becomes false. We sum the results of all branches and return the total.
+
+The time complexity is $O(D^2 \log r)$, and the space complexity is $O(D \log r)$, where $D = 10$ is the range of digits and $\log r$ is the number of digits in $r$.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["输入区间 [l, r] 与路径 directions"]) --> A["沿 D/R 路径标记 4×4 网格上的 16 个格位是否为关键格 key"]
+    A --> B["数位 DP dfs(pos, last, lim) 统计至多到上界的合法数"]
+    B --> C{"当前位 pos 属于关键格?"}
+    C -->|"是"| D["限制当前数位 d ≥ last，并更新 last = d 继续递归"]
+    C -->|"否"| E["允许 d 从 0 自由取到上界继续递归"]
+    D --> F["分别计算 [0, r] 与 [0, l - 1] 的合法数目作差"]
+    E --> F
+    F --> Z(["返回区间内路径好整数个数"])
+```
+
+## 代码实现 / Implementation
+
+> 源码：[3906 Count Good Integers on a Grid Path.js](./3906%20Count%20Good%20Integers%20on%20a%20Grid%20Path.js)
+
+```javascript
+/**
+ * @desc see:https://leetcode.com/problems/count-good-integers-on-a-grid-path/description/
+ */
+
+/**
+ * @param {number} l
+ * @param {number} r
+ * @param {string} directions
+ * @return {number}
+ */
+function countGoodIntegersOnPath(l, r, directions) {
+    const key = new Array(16).fill(false);
+    let row = 0, col = 0;
+    key[0] = true;
+    for (const c of directions){
+        if (c === 'D') {
+            row++;
+        } else {
+            col++;
+        }
+        key[row * 4 + col] = true;
+    }
+    let s;
+    let f;
+    const dfs = (pos, last, lim)=>{
+        if (pos === 16) {
+            return 1;
+        }
+        if (!lim && f[pos][last] !== -1) {
+            return f[pos][last];
+        }
+        let res = 0;
+        const start = key[pos] ? last : 0;
+        const end = lim ? parseInt(s[pos]) : 9;
+        for(let i = start; i <= end; i++){
+            res += dfs(pos + 1, key[pos] ? i : last, lim && i === end);
+        }
+        if (!lim) {
+            f[pos][last] = res;
+        }
+        return res;
+    };
+    const calc = (x)=>{
+        if (x < 0) {
+            return 0;
+        }
+        s = x.toString().padStart(16, '0');
+        f = Array.from({
+            length: 16
+        }, ()=>{
+            return new Array(10).fill(-1);
+        });
+        return dfs(0, 0, true);
+    };
+    return calc(r) - calc(l - 1);
+}
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目来源：[力扣中文 #3906](https://leetcode.cn/problems/count-good-integers-on-a-grid-path/description/) · [LeetCode #3906](https://leetcode.com/problems/count-good-integers-on-a-grid-path/description/)。

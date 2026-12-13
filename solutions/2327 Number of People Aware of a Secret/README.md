@@ -1,0 +1,145 @@
+# [2327. 知道秘密的人数 (Number of People Aware of a Secret)](https://leetcode.cn/problems/number-of-people-aware-of-a-secret/description/)
+
+> **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`队列`、`动态规划`、`模拟`
+>
+> [力扣中文题面](https://leetcode.cn/problems/number-of-people-aware-of-a-secret/description/) · [LeetCode 英文题面](https://leetcode.com/problems/number-of-people-aware-of-a-secret/description/) · [源码文件](./2327%20Number%20of%20People%20Aware%20of%20a%20Secret.js)
+
+## 题目描述
+
+<p>在第 <code>1</code>&nbsp;天，有一个人发现了一个秘密。</p>
+
+<p>给你一个整数&nbsp;<code>delay</code>&nbsp;，表示每个人会在发现秘密后的 <code>delay</code>&nbsp;天之后，<strong>每天</strong>&nbsp;给一个新的人&nbsp;<strong>分享</strong>&nbsp;秘密。同时给你一个整数&nbsp;<code>forget</code>&nbsp;，表示每个人在发现秘密&nbsp;<code>forget</code>&nbsp;天之后会&nbsp;<strong>忘记</strong>&nbsp;这个秘密。一个人&nbsp;<strong>不能</strong>&nbsp;在忘记秘密那一天及之后的日子里分享秘密。</p>
+
+<p>给你一个整数&nbsp;<code>n</code>&nbsp;，请你返回在第 <code>n</code>&nbsp;天结束时，知道秘密的人数。由于答案可能会很大，请你将结果对&nbsp;<code>10<sup>9</sup> + 7</code>&nbsp;<strong>取余</strong>&nbsp;后返回。</p>
+
+<p>&nbsp;</p>
+
+<p><strong>示例 1：</strong></p>
+
+<pre><b>输入：</b>n = 6, delay = 2, forget = 4
+<b>输出：</b>5
+<strong>解释：</strong>
+第 1 天：假设第一个人叫 A 。（一个人知道秘密）
+第 2 天：A 是唯一一个知道秘密的人。（一个人知道秘密）
+第 3 天：A 把秘密分享给 B 。（两个人知道秘密）
+第 4 天：A 把秘密分享给一个新的人 C 。（三个人知道秘密）
+第 5 天：A 忘记了秘密，B 把秘密分享给一个新的人 D 。（三个人知道秘密）
+第 6 天：B 把秘密分享给 E，C 把秘密分享给 F 。（五个人知道秘密）
+</pre>
+
+<p><strong>示例 2：</strong></p>
+
+<pre><b>输入：</b>n = 4, delay = 1, forget = 3
+<b>输出：</b>6
+<strong>解释：</strong>
+第 1 天：第一个知道秘密的人为 A 。（一个人知道秘密）
+第 2 天：A 把秘密分享给 B 。（两个人知道秘密）
+第 3 天：A 和 B 把秘密分享给 2 个新的人 C 和 D 。（四个人知道秘密）
+第 4 天：A 忘记了秘密，B、C、D 分别分享给 3 个新的人。（六个人知道秘密）
+</pre>
+
+<p>&nbsp;</p>
+
+<p><strong>提示：</strong></p>
+
+<ul>
+	<li><code>2 &lt;= n &lt;= 1000</code></li>
+	<li><code>1 &lt;= delay &lt; forget &lt;= n</code></li>
+</ul>
+
+## 解题思路（中文）
+
+### 方法一：差分数组
+
+> **思考**
+>
+> 每人在得知后的 $[\textit{delay}, \textit{forget})$ 天内每天各传给一人，第 $\textit{forget}$ 天遗忘。 $n \le 1000$，按天模拟可行。
+>
+> 用 $\textit{cnt}[i]$ 记第 $i$ 天新知情的人数，他们会在后续区间内每天复制自身份数。差分数组 $d$ 记录「仍记得」的人数增减，前 $n$ 天的前缀和即答案。
+
+我们用一个差分数组 $d[i]$ 来记录第 $i$ 天知道秘密的人数变化情况，用一个数组 $\textit{cnt}[i]$ 来记录第 $i$ 天新得知秘密的人数。
+
+那么，对于第 $i$ 天新得知秘密的 $\textit{cnt}[i]$ 个人来说，他们会在 $[i+\textit{delay}, i+\textit{forget})$ 这段时间内每天都能分享给另外 $\textit{cnt}[i]$ 个人。
+
+答案为 $\sum_{i=1}^{n} d[i]$。
+
+时间复杂度 $O(n^2)$，空间复杂度 $O(n)$。其中 $n$ 为题目给定的整数。
+
+## Solution Explanation (English)
+
+### Solution 1: Difference Array
+
+> **Thinking**
+>
+> A person shares once per day on $[\textit{delay}, \textit{forget})$ after learning, then forgets. $n \le 1000$, so a day-by-day simulation is fine.
+>
+> Let $\textit{cnt}[i]$ be new learners on day $i$; they copy themselves on each later share day. A difference array $d$ tracks who still remembers; the prefix through day $n$ is the answer.
+
+We use a difference array $d[i]$ to record the change in the number of people who know the secret on day $i$, and an array $\textit{cnt}[i]$ to record the number of people who newly learn the secret on day $i$.
+
+For the $\textit{cnt}[i]$ people who newly learn the secret on day $i$, they can share the secret with another $\textit{cnt}[i]$ people each day during the interval $[i+\textit{delay}, i+\textit{forget})$.
+
+The answer is $\sum_{i=1}^{n} d[i]$.
+
+The time complexity is $O(n^2)$, and the space complexity is $O(n)$, where $n$ is the given integer.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["输入 n, delay, forget"]) --> A["初始化 cnt[1] = 1 与差分数组 d, 枚举天数 i 从 1 到 n"]
+    A --> B{"第 i 天新知情人数 cnt[i] 大于 0?"}
+    B -->|"是"| C["在差分 d 上对 [i, i+forget) 区间加上 cnt[i]"]
+    C --> D["在 [i+delay, i+forget) 每日累加 cnt[j] += cnt[i]"]
+    B -->|"否"| E["继续下一天"]
+    D --> E
+    E -->|"天数为 1..n"| A
+    E -->|"到第 n 天"| Z(["求差分 d 前 n 项前缀和取模返回"])
+```
+
+## 代码实现 / Implementation
+
+> 源码：[2327 Number of People Aware of a Secret.js](./2327%20Number%20of%20People%20Aware%20of%20a%20Secret.js)
+
+```javascript
+/**
+ * @desc see:https://leetcode.com/problems/number-of-people-aware-of-a-secret/description/
+ */
+
+/**
+ * @param {number} n
+ * @param {number} delay
+ * @param {number} forget
+ * @return {number}
+ */
+function peopleAwareOfSecret(n, delay, forget) {
+    const mod = 1e9 + 7;
+    const m = (n << 1) + 10;
+    const d = Array(m).fill(0);
+    const cnt = Array(m).fill(0);
+    cnt[1] = 1;
+    for(let i = 1; i <= n; ++i){
+        if (cnt[i] > 0) {
+            d[i] = (d[i] + cnt[i]) % mod;
+            d[i + forget] = (d[i + forget] - cnt[i] + mod) % mod;
+            let nxt = i + delay;
+            while(nxt < i + forget){
+                cnt[nxt] = (cnt[nxt] + cnt[i]) % mod;
+                ++nxt;
+            }
+        }
+    }
+    let ans = 0;
+    for(let i = 1; i <= n; ++i){
+        ans = (ans + d[i]) % mod;
+    }
+    return ans;
+}
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目来源：[力扣中文 #2327](https://leetcode.cn/problems/number-of-people-aware-of-a-secret/description/) · [LeetCode #2327](https://leetcode.com/problems/number-of-people-aware-of-a-secret/description/)。

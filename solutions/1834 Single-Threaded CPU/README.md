@@ -1,0 +1,213 @@
+# [1834. 单线程 CPU (Single-Threaded CPU)](https://leetcode.cn/problems/single-threaded-cpu/description/)
+
+> **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`排序`、`堆（优先队列）`
+>
+> [力扣中文题面](https://leetcode.cn/problems/single-threaded-cpu/description/) · [LeetCode 英文题面](https://leetcode.com/problems/single-threaded-cpu/description/) · [源码文件](./1834%20Single-Threaded%20CPU.js)
+
+## 题目描述
+
+<p>给你一个二维数组 <code>tasks</code> ，用于表示 <code>n</code>​​​​​​ 项从 <code>0</code> 到 <code>n - 1</code> 编号的任务。其中 <code>tasks[i] = [enqueueTime<sub>i</sub>, processingTime<sub>i</sub>]</code> 意味着第 <code>i<sup>​​​​​​</sup></code>​​​​ 项任务将会于 <code>enqueueTime<sub>i</sub></code> 时进入任务队列，需要 <code>processingTime<sub>i</sub></code><sub> </sub>的时长完成执行。</p>
+
+<p>现有一个单线程 CPU ，同一时间只能执行 <strong>最多一项</strong> 任务，该 CPU 将会按照下述方式运行：</p>
+
+<ul>
+	<li>如果 CPU 空闲，且任务队列中没有需要执行的任务，则 CPU 保持空闲状态。</li>
+	<li>如果 CPU 空闲，但任务队列中有需要执行的任务，则 CPU 将会选择 <strong>执行时间最短</strong> 的任务开始执行。如果多个任务具有同样的最短执行时间，则选择下标最小的任务开始执行。</li>
+	<li>一旦某项任务开始执行，CPU 在 <strong>执行完整个任务</strong> 前都不会停止。</li>
+	<li>CPU 可以在完成一项任务后，立即开始执行一项新任务。</li>
+</ul>
+
+<p>返回<em> </em>CPU<em> </em>处理任务的顺序。</p>
+
+<p> </p>
+
+<p><strong>示例 1：</strong></p>
+
+<pre><strong>输入：</strong>tasks = [[1,2],[2,4],[3,2],[4,1]]
+<strong>输出：</strong>[0,2,3,1]
+<strong>解释：</strong>事件按下述流程运行： 
+- time = 1 ，任务 0 进入任务队列，可执行任务项 = {0}
+- 同样在 time = 1 ，空闲状态的 CPU 开始执行任务 0 ，可执行任务项 = {}
+- time = 2 ，任务 1 进入任务队列，可执行任务项 = {1}
+- time = 3 ，任务 2 进入任务队列，可执行任务项 = {1, 2}
+- 同样在 time = 3 ，CPU 完成任务 0 并开始执行队列中用时最短的任务 2 ，可执行任务项 = {1}
+- time = 4 ，任务 3 进入任务队列，可执行任务项 = {1, 3}
+- time = 5 ，CPU 完成任务 2 并开始执行队列中用时最短的任务 3 ，可执行任务项 = {1}
+- time = 6 ，CPU 完成任务 3 并开始执行任务 1 ，可执行任务项 = {}
+- time = 10 ，CPU 完成任务 1 并进入空闲状态
+</pre>
+
+<p><strong>示例 2：</strong></p>
+
+<pre><strong>输入：</strong>tasks = [[7,10],[7,12],[7,5],[7,4],[7,2]]
+<strong>输出：</strong>[4,3,2,0,1]
+<strong>解释：</strong>事件按下述流程运行： 
+- time = 7 ，所有任务同时进入任务队列，可执行任务项  = {0,1,2,3,4}
+- 同样在 time = 7 ，空闲状态的 CPU 开始执行任务 4 ，可执行任务项 = {0,1,2,3}
+- time = 9 ，CPU 完成任务 4 并开始执行任务 3 ，可执行任务项 = {0,1,2}
+- time = 13 ，CPU 完成任务 3 并开始执行任务 2 ，可执行任务项 = {0,1}
+- time = 18 ，CPU 完成任务 2 并开始执行任务 0 ，可执行任务项 = {1}
+- time = 28 ，CPU 完成任务 0 并开始执行任务 1 ，可执行任务项 = {}
+- time = 40 ，CPU 完成任务 1 并进入空闲状态</pre>
+
+<p> </p>
+
+<p><strong>提示：</strong></p>
+
+<ul>
+	<li><code>tasks.length == n</code></li>
+	<li><code>1 &lt;= n &lt;= 10<sup>5</sup></code></li>
+	<li><code>1 &lt;= enqueueTime<sub>i</sub>, processingTime<sub>i</sub> &lt;= 10<sup>9</sup></code></li>
+</ul>
+
+## 解题思路（中文）
+
+### 方法一：排序 + 优先队列（小根堆）
+
+> **思考**
+>
+> CPU 空闲时在已到达任务中选处理时间最短、下标最小者，求执行顺序。若每次在全部任务中扫描，单次 $O(n)$，总时间 $O(n^2)$。 $n\le 10^5$，无法通过。
+>
+> 按入队时间排序，用小根堆存放当前已到达任务的 $(\textit{processingTime},\textit{index})$。时间跳到下一任务或堆顶任务结束，再把新到达者入堆。堆保证每次取出的即调度规则所选任务。
+
+我们先将任务按照 `enqueueTime` 从小到大排序，接下来用一个优先队列（小根堆）维护当前可执行的任务，队列中的元素为 `(processingTime, index)`，即任务的执行时间和任务的编号。另外用一个变量 $t$ 表示当前时间，初始值为 $0$。
+
+接下来我们模拟任务的执行过程。
+
+如果当前队列为空，说明当前没有可执行的任务，我们将 $t$ 更新为下一个任务的 `enqueueTime` 与当前时间 $t$ 中的较大值。接下来将所有 `enqueueTime` 小于等于 $t$ 的任务加入队列。
+
+然后从队列中取出一个任务，将其编号加入答案数组，然后将 $t$ 更新为当前时间 $t$ 与当前任务的执行时间之和。
+
+循环上述过程，直到队列为空，且所有任务都已经加入过队列。
+
+时间复杂度 $O(n \log n)$。其中 $n$ 为任务的数量。
+
+## Solution Explanation (English)
+
+### Solution 1: Sorting + Priority Queue (Min Heap)
+
+> **Thinking**
+>
+> An idle CPU picks the arrived task with the shortest processing time (then smallest index). Scanning every task each time is $O(n^2)$. With $n\le 10^5$ this will not pass.
+>
+> Sort by enqueue time and keep arrived tasks in a min-heap of $(\textit{processingTime},\textit{index})$. Advance time to the next arrival or to the finish of the heap top, then push newly available tasks. The heap implements the scheduling rule directly.
+
+First, we sort the tasks by `enqueueTime` in ascending order. Next, we use a priority queue (min heap) to maintain the currently executable tasks. The elements in the queue are `(processingTime, index)`, which represent the execution time and the index of the task. We also use a variable $t$ to represent the current time, initially set to $0$.
+
+Next, we simulate the execution process of the tasks.
+
+If the current queue is empty, it means there are no executable tasks at the moment. We update $t$ to the larger value between the `enqueueTime` of the next task and the current time $t$. Then, we add all tasks with `enqueueTime` less than or equal to $t$ to the queue.
+
+Then, we take out a task from the queue, add its index to the answer array, and update $t$ to the sum of the current time $t$ and the execution time of the current task.
+
+We repeat the above process until the queue is empty and all tasks have been added to the queue.
+
+The time complexity is $O(n \log n)$, where $n$ is the number of tasks.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["任务附原始下标并按 enqueueTime 排序"]) --> A["维护时刻 t 与小根堆 (process, index)"]
+    A --> B{"堆为空且有未入堆任务?"}
+    B -->|"是"| C["t 跳至下一任务 enqueueTime"]
+    B -->|"否"| D["将 enqueueTime ≤ t 的任务入堆"]
+    C --> D
+    D --> E["弹出堆顶执行, t += process 并记录 index"]
+    E --> A
+    A -->|"全部完成"| Z(["返回执行下标顺序"])
+```
+
+## 代码实现 / Implementation
+
+> 源码：[1834 Single-Threaded CPU.js](./1834%20Single-Threaded%20CPU.js)
+
+```javascript
+/**
+ * @desc see:https://leetcode.com/problems/single-threaded-cpu/description/
+ */
+
+/**
+ * @param {number[][]} tasks
+ * @return {number[]}
+ */
+var getOrder = function(tasks) {
+  const indexedTasks = tasks.map(([enqueue, process], index) => ({ enqueue, process, index }))
+    .sort((a, b) => a.enqueue - b.enqueue);
+
+  const result = [];
+  const availableTasks = new _PQ((a, b) => a.process - b.process || a.index - b.index);
+  let currentTime = indexedTasks[0].enqueue;
+  let taskIndex = 0;
+
+  while (result.length < tasks.length) {
+    while (taskIndex < tasks.length && indexedTasks[taskIndex].enqueue <= currentTime) {
+      availableTasks.push(indexedTasks[taskIndex]);
+      taskIndex++;
+    }
+
+    if (availableTasks.size() > 0) {
+      const task = availableTasks.pop();
+      result.push(task.index);
+      currentTime += task.process;
+    } else {
+      currentTime = indexedTasks[taskIndex].enqueue;
+    }
+  }
+
+  return result;
+};
+
+class _PQ {
+  constructor(cmp) {
+    this._h = [];
+    this._c = typeof cmp === 'function' ? cmp : (cmp && cmp.compare) ? cmp.compare : (a, b) => a - b;
+  }
+  size() { return this._h.length; }
+  isEmpty() { return this._h.length === 0; }
+  front() { return this._h[0]; }
+  back() { return this._h[this._h.length - 1]; }
+  clear() { this._h.length = 0; }
+  toArray() { return this._h.slice(); }
+  push(v) { return this.enqueue(v); }
+  pop() { return this.dequeue(); }
+  enqueue(v) {
+    const h = this._h, c = this._c;
+    let i = h.push(v) - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (c(h[i], h[p]) >= 0) break;
+      [h[i], h[p]] = [h[p], h[i]];
+      i = p;
+    }
+    return this;
+  }
+  dequeue() {
+    const h = this._h, c = this._c;
+    if (!h.length) return undefined;
+    const top = h[0], last = h.pop();
+    if (h.length) {
+      h[0] = last;
+      let i = 0;
+      while (true) {
+        const l = i * 2 + 1, r = l + 1;
+        let b = i;
+        if (l < h.length && c(h[l], h[b]) < 0) b = l;
+        if (r < h.length && c(h[r], h[b]) < 0) b = r;
+        if (b === i) break;
+        [h[i], h[b]] = [h[b], h[i]];
+        i = b;
+      }
+    }
+    return top;
+  }
+}
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- 题目来源：[力扣中文 #1834](https://leetcode.cn/problems/single-threaded-cpu/description/) · [LeetCode #1834](https://leetcode.com/problems/single-threaded-cpu/description/)。

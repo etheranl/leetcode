@@ -1,0 +1,162 @@
+# [3012. 通过操作使数组长度最小 (Minimize Length of Array Using Operations)](https://leetcode.cn/problems/minimize-length-of-array-using-operations/description/)
+
+> **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`贪心`、`数组`、`数学`、`数论`
+>
+> [力扣中文题面](https://leetcode.cn/problems/minimize-length-of-array-using-operations/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimize-length-of-array-using-operations/description/) · [源码文件](./3012%20Minimize%20Length%20of%20Array%20Using%20Operations.js)
+
+## 题目描述
+
+<p>给你一个下标从 <strong>0</strong>&nbsp;开始的整数数组&nbsp;<code>nums</code>&nbsp;，它只包含 <strong>正</strong>&nbsp;整数。</p>
+
+<p>你的任务是通过进行以下操作&nbsp;<strong>任意次</strong>&nbsp;（可以是 0 次）&nbsp;<strong>最小化</strong>&nbsp;<code>nums</code>&nbsp;的长度：</p>
+
+<ul>
+	<li>在 <code>nums</code>&nbsp;中选择 <strong>两个不同</strong>&nbsp;的下标&nbsp;<code>i</code>&nbsp;和&nbsp;<code>j</code>&nbsp;，满足&nbsp;<code>nums[i] &gt; 0</code>&nbsp;且&nbsp;<code>nums[j] &gt; 0</code>&nbsp;。</li>
+	<li>将结果&nbsp;<code>nums[i] % nums[j]</code>&nbsp;插入&nbsp;<code>nums</code>&nbsp;的结尾。</li>
+	<li>将 <code>nums</code>&nbsp;中下标为&nbsp;<code>i</code>&nbsp;和&nbsp;<code>j</code>&nbsp;的元素删除。</li>
+</ul>
+
+<p>请你返回一个整数，它表示进行任意次操作以后<em>&nbsp;</em><code>nums</code>&nbsp;的 <strong>最小长度</strong>&nbsp;。</p>
+
+<p>&nbsp;</p>
+
+<p><strong class="example">示例 1：</strong></p>
+
+<pre>
+<b>输入：</b>nums = [1,4,3,1]
+<b>输出：</b>1
+<b>解释：</b>使数组长度最小的一种方法是：
+操作 1 ：选择下标 2 和 1 ，插入 nums[2] % nums[1] 到数组末尾，得到 [1,4,3,1,3] ，然后删除下标为 2 和 1 的元素。
+nums 变为 [1,1,3] 。
+操作 2 ：选择下标 1 和 2 ，插入 nums[1] % nums[2] 到数组末尾，得到 [1,1,3,1] ，然后删除下标为 1 和 2 的元素。
+nums 变为 [1,1] 。
+操作 3 ：选择下标 1 和 0 ，插入 nums[1] % nums[0] 到数组末尾，得到 [1,1,0] ，然后删除下标为 1 和 0 的元素。
+nums 变为 [0] 。
+nums 的长度无法进一步减小，所以答案为 1 。
+1 是可以得到的最小长度。</pre>
+
+<p><strong class="example">示例 2：</strong></p>
+
+<pre>
+<b>输入：</b>nums = [5,5,5,10,5]
+<b>输出：</b>2
+<b>解释：</b>使数组长度最小的一种方法是：
+操作 1 ：选择下标 0 和 3 ，插入 nums[0] % nums[3] 到数组末尾，得到 [5,5,5,10,5,5] ，然后删除下标为 0 和 3 的元素。
+nums 变为 [5,5,5,5] 。
+操作 2 ：选择下标 2 和 3 ，插入 nums[2] % nums[3] 到数组末尾，得到 [5,5,5,5,0] ，然后删除下标为 2 和 3 的元素。
+nums 变为 [5,5,0] 。
+操作 3 ：选择下标 0 和 1 ，插入 nums[0] % nums[1] 到数组末尾，得到 [5,5,0,0] ，然后删除下标为 0 和 1 的元素。
+nums 变为 [0,0] 。
+nums 的长度无法进一步减小，所以答案为 2 。
+2 是可以得到的最小长度。</pre>
+
+<p><strong class="example">示例 3：</strong></p>
+
+<pre>
+<b>输入：</b>nums = [2,3,4]
+<b>输出：</b>1
+<b>解释：</b>使数组长度最小的一种方法是：
+操作 1 ：选择下标 1 和 2 ，插入 nums[1] % nums[2] 到数组末尾，得到 [2,3,4,3] ，然后删除下标为 1 和 2 的元素。
+nums 变为 [2,3] 。
+操作 2 ：选择下标 1 和 0 ，插入 nums[1] % nums[0] 到数组末尾，得到 [2,3,1] ，然后删除下标为 1 和 0 的元素。
+nums 变为 [1] 。
+nums 的长度无法进一步减小，所以答案为 1 。
+1 是可以得到的最小长度。</pre>
+
+<p>&nbsp;</p>
+
+<p><strong>提示：</strong></p>
+
+<ul>
+	<li><code>1 &lt;= nums.length &lt;= 10<sup>5</sup></code></li>
+	<li><code>1 &lt;= nums[i] &lt;= 10<sup>9</sup></code></li>
+</ul>
+
+## 解题思路（中文）
+
+### 方法一：分情况讨论
+
+> **思考**
+>
+> 操作把两个正数换成其余数，长度减一， $n \le 10^5$ 不能模拟到只剩少数元素。
+>
+> 余数严格小于被减的较大数，故全局最小值 $mi$ 一旦存在且并非所有数都是它的倍数，就能造出比 $mi$ 更小的值，再与其余数配对后只剩一个。
+>
+> 若所有数都是 $mi$ 的倍数，则无法造出更小正数，剩下的只能是 $mi$ 本身，两两合并后长度为 $\lceil \textit{cnt}/2 \rceil$。
+
+我们不妨记数组 $\textit{nums}$ 的最小的元素为 $mi$。
+
+如果 $mi$ 只出现一次，那么我们将 $mi$ 与数组 $\textit{nums}$ 的其他元素进行操作，可以将其他元素全部消去，最终剩下 $mi$ 一个元素，答案为 $1$。
+
+如果 $mi$ 出现多次，我们判断数组 $\textit{nums}$ 中的元素是否都是 $mi$ 的倍数。如果不是，即存在至少一个元素 $x$，使得 $0 \lt x \bmod mi \lt mi$，说明我们可以通过操作，构造出一个小于 $mi$ 的元素，那么这个小于 $mi$ 的元素与其他元素进行操作，可以将其他元素全部消去，最终剩下这个小于 $mi$ 的元素，答案为 $1$；如果都是 $mi$ 的倍数，我们可以先借助 $mi$，将所有大于 $mi$ 的元素消去，最终剩下的元素都是 $mi$，个数为 $\textit{cnt}$，两两配对，每两个元素进行一次操作，最终剩下 $\lceil \textit{cnt} / 2 \rceil$ 个元素，答案为 $\lceil \textit{cnt} / 2 \rceil$。
+
+时间复杂度 $O(n)$，空间复杂度 $O(1)$。其中 $n$ 是数组 $\textit{nums}$ 的长度。
+
+## Solution Explanation (English)
+
+### Solution 1: Case Discussion
+
+> **Thinking**
+>
+> Each operation replaces two positives by a remainder and shortens the array. With $n \le 10^5$ we cannot simulate down to a few elements.
+>
+> A remainder is strictly smaller than the larger operand. If some value is not a multiple of the global minimum $mi$, we can create a positive smaller than $mi$ and then erase everything else, leaving length $1$.
+>
+> If every value is a multiple of $mi$, no smaller positive appears. Only copies of $mi$ remain, and pairing them leaves $\lceil \textit{cnt}/2 \rceil$ elements.
+
+Let's denote the smallest element in the array $\textit{nums}$ as $mi$.
+
+If $mi$ appears only once, we can perform operations with $mi$ and the other elements in the array $\textit{nums}$ to eliminate all other elements, leaving only $mi$. The answer is $1$.
+
+If $mi$ appears multiple times, we need to check whether all elements in the array $\textit{nums}$ are multiples of $mi$. If not, there exists at least one element $x$ such that $0 < x \bmod mi < mi$. This means we can construct an element smaller than $mi$ through operations. This smaller element can eliminate all other elements through operations, leaving only this smaller element. The answer is $1$. If all elements are multiples of $mi$, we can first use $mi$ to eliminate all elements larger than $mi$. The remaining elements are all $mi$, with a count of $\textit{cnt}$. Pair them up, and perform an operation for each pair. Finally, there will be $\lceil \textit{cnt} / 2 \rceil$ elements left, so the answer is $\lceil \textit{cnt} / 2 \rceil$.
+
+The time complexity is $O(n)$, and the space complexity is $O(1)$, where $n$ is the length of the array $\textit{nums}$.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["输入数组 nums"]) --> A["求全局最小值 mi, 初始化 cnt = 0"]
+    A --> B["遍历元素 x"]
+    B --> C{"x % mi ≠ 0?"}
+    C -->|"是"| Z(["返回 1"])
+    C -->|"否"| D["若 x = mi 则 cnt 加 1"]
+    D --> E{"还有剩余元素?"}
+    E -->|"是"| B
+    E -->|"否"| F(["返回 (cnt + 1) / 2 向下取整"])
+```
+
+## 代码实现 / Implementation
+
+> 源码：[3012 Minimize Length of Array Using Operations.js](./3012%20Minimize%20Length%20of%20Array%20Using%20Operations.js)
+
+```javascript
+/**
+ * @desc see:https://leetcode.com/problems/minimize-length-of-array-using-operations/description/
+ */
+
+/**
+ * @param {number[]} nums
+ * @return {number}
+ */
+function minimumArrayLength(nums) {
+    const mi = Math.min(...nums);
+    let cnt = 0;
+    for (const x of nums){
+        if (x % mi) {
+            return 1;
+        }
+        if (x === mi) {
+            ++cnt;
+        }
+    }
+    return cnt + 1 >> 1;
+}
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目来源：[力扣中文 #3012](https://leetcode.cn/problems/minimize-length-of-array-using-operations/description/) · [LeetCode #3012](https://leetcode.com/problems/minimize-length-of-array-using-operations/description/)。

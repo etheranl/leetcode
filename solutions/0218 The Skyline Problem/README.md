@@ -1,0 +1,145 @@
+# [218. 天际线问题 (The Skyline Problem)](https://leetcode.cn/problems/the-skyline-problem/description/)
+
+> **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`树状数组`、`线段树`、`数组`、`分治`、`有序集合`、`排序`、`扫描线`、`堆（优先队列）`
+>
+> [力扣中文题面](https://leetcode.cn/problems/the-skyline-problem/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-skyline-problem/description/) · [源码文件](./218%20The%20Skyline%20Problem.js)
+
+## 题目描述
+
+<p>城市的 <strong>天际线</strong> 是从远处观看该城市中所有建筑物形成的轮廓的外部轮廓。给你所有建筑物的位置和高度，请返回 <em>由这些建筑物形成的<strong> 天际线</strong></em> 。</p>
+
+<p>每个建筑物的几何信息由数组 <code>buildings</code> 表示，其中三元组 <code>buildings[i] = [lefti, righti, heighti]</code> 表示：</p>
+
+<ul>
+	<li><code>left<sub>i</sub></code> 是第 <code>i</code> 座建筑物左边缘的 <code>x</code> 坐标。</li>
+	<li><code>right<sub>i</sub></code> 是第 <code>i</code> 座建筑物右边缘的 <code>x</code> 坐标。</li>
+	<li><code>height<sub>i</sub></code> 是第 <code>i</code> 座建筑物的高度。</li>
+</ul>
+
+<p>你可以假设所有的建筑都是完美的长方形，在高度为 <code>0</code>&nbsp;的绝对平坦的表面上。</p>
+
+<p><strong>天际线</strong> 应该表示为由 “关键点” 组成的列表，格式 <code>[[x<sub>1</sub>,y<sub>1</sub>],[x<sub>2</sub>,y<sub>2</sub>],...]</code> ，并按 <strong>x 坐标 </strong>进行 <strong>排序</strong> 。<strong>关键点是水平线段的左端点</strong>。列表中最后一个点是最右侧建筑物的终点，<code>y</code> 坐标始终为 <code>0</code> ，仅用于标记天际线的终点。此外，任何两个相邻建筑物之间的地面都应被视为天际线轮廓的一部分。</p>
+
+<p><strong>注意：</strong>输出天际线中不得有连续的相同高度的水平线。例如 <code>[...[2 3], [4 5], [7 5], [11 5], [12 7]...]</code> 是不正确的答案；三条高度为 5 的线应该在最终输出中合并为一个：<code>[...[2 3], [4 5], [12 7], ...]</code></p>
+
+<p>&nbsp;</p>
+
+<p><strong>示例 1：</strong></p>
+<img alt="" src="./images/merged.jpg" style="height: 331px; width: 800px;" />
+<pre>
+<strong>输入：</strong>buildings = [[2,9,10],[3,7,15],[5,12,12],[15,20,10],[19,24,8]]
+<strong>输出：</strong>[[2,10],[3,15],[7,12],[12,0],[15,10],[20,8],[24,0]]
+<strong>解释：</strong>
+图 A<strong> </strong>显示输入的所有建筑物的位置和高度，
+图 B 显示由这些建筑物形成的天际线。图 B 中的红点表示输出列表中的关键点。</pre>
+
+<p><strong>示例 2：</strong></p>
+
+<pre>
+<strong>输入：</strong>buildings = [[0,2,3],[2,5,3]]
+<strong>输出：</strong>[[0,3],[5,0]]
+</pre>
+
+<p>&nbsp;</p>
+
+<p><strong>提示：</strong></p>
+
+<ul>
+	<li><code>1 &lt;= buildings.length &lt;= 10<sup>4</sup></code></li>
+	<li><code>0 &lt;= left<sub>i</sub> &lt; right<sub>i</sub> &lt;= 2<sup>31</sup> - 1</code></li>
+	<li><code>1 &lt;= height<sub>i</sub> &lt;= 2<sup>31</sup> - 1</code></li>
+	<li><code>buildings</code> 按 <code>left<sub>i</sub></code> 非递减排序</li>
+</ul>
+
+## 解题思路（中文）
+
+### 方法一：扫描线+优先队列
+
+> **思考**
+>
+> 建筑互相遮挡，按每个横坐标比较全部高度不可行。轮廓只在左右边界处可能变化，可将这些竖线作为扫描事件。
+>
+> 按横坐标排序后扫描，用优先队列维护当前仍覆盖该线的最高建筑；高度变化处输出关键点，相邻同高则合并。
+
+记录下所有建筑物的左右边界线，升序排序之后得到序列 lines。对于每一个边界线 lines[i]，找出所有包含 lines[i] 的建筑物，并确保建筑物的左边界小于等于 lines[i]，右边界大于 lines[i]，则这些建筑物中高度最高的建筑物的高度就是该线轮廓点的高度。可以使用建筑物的高度构建优先队列（大根堆），同时需要注意高度相同的轮廓点需要合并为一个。
+
+## Solution Explanation (English)
+
+### Solution 1
+
+> **Thinking**
+>
+> Buildings occlude one another, so comparing every height at every $x$ is not viable. The skyline can change only at left and right edges, which become sweep events.
+>
+> We sort those $x$-coordinates and keep a max-heap of buildings that still cover the sweep line. A key point is emitted when the height changes; adjacent equal heights are merged.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["输入建筑列表 buildings"]) --> A["提取所有建筑左右边界线并按横坐标升序排序"]
+    A --> B["初始化大根堆维护当前覆盖建筑高度"]
+    B --> C["扫描边界线 x, 将左边界 ≤ x 的建筑入堆"]
+    C --> D["弹出右边界 ≤ x 的过期堆顶建筑"]
+    D --> E{"当前最大高度 ≠ 上一关键点高度?"}
+    E -->|"是"| F["输出关键点 [x, maxH] 并更新高度"]
+    E -->|"否"| G["跳过该线继续扫描"]
+    F --> G
+    G --> Z(["返回天际线关键点列表"])
+```
+
+## 代码实现 / Implementation
+
+> 源码：[218 The Skyline Problem.js](./218%20The%20Skyline%20Problem.js)
+
+```javascript
+/**
+ * @desc see:https://leetcode.com/problems/the-skyline-problem/description/
+ */
+
+/**
+ * @param {number[][]} buildings
+ * @return {number[][]}
+ */
+var getSkyline = function (buildings) {
+  const merge = (left, right) => {
+    const result = [];
+    let i = 0, j = 0, h1 = 0, h2 = 0;
+    while (i < left.length && j < right.length) {
+      let x;
+      if (left[i][0] < right[j][0]) {
+        x = left[i][0];
+        h1 = left[i++][1];
+      } else if (left[i][0] > right[j][0]) {
+        x = right[j][0];
+        h2 = right[j++][1];
+      } else {
+        x = left[i][0];
+        h1 = left[i++][1];
+        h2 = right[j++][1];
+      }
+      const h = Math.max(h1, h2);
+      if (!result.length || result[result.length - 1][1] !== h) result.push([x, h]);
+    }
+    while (i < left.length) result.push(left[i++]);
+    while (j < right.length) result.push(right[j++]);
+    return result;
+  };
+  const solve = (lo, hi) => {
+    if (lo === hi) {
+      const [l, r, h] = buildings[lo];
+      return [[l, h], [r, 0]];
+    }
+    const mid = (lo + hi) >> 1;
+    return merge(solve(lo, mid), solve(mid + 1, hi));
+  };
+  return solve(0, buildings.length - 1);
+};
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目来源：[力扣中文 #218](https://leetcode.cn/problems/the-skyline-problem/description/) · [LeetCode #218](https://leetcode.com/problems/the-skyline-problem/description/)。

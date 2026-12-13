@@ -1,0 +1,176 @@
+# [2573. 找出对应 LCP 矩阵的字符串 (Find the String with LCP)](https://leetcode.cn/problems/find-the-string-with-lcp/description/)
+
+> **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`并查集`、`数组`、`字符串`、`动态规划`、`矩阵`
+>
+> [力扣中文题面](https://leetcode.cn/problems/find-the-string-with-lcp/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-string-with-lcp/description/) · [源码文件](./2573%20Find%20the%20String%20with%20LCP.js)
+
+## 题目描述
+
+<p>对任一由 <code>n</code> 个小写英文字母组成的字符串 <code>word</code> ，我们可以定义一个 <code>n x n</code> 的矩阵，并满足：</p>
+
+<ul>
+	<li><code>lcp[i][j]</code> 等于子字符串&nbsp;<code>word[i,...,n-1]</code> 和 <code>word[j,...,n-1]</code> 之间的最长公共前缀的长度。</li>
+</ul>
+
+<p>给你一个 <code>n x n</code> 的矩阵 <code>lcp</code> 。返回与 <code>lcp</code> 对应的、按字典序最小的字符串&nbsp;<code>word</code> 。如果不存在这样的字符串，则返回空字符串。</p>
+
+<p>对于长度相同的两个字符串 <code>a</code> 和 <code>b</code> ，如果在 <code>a</code> 和 <code>b</code> 不同的第一个位置，字符串 <code>a</code> 的字母在字母表中出现的顺序先于 <code>b</code> 中的对应字母，则认为字符串 <code>a</code> 按字典序比字符串 <code>b</code> 小。例如，<code>"aabd"</code> 在字典上小于 <code>"aaca"</code> ，因为二者不同的第一位置是第三个字母，而&nbsp;<code>'b'</code> 先于 <code>'c'</code> 出现。</p>
+
+<p>&nbsp;</p>
+
+<p><strong>示例 1：</strong></p>
+
+<pre>
+<strong>输入：</strong>lcp = [[4,0,2,0],[0,3,0,1],[2,0,2,0],[0,1,0,1]]
+<strong>输出：</strong>"abab"
+<strong>解释：</strong>lcp 对应由两个交替字母组成的任意 4 字母字符串，字典序最小的是 "abab" 。
+</pre>
+
+<p><strong>示例 2：</strong></p>
+
+<pre>
+<strong>输入：</strong>lcp = [[4,3,2,1],[3,3,2,1],[2,2,2,1],[1,1,1,1]]
+<strong>输出：</strong>"aaaa"
+<strong>解释：</strong>lcp 对应只有一个不同字母的任意 4 字母字符串，字典序最小的是 "aaaa" 。 
+</pre>
+
+<p><strong>示例 3：</strong></p>
+
+<pre>
+<strong>输入：</strong>lcp = [[4,3,2,1],[3,3,2,1],[2,2,2,1],[1,1,1,3]]
+<strong>输出：</strong>""
+<strong>解释：</strong>lcp[3][3] 无法等于 3 ，因为 word[3,...,3] 仅由单个字母组成；因此，不存在答案。
+</pre>
+
+<p>&nbsp;</p>
+
+<p><strong>提示：</strong></p>
+
+<ul>
+	<li><code>1 &lt;= n ==&nbsp;</code><code>lcp.length == </code><code>lcp[i].length</code>&nbsp;<code>&lt;= 1000</code></li>
+	<li><code><font face="monospace">0 &lt;= lcp[i][j] &lt;= n</font></code></li>
+</ul>
+
+## 解题思路（中文）
+
+### 方法一：贪心 + 构造
+
+> **思考**
+>
+> 由 $\textit{lcp}$ 矩阵还原字典序最小的串。 $\textit{lcp}[i][j]>0$ 当且仅当 $s[i]=s[j]$，故相等关系把下标分成若干类，应把更靠前的类先涂上较小字母。
+>
+> 从 `'a'` 起，遇到未填位置就用当前字母填满所有 $\textit{lcp}[i][j]\ne 0$ 的 $j$。字母用尽仍有空位则无解。再从大到小按 $\textit{lcp}$ 递推验证：相等时期望值为后缀 $\textit{lcp}$ 加一，不等则必须为 $0$。
+
+由于构造的字符串要求字典序最小，因此我们可以从字符 `'a'` 开始，填充到字符串 $s$ 中。
+
+如果当前位置 $i$ 还未填充字符，那么我们可以将字符 `'a'` 填充到 $i$ 位置，然后枚举所有 $j \gt i$ 的位置，如果 $\textit{lcp}[i][j] \gt 0$，那么位置 $j$ 也应该填充字符 `'a'`。然后我们将字符 `'a'` 的 ASCII 码加一，继续填充剩余未填充的位置。
+
+填充结束后，如果字符串中存在未填充的位置，说明无法构造出对应的字符串，返回空字符串。
+
+接下来，我们可以从大到小枚举字符串中的每个位置 $i$ 和 $j$，然后判断 $s[i]$ 和 $s[j]$ 是否相等：
+
+- 如果 $s[i] = s[j]$，此时我们需要判断 $i$ 和 $j$ 是否为字符串的最后一个位置，如果是，那么 $\textit{lcp}[i][j]$ 应该等于 $1$，否则 $\textit{lcp}[i][j]$ 应该等于 $0$。如果不满足上述条件，说明无法构造出对应的字符串，返回空字符串。如果 $i$ 和 $j$ 不是字符串的最后一个位置，那么 $\textit{lcp}[i][j]$ 应该等于 $\textit{lcp}[i + 1][j + 1] + 1$，否则说明无法构造出对应的字符串，返回空字符串。
+- 否则，如果 $\textit{lcp}[i][j] \gt 0$，说明无法构造出对应的字符串，返回空字符串。
+
+如果字符串中的每个位置都满足上述条件，那么我们就可以构造出对应的字符串，返回即可。
+
+时间复杂度 $O(n^2)$，空间复杂度 $O(n)$。其中 $n$ 为字符串的长度。
+
+## Solution Explanation (English)
+
+### Solution 1: Greedy + Construction
+
+> **Thinking**
+>
+> Rebuild the lexicographically smallest string from an $\textit{lcp}$ matrix. $\textit{lcp}[i][j]>0$ iff $s[i]=s[j]$, so equality classes should receive letters from `'a'` onward.
+>
+> Whenever an unfilled index is met, paint every $j$ with $\textit{lcp}[i][j]\ne 0$ with the current letter. Leftover blanks after `'z'` are impossible. Then verify the $\textit{lcp}$ recurrence from the back: equal letters must equal the suffix $\textit{lcp}$ plus one; unequal letters must store $0$.
+
+Since the constructed string requires the lexicographically smallest order, we can start by filling the string $s$ with the character `'a'`.
+
+If the current position $i$ has not been filled with a character, then we can fill the character `'a'` at position $i$. Then we enumerate all positions $j > i$. If $\textit{lcp}[i][j] > 0$, then position $j$ should also be filled with the character `'a'`. Then we add one to the ASCII code of the character `'a'` and continue to fill the remaining unfilled positions.
+
+After filling, if there are unfilled positions in the string, it means that the corresponding string cannot be constructed, so we return an empty string.
+
+Next, we can enumerate each position $i$ and $j$ in the string from large to small, and then judge whether $s[i]$ and $s[j]$ are equal:
+
+- If $s[i] = s[j]$, at this time we need to judge whether $i$ and $j$ are the last positions of the string. If so, then $\textit{lcp}[i][j]$ should be equal to $1$, otherwise $\textit{lcp}[i][j]$ should be equal to $0$. If the above conditions are not met, it means that the corresponding string cannot be constructed, so we return an empty string. If $i$ and $j$ are not the last positions of the string, then $\textit{lcp}[i][j]$ should be equal to $\textit{lcp}[i + 1][j + 1] + 1$, otherwise it means that the corresponding string cannot be constructed, so we return an empty string.
+- Otherwise, if $\textit{lcp}[i][j] > 0$, it means that the corresponding string cannot be constructed, so we return an empty string.
+
+If every position in the string meets the above conditions, then we can construct the corresponding string and return it.
+
+The time complexity is $O(n^2)$, and the space complexity is $O(n)$, where $n$ is the length of the string.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["输入 n×n 的 lcp 矩阵"]) --> A["初始化空数组 s，首轮填入字母 a"]
+    A --> B["找首个空位 i，将所有 lcp[i][j] 大于 0 处填同字母"]
+    B --> C{"26 个字母用尽后仍有空位?"}
+    C -->|"是"| Z1(["无法构造，返回空字符串"])
+    C -->|"否"| D["倒序双重遍历矩阵校验相邻 LCP 递推值"]
+    D --> E{"全部格子满足相等则后缀加 1、不等则 0?"}
+    E -->|"是"| Z2(["返回字典序最小字符串 s"])
+    E -->|"否"| Z1
+```
+
+## 代码实现 / Implementation
+
+> 源码：[2573 Find the String with LCP.js](./2573%20Find%20the%20String%20with%20LCP.js)
+
+```javascript
+/**
+ * @desc see:https://leetcode.com/problems/find-the-string-with-lcp/description/
+ */
+
+/**
+ * @param {number[][]} lcp
+ * @return {string}
+ */
+function findTheString(lcp) {
+    let i = 0;
+    const n = lcp.length;
+    let s = '\0'.repeat(n);
+    for(let ascii = 97; ascii < 123; ++ascii){
+        const c = String.fromCharCode(ascii);
+        while(i < n && s[i] !== '\0'){
+            ++i;
+        }
+        if (i === n) {
+            break;
+        }
+        for(let j = i; j < n; ++j){
+            if (lcp[i][j]) {
+                s = s.substring(0, j) + c + s.substring(j + 1);
+            }
+        }
+    }
+    if (s.indexOf('\0') !== -1) {
+        return '';
+    }
+    for(i = n - 1; ~i; --i){
+        for(let j = n - 1; ~j; --j){
+            if (s[i] === s[j]) {
+                if (i === n - 1 || j === n - 1) {
+                    if (lcp[i][j] !== 1) {
+                        return '';
+                    }
+                } else if (lcp[i][j] !== lcp[i + 1][j + 1] + 1) {
+                    return '';
+                }
+            } else if (lcp[i][j]) {
+                return '';
+            }
+        }
+    }
+    return s;
+}
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目来源：[力扣中文 #2573](https://leetcode.cn/problems/find-the-string-with-lcp/description/) · [LeetCode #2573](https://leetcode.com/problems/find-the-string-with-lcp/description/)。

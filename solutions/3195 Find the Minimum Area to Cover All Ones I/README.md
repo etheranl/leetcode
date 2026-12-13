@@ -1,0 +1,134 @@
+# [3195. 包含所有 1 的最小矩形面积 I (Find the Minimum Area to Cover All Ones I)](https://leetcode.cn/problems/find-the-minimum-area-to-cover-all-ones-i/description/)
+
+> **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`矩阵`
+>
+> [力扣中文题面](https://leetcode.cn/problems/find-the-minimum-area-to-cover-all-ones-i/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-minimum-area-to-cover-all-ones-i/description/) · [源码文件](./3195%20Find%20the%20Minimum%20Area%20to%20Cover%20All%20Ones%20I.js)
+
+## 题目描述
+
+<p>给你一个二维 <strong>二进制 </strong>数组 <code>grid</code>。请你找出一个边在水平方向和竖直方向上、面积 <strong>最小</strong> 的矩形，并且满足 <code>grid</code> 中所有的 1 都在矩形的内部。</p>
+
+<p>返回这个矩形可能的 <strong>最小 </strong>面积。</p>
+
+<p>&nbsp;</p>
+
+<p><strong class="example">示例 1：</strong></p>
+
+<div class="example-block">
+<p><strong>输入：</strong> <span class="example-io">grid = [[0,1,0],[1,0,1]]</span></p>
+
+<p><strong>输出：</strong> <span class="example-io">6</span></p>
+
+<p><strong>解释：</strong></p>
+
+<p><img alt="" src="./images/examplerect0.png" style="padding: 10px; background: rgb(255, 255, 255); border-radius: 0.5rem; width: 279px; height: 198px;" /></p>
+
+<p>这个最小矩形的高度为 2，宽度为 3，因此面积为 <code>2 * 3 = 6</code>。</p>
+</div>
+
+<p><strong class="example">示例 2：</strong></p>
+
+<div class="example-block">
+<p><strong>输入：</strong> <span class="example-io">grid = [[0,0],[1,0]]</span></p>
+
+<p><strong>输出：</strong> <span class="example-io">1</span></p>
+
+<p><strong>解释：</strong></p>
+
+<p><img alt="" src="./images/examplerect1.png" style="padding: 10px; background: rgb(255, 255, 255); border-radius: 0.5rem; width: 204px; height: 201px;" /></p>
+
+<p>这个最小矩形的高度和宽度都是 1，因此面积为 <code>1 * 1 = 1</code>。</p>
+</div>
+
+<p>&nbsp;</p>
+
+<p><strong>提示：</strong></p>
+
+<ul>
+	<li><code>1 &lt;= grid.length, grid[i].length &lt;= 1000</code></li>
+	<li><code>grid[i][j]</code> 是 0 或 1。</li>
+	<li>输入保证 <code>grid</code> 中至少有一个 1 。</li>
+</ul>
+
+## 解题思路（中文）
+
+### 方法一：求最小边界和最大边界
+
+> **思考**
+>
+> 一个边平行矩形盖住全部 $1$。枚举所有矩形再检查覆盖是 $O(m^2n^2)$。
+>
+> 最优矩形就是 $1$ 的最小外接矩形，由最小/最大行列决定。
+>
+> 一遍扫描维护 $x_1,y_1,x_2,y_2$，面积为 $(x_2-x_1+1)(y_2-y_1+1)$。
+
+我们可以遍历 `grid`，找到所有 `1` 的最小边界，记为 $(x_1, y_1)$，最大边界，记为 $(x_2, y_2)$，那么最小矩形的面积就是 $(x_2 - x_1 + 1) \times (y_2 - y_1 + 1)$。
+
+时间复杂度 $O(mn)$，空间复杂度 $O(1)$。其中 $m$ 和 $n$ 分别是 $\textit{grid}$ 的行数和列数。
+
+## Solution Explanation (English)
+
+### Solution 1: Find Minimum and Maximum Boundaries
+
+> **Thinking**
+>
+> One axis-aligned rectangle must cover every $1$. Trying every rectangle is $O(m^2n^2)$.
+>
+> The optimum is the bounding box of all ones, fixed by the extreme rows and columns.
+>
+> One scan tracks $x_1,y_1,x_2,y_2$; the area is $(x_2-x_1+1)(y_2-y_1+1)$.
+
+We can traverse `grid`, finding the minimum boundary of all `1`s, denoted as $(x_1, y_1)$, and the maximum boundary, denoted as $(x_2, y_2)$. Then, the area of the minimum rectangle is $(x_2 - x_1 + 1) \times (y_2 - y_1 + 1)$.
+
+The time complexity is $O(mn)$, and the space complexity is $O(1)$, where $m$ and $n$ are the number of rows and columns in $\textit{grid}$, respectively.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["输入 0/1 矩阵 grid"]) --> A["初始化边界 x1=m, y1=n, x2=0, y2=0"]
+    A --> B["遍历矩阵元素 grid[i][j]"]
+    B --> C{"grid[i][j] = 1?"}
+    C -->|"是"| D["更新最小边界 (x1,y1) 与最大边界 (x2,y2)"]
+    C -->|"否"| B
+    D --> B
+    B --> Z(["返回面积 (x2 - x1 + 1) * (y2 - y1 + 1)"])
+```
+
+## 代码实现 / Implementation
+
+> 源码：[3195 Find the Minimum Area to Cover All Ones I.js](./3195%20Find%20the%20Minimum%20Area%20to%20Cover%20All%20Ones%20I.js)
+
+```javascript
+/**
+ * @desc see:https://leetcode.com/problems/find-the-minimum-area-to-cover-all-ones-i/description/
+ */
+
+/**
+ * @param {number[][]} grid
+ * @return {number}
+ */
+var minimumArea = function (grid) {
+    const [m, n] = [grid.length, grid[0].length];
+    let [x1, y1] = [m, n];
+    let [x2, y2] = [0, 0];
+    for (let i = 0; i < m; ++i) {
+        for (let j = 0; j < n; ++j) {
+            if (grid[i][j] === 1) {
+                x1 = Math.min(x1, i);
+                y1 = Math.min(y1, j);
+                x2 = Math.max(x2, i);
+                y2 = Math.max(y2, j);
+            }
+        }
+    }
+    return (x2 - x1 + 1) * (y2 - y1 + 1);
+};
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目来源：[力扣中文 #3195](https://leetcode.cn/problems/find-the-minimum-area-to-cover-all-ones-i/description/) · [LeetCode #3195](https://leetcode.com/problems/find-the-minimum-area-to-cover-all-ones-i/description/)。

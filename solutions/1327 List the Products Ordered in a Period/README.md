@@ -1,0 +1,143 @@
+# [1327. 列出指定时间段内所有的下单产品 (List the Products Ordered in a Period)](https://leetcode.cn/problems/list-the-products-ordered-in-a-period/description/)
+
+> **难度**：简单 (`Easy`) | **分类**：`Database` | **标签**：`数据库`
+>
+> [力扣中文题面](https://leetcode.cn/problems/list-the-products-ordered-in-a-period/description/) · [LeetCode 英文题面](https://leetcode.com/problems/list-the-products-ordered-in-a-period/description/) · [源码文件](./1327%20List%20the%20Products%20Ordered%20in%20a%20Period.sql)
+
+## 题目描述
+
+<p>表: <code>Products</code></p>
+
+<pre>
++------------------+---------+
+| Column Name      | Type    |
++------------------+---------+
+| product_id       | int     |
+| product_name     | varchar |
+| product_category | varchar |
++------------------+---------+
+product_id 是该表主键(具有唯一值的列)。
+该表包含该公司产品的数据。
+</pre>
+
+<p>&nbsp;</p>
+
+<p>表: <code>Orders</code></p>
+
+<pre>
++---------------+---------+
+| Column Name   | Type    |
++---------------+---------+
+| product_id    | int     |
+| order_date    | date    |
+| unit          | int     |
++---------------+---------+
+该表可能包含重复行。
+product_id 是表单 Products 的外键（reference 列）。
+unit 是在日期 order_date 内下单产品的数目。
+</pre>
+
+<p>&nbsp;</p>
+
+<p>写一个解决方案，要求获取在 2020 年 2 月份下单的数量不少于 100 的产品的名字和数目。</p>
+
+<p>返回结果表单的 <strong>顺序无要求 </strong>。</p>
+
+<p>查询结果的格式如下。</p>
+
+<p>&nbsp;</p>
+
+<p><strong>示例 1:</strong></p>
+
+<pre>
+<strong>输入：</strong>
+Products 表:
++-------------+-----------------------+------------------+
+| product_id  | product_name          | product_category |
++-------------+-----------------------+------------------+
+| 1           | Leetcode Solutions    | Book             |
+| 2           | Jewels of Stringology | Book             |
+| 3           | HP                    | Laptop           |
+| 4           | Lenovo                | Laptop           |
+| 5           | Leetcode Kit          | T-shirt          |
++-------------+-----------------------+------------------+
+Orders 表:
++--------------+--------------+----------+
+| product_id   | order_date   | unit     |
++--------------+--------------+----------+
+| 1            | 2020-02-05   | 60       |
+| 1            | 2020-02-10   | 70       |
+| 2            | 2020-01-18   | 30       |
+| 2            | 2020-02-11   | 80       |
+| 3            | 2020-02-17   | 2        |
+| 3            | 2020-02-24   | 3        |
+| 4            | 2020-03-01   | 20       |
+| 4            | 2020-03-04   | 30       |
+| 4            | 2020-03-04   | 60       |
+| 5            | 2020-02-25   | 50       |
+| 5            | 2020-02-27   | 50       |
+| 5            | 2020-03-01   | 50       |
++--------------+--------------+----------+
+<strong>输出：</strong>
++--------------------+---------+
+| product_name       | unit    |
++--------------------+---------+
+| Leetcode Solutions | 130     |
+| Leetcode Kit       | 100     |
++--------------------+---------+
+<strong>解释：</strong>
+2020 年 2 月份下单 product_id = 1 的产品的数目总和为 (60 + 70) = 130 。
+2020 年 2 月份下单 product_id = 2 的产品的数目总和为 80 。
+2020 年 2 月份下单 product_id = 3 的产品的数目总和为 (2 + 3) = 5 。
+2020 年 2 月份 product_id = 4 的产品并没有下单。
+2020 年 2 月份下单 product_id = 5 的产品的数目总和为 (50 + 50) = 100 。</pre>
+
+## 解题思路（中文）
+
+### 方法一
+
+> **思考**
+>
+> 统计 $2020$ 年 $2$ 月订购量不少于 $100$ 的产品名。订单与产品按编号连接后，用日期格式筛出该月，再按产品聚合 $\textit{SUM}(\textit{unit})$，以 $\textit{HAVING}$ 留下总量达标的行。
+
+## Solution Explanation (English)
+
+### Solution 1
+
+> **Thinking**
+>
+> We need product names whose February $2020$ order units are at least $100$. Join orders to products, keep that month with a date format filter, sum $\textit{unit}$ per product, and retain rows whose total meets the threshold via $\textit{HAVING}$.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["输入 Orders 与 Products 表"]) --> A["两表按 product_id 内连接"]
+    A --> B["WHERE 过滤 2020-02 下单记录"]
+    B --> C["按 product_id 分组计算 SUM(unit)"]
+    C --> D["HAVING 筛选总销量 ≥ 100"]
+    D --> Z(["输出 product_name 与 unit"])
+```
+
+## 代码实现 / Implementation
+
+> 源码：[1327 List the Products Ordered in a Period.sql](./1327%20List%20the%20Products%20Ordered%20in%20a%20Period.sql)
+
+```sql
+-- @desc see:https://leetcode.com/problems/list-the-products-ordered-in-a-period/description/
+
+# Write your MySQL query statement below
+SELECT product_name, SUM(unit) AS unit
+FROM Orders AS o
+JOIN Products AS p ON o.product_id = p.product_id
+WHERE DATE_FORMAT(order_date, '%Y-%m') = '2020-02'
+GROUP BY o.product_id
+HAVING unit >= 100;
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目来源：[力扣中文 #1327](https://leetcode.cn/problems/list-the-products-ordered-in-a-period/description/) · [LeetCode #1327](https://leetcode.com/problems/list-the-products-ordered-in-a-period/description/)。

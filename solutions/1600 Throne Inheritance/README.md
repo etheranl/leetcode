@@ -1,0 +1,179 @@
+# [1600. 王位继承顺序 (Throne Inheritance)](https://leetcode.cn/problems/throne-inheritance/description/)
+
+> **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`树`、`深度优先搜索`、`设计`、`哈希表`
+>
+> [力扣中文题面](https://leetcode.cn/problems/throne-inheritance/description/) · [LeetCode 英文题面](https://leetcode.com/problems/throne-inheritance/description/) · [源码文件](./1600%20Throne%20Inheritance.js)
+
+## 题目描述
+
+<p>一个王国里住着国王、他的孩子们、他的孙子们等等。每一个时间点，这个家庭里有人出生也有人死亡。</p>
+
+<p>这个王国有一个明确规定的王位继承顺序，第一继承人总是国王自己。我们定义递归函数&nbsp;<code>Successor(x, curOrder)</code>&nbsp;，给定一个人&nbsp;<code>x</code>&nbsp;和当前的继承顺序，该函数返回 <code>x</code>&nbsp;的下一继承人。</p>
+
+<pre>
+Successor(x, curOrder):
+    如果 x 没有孩子或者所有 x 的孩子都在 curOrder 中：
+        如果 x 是国王，那么返回 null
+        否则，返回 Successor(x 的父亲, curOrder)
+    否则，返回 x 不在 curOrder 中最年长的孩子
+</pre>
+
+<p>比方说，假设王国由国王，他的孩子&nbsp;Alice 和 Bob （Alice 比 Bob&nbsp;年长）和 Alice 的孩子&nbsp;Jack 组成。</p>
+
+<ol>
+	<li>一开始，&nbsp;<code>curOrder</code>&nbsp;为&nbsp;<code>["king"]</code>.</li>
+	<li>调用&nbsp;<code>Successor(king, curOrder)</code>&nbsp;，返回 Alice ，所以我们将 Alice 放入 <code>curOrder</code>&nbsp;中，得到&nbsp;<code>["king", "Alice"]</code>&nbsp;。</li>
+	<li>调用&nbsp;<code>Successor(Alice, curOrder)</code>&nbsp;，返回 Jack ，所以我们将 Jack 放入&nbsp;<code>curOrder</code>&nbsp;中，得到&nbsp;<code>["king", "Alice", "Jack"]</code>&nbsp;。</li>
+	<li>调用&nbsp;<code>Successor(Jack, curOrder)</code>&nbsp;，返回 Bob ，所以我们将 Bob 放入&nbsp;<code>curOrder</code>&nbsp;中，得到&nbsp;<code>["king", "Alice", "Jack", "Bob"]</code>&nbsp;。</li>
+	<li>调用&nbsp;<code>Successor(Bob, curOrder)</code>&nbsp;，返回&nbsp;<code>null</code>&nbsp;。最终得到继承顺序为&nbsp;<code>["king", "Alice", "Jack", "Bob"]</code>&nbsp;。</li>
+</ol>
+
+<p>通过以上的函数，我们总是能得到一个唯一的继承顺序。</p>
+
+<p>请你实现&nbsp;<code>ThroneInheritance</code>&nbsp;类：</p>
+
+<ul>
+	<li><code>ThroneInheritance(string kingName)</code> 初始化一个&nbsp;<code>ThroneInheritance</code>&nbsp;类的对象。国王的名字作为构造函数的参数传入。</li>
+	<li><code>void birth(string parentName, string childName)</code>&nbsp;表示&nbsp;<code>parentName</code>&nbsp;新拥有了一个名为&nbsp;<code>childName</code>&nbsp;的孩子。</li>
+	<li><code>void death(string name)</code>&nbsp;表示名为&nbsp;<code>name</code>&nbsp;的人死亡。一个人的死亡不会影响&nbsp;<code>Successor</code>&nbsp;函数，也不会影响当前的继承顺序。你可以只将这个人标记为死亡状态。</li>
+	<li><code>string[] getInheritanceOrder()</code>&nbsp;返回 <strong>除去</strong>&nbsp;死亡人员的当前继承顺序列表。</li>
+</ul>
+
+<p>&nbsp;</p>
+
+<p><strong>示例：</strong></p>
+
+<pre>
+<strong>输入：</strong>
+["ThroneInheritance", "birth", "birth", "birth", "birth", "birth", "birth", "getInheritanceOrder", "death", "getInheritanceOrder"]
+[["king"], ["king", "andy"], ["king", "bob"], ["king", "catherine"], ["andy", "matthew"], ["bob", "alex"], ["bob", "asha"], [null], ["bob"], [null]]
+<strong>输出：</strong>
+[null, null, null, null, null, null, null, ["king", "andy", "matthew", "bob", "alex", "asha", "catherine"], null, ["king", "andy", "matthew", "alex", "asha", "catherine"]]
+
+<strong>解释：</strong>
+ThroneInheritance t= new ThroneInheritance("king"); // 继承顺序：<strong>king</strong>
+t.birth("king", "andy"); // 继承顺序：king &gt; <strong>andy</strong>
+t.birth("king", "bob"); // 继承顺序：king &gt; andy &gt; <strong>bob</strong>
+t.birth("king", "catherine"); // 继承顺序：king &gt; andy &gt; bob &gt; <strong>catherine</strong>
+t.birth("andy", "matthew"); // 继承顺序：king &gt; andy &gt; <strong>matthew</strong> &gt; bob &gt; catherine
+t.birth("bob", "alex"); // 继承顺序：king &gt; andy &gt; matthew &gt; bob &gt; <strong>alex</strong> &gt; catherine
+t.birth("bob", "asha"); // 继承顺序：king &gt; andy &gt; matthew &gt; bob &gt; alex &gt; <strong>asha</strong> &gt; catherine
+t.getInheritanceOrder(); // 返回 ["king", "andy", "matthew", "bob", "alex", "asha", "catherine"]
+t.death("bob"); // 继承顺序：king &gt; andy &gt; matthew &gt; <strong>bob（已经去世）</strong>&gt; alex &gt; asha &gt; catherine
+t.getInheritanceOrder(); // 返回 ["king", "andy", "matthew", "alex", "asha", "catherine"]
+</pre>
+
+<p>&nbsp;</p>
+
+<p><strong>提示：</strong></p>
+
+<ul>
+	<li><code>1 &lt;= kingName.length, parentName.length, childName.length, name.length &lt;= 15</code></li>
+	<li><code>kingName</code>，<code>parentName</code>，&nbsp;<code>childName</code>&nbsp;和&nbsp;<code>name</code>&nbsp;仅包含小写英文字母。</li>
+	<li>所有的参数&nbsp;<code>childName</code> 和&nbsp;<code>kingName</code>&nbsp;<strong>互不相同</strong>。</li>
+	<li>所有&nbsp;<code>death</code>&nbsp;函数中的死亡名字 <code>name</code>&nbsp;要么是国王，要么是已经出生了的人员名字。</li>
+	<li>每次调用 <code>birth(parentName, childName)</code> 时，测试用例都保证 <code>parentName</code> 对应的人员是活着的。</li>
+	<li>最多调用&nbsp;<code>10<sup>5</sup></code>&nbsp;次<code>birth</code> 和&nbsp;<code>death</code>&nbsp;。</li>
+	<li>最多调用&nbsp;<code>10</code>&nbsp;次&nbsp;<code>getInheritanceOrder</code>&nbsp;。</li>
+</ul>
+
+## 解题思路（中文）
+
+### 方法一：多叉树的前序遍历
+
+> **思考**
+>
+> 题目给出的 $\textit{Successor}$ 按「当前人最年长且尚未列入顺序的孩子，否则回溯到父亲」递推，若每次查询都按定义从国王一路模拟，单次查询需要反复扫描子女列表，在出生次数达到 $10^5$、家族规模随之增大时，查询会落到平方级扫描。
+>
+> 注意到该递推恰好对应多叉树的前序遍历：先输出本人，再按出生先后递归各子树。死亡并不改变树形，只是从最终顺序中剔除，因此只需维护子女邻接表与死亡集合。
+>
+> 为此用哈希表 $g$ 按插入顺序记录子女，用集合 $\textit{dead}$ 标记死亡；出生、死亡均为摊还常数，查询时从国王做一次 DFS，活着的结点按前序写入答案。
+
+根据题目描述，我们可以发现，王位继承顺序实际上是一个多叉树的前序遍历。我们可以使用一个哈希表 $g$ 存储每个人的孩子，使用一个集合 $\textit{dead}$ 存储已经去世的人。
+
+- 调用 `birth(parentName, childName)` 时，我们将 `childName` 添加到 `parentName` 的孩子列表中。
+- 调用 `death(name)` 时，我们将 `name` 添加到 $\textit{dead}$ 集合中。
+- 调用 `getInheritanceOrder()` 时，我们从国王开始进行深度优先搜索，如果当前节点 `x` 没有去世，我们将 `x` 添加到答案列表中，然后递归地遍历 `x` 的所有孩子。
+
+时间复杂度方面， $\textit{birth}$ 和 $\textit{death}$ 的时间复杂度均为 $O(1)$， $\textit{getInheritanceOrder}$ 的时间复杂度为 $O(n)$，空间复杂度为 $O(n)$。其中 $n$ 是节点数量。
+
+## Solution Explanation (English)
+
+### Solution 1: Preorder Traversal of a Multi-branch Tree
+
+> **Thinking**
+>
+> The given $\textit{Successor}$ walks to the oldest child not yet listed, then backtracks to the parent. Simulating that definition on every query rescans children lists; with up to $10^5$ births the family can be large enough that each query becomes quadratic.
+>
+> The same recurrence is a preorder walk of a multi-way tree: output the person, then recurse on children in birth order. Death does not reshape the tree — it only omits a name from the final list — so it suffices to store adjacency lists and a death set.
+>
+> A hash table $g$ records children in insertion order and a set $\textit{dead}$ marks deaths. Birth and death are amortized $O(1)$; $\texttt{getInheritanceOrder}$ DFS from the king and appends living nodes in preorder.
+
+According to the problem description, we can find that the order of throne inheritance is actually a preorder traversal of a multi-branch tree. We can use a hash table $g$ to store the children of each person, and a set $\textit{dead}$ to store the people who have died.
+
+- When calling `birth(parentName, childName)`, we add `childName` to the child list of `parentName`.
+- When calling `death(name)`, we add `name` to the $\textit{dead}$ set.
+- When calling `getInheritanceOrder()`, we start a depth-first search from the king. If the current node `x` is not dead, we add `x` to the answer list, and then recursively traverse all children of `x`.
+
+In terms of time complexity, both $\textit{birth}$ and $\textit{death}$ have a time complexity of $O(1)$, and $\textit{getInheritanceOrder}$ has a time complexity of $O(n)$. The space complexity is $O(n)$, where $n$ is the number of nodes.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["初始化国王 kingName、邻接表 g 与死亡集合 dead"]) --> A{"当前调用操作?"}
+    A -->|"birth(p, c)"| B["将 c 按顺序追加到 g[p] 子女列表"]
+    A -->|"death(name)"| C["将 name 加入死亡集合 dead"]
+    A -->|"getInheritanceOrder"| D["从国王出发进行多叉树 DFS 前序遍历"]
+    D --> E["若节点不在 dead 则加入继承顺序，再递归子女"]
+    E --> Z(["返回当前继承顺序列表"])
+```
+
+## 代码实现 / Implementation
+
+> 源码：[1600 Throne Inheritance.js](./1600%20Throne%20Inheritance.js)
+
+```javascript
+/**
+ * @desc see:https://leetcode.com/problems/throne-inheritance/description/
+ */
+
+/**
+ * @param {string} kingName
+ */
+class ThroneInheritance {
+    king;
+    dead = new Set();
+    g = new Map();
+    constructor(kingName){
+        this.king = kingName;
+    }
+    birth(parentName, childName) {
+        this.g.set(parentName, this.g.get(parentName) || []);
+        this.g.get(parentName).push(childName);
+    }
+    death(name) {
+        this.dead.add(name);
+    }
+    getInheritanceOrder() {
+        const ans = [];
+        const dfs = (x)=>{
+            if (!this.dead.has(x)) {
+                ans.push(x);
+            }
+            for (const y of this.g.get(x) || []){
+                dfs(y);
+            }
+        };
+        dfs(this.king);
+        return ans;
+    }
+}
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目来源：[力扣中文 #1600](https://leetcode.cn/problems/throne-inheritance/description/) · [LeetCode #1600](https://leetcode.com/problems/throne-inheritance/description/)。

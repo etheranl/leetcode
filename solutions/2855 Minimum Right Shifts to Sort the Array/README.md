@@ -1,0 +1,119 @@
+# [2855. 使数组成为递增数组的最少右移次数 (Minimum Right Shifts to Sort the Array)](https://leetcode.cn/problems/minimum-right-shifts-to-sort-the-array/description/)
+
+> **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`
+>
+> [力扣中文题面](https://leetcode.cn/problems/minimum-right-shifts-to-sort-the-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-right-shifts-to-sort-the-array/description/) · [源码文件](./2855%20Minimum%20Right%20Shifts%20to%20Sort%20the%20Array.js)
+
+## 题目描述
+
+<p>给你一个长度为 <code>n</code>&nbsp;下标从 <strong>0</strong>&nbsp;开始的数组&nbsp;<code>nums</code>&nbsp;，数组中的元素为&nbsp;<strong>互不相同</strong>&nbsp;的正整数。请你返回让 <code>nums</code>&nbsp;成为递增数组的 <strong>最少右移</strong>&nbsp;次数，如果无法得到递增数组，返回 <code>-1</code>&nbsp;。</p>
+
+<p>一次 <strong>右移</strong>&nbsp;指的是同时对所有下标进行操作，将下标为 <code>i</code>&nbsp;的元素移动到下标&nbsp;<code>(i + 1) % n</code>&nbsp;处。</p>
+
+<p>&nbsp;</p>
+
+<p><strong class="example">示例 1：</strong></p>
+
+<pre>
+<b>输入：</b>nums = [3,4,5,1,2]
+<b>输出：</b>2
+<b>解释：</b>
+第一次右移后，nums = [2,3,4,5,1] 。
+第二次右移后，nums = [1,2,3,4,5] 。
+现在 nums 是递增数组了，所以答案为 2 。
+</pre>
+
+<p><strong class="example">示例 2：</strong></p>
+
+<pre>
+<b>输入：</b>nums = [1,3,5]
+<b>输出：</b>0
+<b>解释：</b>nums 已经是递增数组了，所以答案为 0 。</pre>
+
+<p><strong class="example">示例 3：</strong></p>
+
+<pre>
+<b>输入：</b>nums = [2,1,4]
+<b>输出：</b>-1
+<b>解释：</b>无法将数组变为递增数组。
+</pre>
+
+<p>&nbsp;</p>
+
+<p><strong>提示：</strong></p>
+
+<ul>
+	<li><code>1 &lt;= nums.length &lt;= 100</code></li>
+	<li><code>1 &lt;= nums[i] &lt;= 100</code></li>
+	<li><code>nums</code>&nbsp;中的整数互不相同。</li>
+</ul>
+
+## 解题思路（中文）
+
+### 方法一：直接遍历
+
+> **思考**
+>
+> 右移若干次后应成为严格递增。至多一处下降，且后半段须小于首元素。找到第一处下降后再扫描后半段，若能走到末尾，右移次数为 $n-i$。
+
+我们先用一个指针 $i$ 从左到右遍历数组 $\textit{nums}$，找出一段连续的递增序列，直到 $i$ 到达数组末尾或者 $\textit{nums}[i - 1] \gt \textit{nums}[i]$。接下来我们用另一个指针 $k$ 从 $i + 1$ 开始遍历数组 $\textit{nums}$，找出一段连续的递增序列，直到 $k$ 到达数组末尾或者 $\textit{nums}[k - 1] \gt \textit{nums}[k]$ 且 $\textit{nums}[k] \gt \textit{nums}[0]$。如果 $k$ 到达数组末尾，说明数组已经是递增的，返回 $n - i$；否则返回 $-1$。
+
+时间复杂度 $O(n)$，空间复杂度 $O(1)$。其中 $n$ 是数组 $\textit{nums}$ 的长度。
+
+## Solution Explanation (English)
+
+### Solution 1: Direct Traversal
+
+> **Thinking**
+>
+> A sortable array has at most one descent, and the second run must stay below $\textit{nums}[0]$. After the first drop, scan the remainder; if it reaches the end, $n-i$ right shifts restore order.
+
+First, we use a pointer $i$ to traverse the array $\textit{nums}$ from left to right, finding a continuous increasing sequence until $i$ reaches the end of the array or $\textit{nums}[i - 1] > \textit{nums}[i]$. Next, we use another pointer $k$ to traverse the array $\textit{nums}$ from $i + 1$, finding a continuous increasing sequence until $k$ reaches the end of the array or $\textit{nums}[k - 1] > \textit{nums}[k]$ and $\textit{nums}[k] > \textit{nums}[0]$. If $k$ reaches the end of the array, it means the array is already increasing, so we return $n - i$; otherwise, we return $-1$.
+
+The time complexity is $O(n)$, and the space complexity is $O(1)$, where $n$ is the length of the array $\textit{nums}$.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["输入互异数组 nums"]) --> A["指针 i 从 1 开始扫描首段严格递增序列"]
+    A --> B["遇到断点或末尾后，设 k = i + 1"]
+    B --> C["扫描次段序列，要求持续递增且 nums[k] 小于 nums[0]"]
+    C --> D{"指针 k 顺利走完至 n?"}
+    D -->|"是"| E(["返回右移次数 n - i"])
+    D -->|"否"| F(["存在多处逆序，返回 -1"])
+```
+
+## 代码实现 / Implementation
+
+> 源码：[2855 Minimum Right Shifts to Sort the Array.js](./2855%20Minimum%20Right%20Shifts%20to%20Sort%20the%20Array.js)
+
+```javascript
+/**
+ * @desc see:https://leetcode.com/problems/minimum-right-shifts-to-sort-the-array/description/
+ */
+
+/**
+ * @param {number[]} nums
+ * @return {number}
+ */
+function minimumRightShifts(nums) {
+    const n = nums.length;
+    let i = 1;
+    while(i < n && nums[i - 1] < nums[i]){
+        ++i;
+    }
+    let k = i + 1;
+    while(k < n && nums[k - 1] < nums[k] && nums[k] < nums[0]){
+        ++k;
+    }
+    return k < n ? -1 : n - i;
+}
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目来源：[力扣中文 #2855](https://leetcode.cn/problems/minimum-right-shifts-to-sort-the-array/description/) · [LeetCode #2855](https://leetcode.com/problems/minimum-right-shifts-to-sort-the-array/description/)。

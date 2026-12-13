@@ -1,0 +1,190 @@
+# [3068. 最大节点价值之和 (Find the Maximum Sum of Node Values)](https://leetcode.cn/problems/find-the-maximum-sum-of-node-values/description/)
+
+> **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`贪心`、`位运算`、`树`、`数组`、`动态规划`、`排序`
+>
+> [力扣中文题面](https://leetcode.cn/problems/find-the-maximum-sum-of-node-values/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-the-maximum-sum-of-node-values/description/) · [源码文件](./3068%20Find%20the%20Maximum%20Sum%20of%20Node%20Values.js)
+
+## 题目描述
+
+<p>给你一棵 <code>n</code>&nbsp;个节点的 <strong>无向</strong>&nbsp;树，节点从 <code>0</code>&nbsp;到 <code>n - 1</code>&nbsp;编号。树以长度为 <code>n - 1</code>&nbsp;下标从 <strong>0</strong>&nbsp;开始的二维整数数组 <code>edges</code>&nbsp;的形式给你，其中&nbsp;<code>edges[i] = [u<sub>i</sub>, v<sub>i</sub>]</code>&nbsp;表示树中节点&nbsp;<code>u<sub>i</sub></code>&nbsp;和&nbsp;<code>v<sub>i</sub></code>&nbsp;之间有一条边。同时给你一个 <strong>正</strong>&nbsp;整数&nbsp;<code>k</code>&nbsp;和一个长度为 <code>n</code>&nbsp;下标从&nbsp;<strong>0</strong>&nbsp;开始的&nbsp;<strong>非负</strong>&nbsp;整数数组&nbsp;<code>nums</code>&nbsp;，其中&nbsp;<code>nums[i]</code>&nbsp;表示节点 <code>i</code>&nbsp;的 <strong>价值</strong>&nbsp;。</p>
+
+<p>Alice&nbsp;想 <strong>最大化</strong>&nbsp;树中所有节点价值之和。为了实现这一目标，Alice 可以执行以下操作 <strong>任意</strong>&nbsp;次（<strong>包括</strong><strong>&nbsp;0 次</strong>）：</p>
+
+<ul>
+	<li>选择连接节点&nbsp;<code>u</code>&nbsp;和&nbsp;<code>v</code>&nbsp;的边&nbsp;<code>[u, v]</code>&nbsp;，并将它们的值更新为：
+    <ul>
+    	<li><code>nums[u] = nums[u] XOR k</code></li>
+    	<li><code>nums[v] = nums[v] XOR k</code></li>
+    </ul>
+    </li>
+</ul>
+
+<p>请你返回 Alice 通过执行以上操作 <strong>任意次</strong>&nbsp;后，可以得到所有节点 <strong>价值之和</strong>&nbsp;的 <strong>最大值</strong>&nbsp;。</p>
+
+<p>&nbsp;</p>
+
+<p><strong class="example">示例 1：</strong></p>
+
+<p><img alt="" src="./images/screenshot-2023-11-10-012513.png" style="width: 300px; height: 277px;padding: 10px; background: #fff; border-radius: .5rem;" /></p>
+
+<pre>
+<b>输入：</b>nums = [1,2,1], k = 3, edges = [[0,1],[0,2]]
+<b>输出：</b>6
+<b>解释：</b>Alice 可以通过一次操作得到最大价值和 6 ：
+- 选择边 [0,2] 。nums[0] 和 nums[2] 都变为：1 XOR 3 = 2 ，数组 nums 变为：[1,2,1] -&gt; [2,2,2] 。
+所有节点价值之和为 2 + 2 + 2 = 6 。
+6 是可以得到最大的价值之和。
+</pre>
+
+<p><strong class="example">示例 2：</strong></p>
+
+<p><img alt="" src="./images/screenshot-2024-01-09-220017.png" style="padding: 10px; background: rgb(255, 255, 255); border-radius: 0.5rem; width: 300px; height: 239px;" /></p>
+
+<pre>
+<b>输入：</b>nums = [2,3], k = 7, edges = [[0,1]]
+<b>输出：</b>9
+<b>解释：</b>Alice 可以通过一次操作得到最大和 9 ：
+- 选择边 [0,1] 。nums[0] 变为：2 XOR 7 = 5 ，nums[1] 变为：3 XOR 7 = 4 ，数组 nums 变为：[2,3] -&gt; [5,4] 。
+所有节点价值之和为 5 + 4 = 9 。
+9 是可以得到最大的价值之和。
+</pre>
+
+<p><strong class="example">示例 3：</strong></p>
+
+<p><img alt="" src="./images/screenshot-2023-11-10-012641.png" style="width: 600px; height: 233px;padding: 10px; background: #fff; border-radius: .5rem;" /></p>
+
+<pre>
+<b>输入：</b>nums = [7,7,7,7,7,7], k = 3, edges = [[0,1],[0,2],[0,3],[0,4],[0,5]]
+<b>输出：</b>42
+<b>解释：</b>Alice 不需要执行任何操作，就可以得到最大价值之和 42 。
+</pre>
+
+<p>&nbsp;</p>
+
+<p><strong>提示：</strong></p>
+
+<ul>
+	<li><code>2 &lt;= n == nums.length &lt;= 2 * 10<sup>4</sup></code></li>
+	<li><code>1 &lt;= k &lt;= 10<sup>9</sup></code></li>
+	<li><code>0 &lt;= nums[i] &lt;= 10<sup>9</sup></code></li>
+	<li><code>edges.length == n - 1</code></li>
+	<li><code>edges[i].length == 2</code></li>
+	<li><code>0 &lt;= edges[i][0], edges[i][1] &lt;= n - 1</code></li>
+	<li>输入保证&nbsp;<code>edges</code>&nbsp;构成一棵合法的树。</li>
+</ul>
+
+## 解题思路（中文）
+
+### 方法一：动态规划
+
+> **思考**
+>
+> 树上对一条路径的全部边异或 $k$，等价于只改变路径两端。任意操作后被改的结点个数必为偶数。
+>
+> 边集可以忽略，问题化为：选偶数个元素异或 $k$，使总和最大。
+>
+> 用 $f_0,f_1$ 表示已选偶数/奇数个时的最大和，对每个 $x$ 在「保持」与「异或 $k$」之间转移，最后取偶数状态。
+
+对于任意一个数 $x$，与 $k$ 异或偶数次后，值不变。所以，对于一棵树的任意一条路径，我们将路径上所有的边都进行操作，那么该路径上除了起点和终点外，其他节点的值都不会改变。
+
+另外，无论进行了多少次操作，总会有偶数个元素异或了 $k$，其余元素不变。
+
+因此，问题转化为：对于数组 $\textit{nums}$，任选其中偶数个元素异或 $k$，使得和最大。
+
+我们可以使用动态规划解决这个问题。设 $f_0$ 表示当前有偶数个元素异或了 $k$ 时的最大和，而 $f_1$ 表示当前有奇数个元素异或了 $k$ 时的最大和。那么状态转移方程为：
+
+$$
+\begin{aligned}
+f_0 &= \max(f_0 + x, f_1 + (x \oplus k)) \\
+f_1 &= \max(f_1 + x, f_0 + (x \oplus k))
+\end{aligned}
+$$
+
+其中 $x$ 表示当前元素的值。
+
+我们遍历数组 $\textit{nums}$，根据上述状态转移方程更新 $f_0$ 和 $f_1$，最后返回 $f_0$ 即可。
+
+时间复杂度 $O(n)$，空间复杂度 $O(1)$。其中 $n$ 为数组 $\textit{nums}$ 的长度。
+
+## Solution Explanation (English)
+
+### Solution 1: Dynamic Programming
+
+> **Thinking**
+>
+> XORing $k$ onto every edge of a path flips only the two endpoints. After any sequence of operations an even number of nodes are flipped.
+>
+> The tree edges can be ignored: choose an even number of values to XOR with $k$ to maximize the sum.
+>
+> $f_0,f_1$ store the best sum after an even/odd number of flips. Each $x$ may stay or become $x \oplus k$, and we return the even state.
+
+For any number $x$, its value remains unchanged after being XORed with $k$ an even number of times. Therefore, for any path in a tree, if we perform the operation on all edges in the path, the values of all nodes on the path except the start and end nodes will not change.
+
+Additionally, no matter how many operations are performed, there will always be an even number of elements XORed with $k$, and the remaining elements will remain unchanged.
+
+Thus, the problem is transformed into: for the array $\textit{nums}$, select an even number of elements to XOR with $k$ to maximize the sum.
+
+We can use dynamic programming to solve this problem. Let $f_0$ represent the maximum sum when an even number of elements have been XORed with $k$, and $f_1$ represent the maximum sum when an odd number of elements have been XORed with $k$. The state transition equations are:
+
+$$
+\begin{aligned}
+f_0 &= \max(f_0 + x, f_1 + (x \oplus k)) \\
+f_1 &= \max(f_1 + x, f_0 + (x \oplus k))
+\end{aligned}
+$$
+
+where $x$ represents the current element's value.
+
+We traverse the array $\textit{nums}$ and update $f_0$ and $f_1$ according to the above state transition equations. Finally, we return $f_0$.
+
+The time complexity is $O(n)$, and the space complexity is $O(1)$, where $n$ is the length of the array $\textit{nums}$.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["输入 nums, k 与边集 edges"]) --> A["初始化偶数态 f0 = 0, 奇数态 f1 = 负无穷"]
+    A --> B["遍历每个节点值 x"]
+    B --> C["同步转移: 新 f0 = max(f0 + x, f1 + (x ^ k))"]
+    C --> D["同步转移: 新 f1 = max(f1 + x, f0 + (x ^ k))"]
+    D --> E{"遍历完所有节点?"}
+    E -->|"否"| B
+    E -->|"是"| Z(["返回偶数态最大和 f0"])
+```
+
+## 代码实现 / Implementation
+
+> 源码：[3068 Find the Maximum Sum of Node Values.js](./3068%20Find%20the%20Maximum%20Sum%20of%20Node%20Values.js)
+
+```javascript
+/**
+ * @desc see:https://leetcode.com/problems/find-the-maximum-sum-of-node-values/description/
+ */
+
+/**
+ * @param {number[]} nums
+ * @param {number} k
+ * @param {number[][]} edges
+ * @return {number}
+ */
+function maximumValueSum(nums, k, edges) {
+    let [f0, f1] = [
+        0,
+        -Infinity
+    ];
+    for (const x of nums){
+        [f0, f1] = [
+            Math.max(f0 + x, f1 + (x ^ k)),
+            Math.max(f1 + x, f0 + (x ^ k))
+        ];
+    }
+    return f0;
+}
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目来源：[力扣中文 #3068](https://leetcode.cn/problems/find-the-maximum-sum-of-node-values/description/) · [LeetCode #3068](https://leetcode.com/problems/find-the-maximum-sum-of-node-values/description/)。

@@ -1,0 +1,196 @@
+# [3316. 从原字符串里进行删除操作的最多次数 (Find Maximum Removals From Source String)](https://leetcode.cn/problems/find-maximum-removals-from-source-string/description/)
+
+> **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`双指针`、`字符串`、`动态规划`
+>
+> [力扣中文题面](https://leetcode.cn/problems/find-maximum-removals-from-source-string/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-maximum-removals-from-source-string/description/) · [源码文件](./3316%20Find%20Maximum%20Removals%20From%20Source%20String.js)
+
+## 题目描述
+
+<p>给你一个长度为 <code>n</code>&nbsp;的字符串&nbsp;<code>source</code>&nbsp;，一个字符串&nbsp;<code>pattern</code>&nbsp;且它是 <code>source</code>&nbsp;的 <span data-keyword="subsequence-string">子序列</span>&nbsp;，和一个 <strong>有序</strong>&nbsp;整数数组&nbsp;<code>targetIndices</code>&nbsp;，整数数组中的元素是&nbsp;<code>[0, n - 1]</code>&nbsp;中&nbsp;<strong>互不相同</strong>&nbsp;的数字。</p>
+
+<p>定义一次&nbsp;<b>操作</b>&nbsp;为删除&nbsp;<code>source</code>&nbsp;中下标在 <code>idx</code>&nbsp;的一个字符，且需要满足：</p>
+
+<ul>
+	<li><code>idx</code>&nbsp;是&nbsp;<code>targetIndices</code>&nbsp;中的一个元素。</li>
+	<li>删除字符后，<code>pattern</code>&nbsp;仍然是 <code>source</code>&nbsp;的一个&nbsp;<span data-keyword="subsequence-string">子序列</span>&nbsp;。</li>
+</ul>
+
+<p>执行操作后 <strong>不会</strong>&nbsp;改变字符在 <code>source</code>&nbsp;中的下标位置。比方说，如果从 <code>"acb"</code>&nbsp;中删除 <code>'c'</code>&nbsp;，下标为 2 的字符仍然是&nbsp;<code>'b'</code>&nbsp;。</p>
+
+<p>请你返回 <strong>最多</strong>&nbsp;可以进行多少次删除操作。</p>
+
+<p>子序列指的是在原字符串里删除若干个（也可以不删除）字符后，不改变顺序地连接剩余字符得到的字符串。</p>
+
+<p>&nbsp;</p>
+
+<p><strong class="example">示例 1：</strong></p>
+
+<div class="example-block">
+<p><span class="example-io"><b>输入：</b>source = "abbaa", pattern = "aba", </span>targetIndices<span class="example-io"> = [0,1,2]</span></p>
+
+<p><b>输出：</b>1</p>
+
+<p><strong>解释：</strong></p>
+
+<p>不能删除&nbsp;<code>source[0]</code>&nbsp;，但我们可以执行以下两个操作之一：</p>
+
+<ul>
+	<li>删除&nbsp;<code>source[1]</code>&nbsp;，<code>source</code>&nbsp;变为&nbsp;<code>"a_baa"</code>&nbsp;。</li>
+	<li>删除&nbsp;<code>source[2]</code>&nbsp;，<code>source</code> 变为&nbsp;<code>"ab_aa"</code>&nbsp;。</li>
+</ul>
+</div>
+
+<p><strong class="example">示例 2：</strong></p>
+
+<div class="example-block">
+<p><span class="example-io"><b>输入：</b>source = "bcda", pattern = "d", </span>targetIndices<span class="example-io"> = [0,3]</span></p>
+
+<p><b>输出：</b>2</p>
+
+<p><strong>解释：</strong></p>
+
+<p>进行两次操作，删除&nbsp;<code>source[0]</code> 和&nbsp;<code>source[3]</code>&nbsp;。</p>
+</div>
+
+<p><strong class="example">示例 3：</strong></p>
+
+<div class="example-block">
+<p><span class="example-io"><b>输入：</b>source = "dda", pattern = "dda", </span>targetIndices<span class="example-io"> = [0,1,2]</span></p>
+
+<p><span class="example-io"><b>输出：</b>0</span></p>
+
+<p><strong>解释：</strong></p>
+
+<p>不能在 <code>source</code>&nbsp;中删除任何字符。</p>
+</div>
+
+<p><strong class="example">示例 4：</strong></p>
+
+<div class="example-block">
+<p><span class="example-io"><b>输入：</b>source = </span>"yeyeykyded"<span class="example-io">, pattern = </span>"yeyyd"<span class="example-io">, </span>targetIndices<span class="example-io"> = </span>[0,2,3,4]</p>
+
+<p><b>输出：</b>2</p>
+
+<p><strong>解释：</strong></p>
+
+<p>进行两次操作，删除&nbsp;<code>source[2]</code> 和&nbsp;<code>source[3]</code> 。</p>
+</div>
+
+<p>&nbsp;</p>
+
+<p><strong>提示：</strong></p>
+
+<ul>
+	<li><code>1 &lt;= n == source.length &lt;= 3 * 10<sup>3</sup></code></li>
+	<li><code>1 &lt;= pattern.length &lt;= n</code></li>
+	<li><code>1 &lt;= targetIndices.length &lt;= n</code></li>
+	<li><code>targetIndices</code>&nbsp;是一个升序数组。</li>
+	<li>输入保证&nbsp;<code>targetIndices</code>&nbsp;包含的元素在&nbsp;<code>[0, n - 1]</code>&nbsp;中且互不相同。</li>
+	<li><code>source</code> 和&nbsp;<code>pattern</code>&nbsp;只包含小写英文字母。</li>
+	<li>输入保证&nbsp;<code>pattern</code>&nbsp;是 <code>source</code>&nbsp;的一个子序列。</li>
+</ul>
+
+## 解题思路（中文）
+
+### 方法一：动态规划
+
+> **思考**
+>
+> 在 $\textit{pattern}$ 仍为子序列的前提下，尽量多删 $\textit{targetIndices}$ 中的下标。 $n \le 3 \times 10^3$，适合 $O(mn)$ 的匹配型 DP。
+>
+> 状态需同时记录匹配进度与已删数量。不可行状态用 $-\infty$ 隔开，避免「删光却匹配失败」被当成合法。
+>
+> $f[i][j]$ 由「跳过 $\textit{source}[i-1]$（可删则 $+1$）」与「匹配当前字符」转移，最终 $f[m][n]$ 即最大删除次数。
+
+我们定义 $f[i][j]$ 表示在 $\textit{source}$ 的前 $i$ 个字符串，匹配 $\textit{pattern}$ 的前 $j$ 个字符的最大删除次数。初始时 $f[0][0] = 0$，其余 $f[i][j] = -\infty$。
+
+对于 $f[i][j]$，我们有两种选择：
+
+- 我们可以跳过 $\textit{source}$ 的第 $i$ 个字符，此时 $f[i][j] = f[i-1][j] + \textit{int}(i-1 \in \textit{targetIndices})$；
+- 如果 $\textit{source}[i-1] = \textit{pattern}[j-1]$，我们可以匹配 $\textit{source}$ 的第 $i$ 个字符，此时 $f[i][j] = \max(f[i][j], f[i-1][j-1])$。
+
+最终答案即为 $f[m][n]$。
+
+时间复杂度 $O(mn)$，空间复杂度 $O(mn)$。其中 $m$ 和 $n$ 分别是 $\textit{source}$ 和 $\textit{pattern}$ 的长度。
+
+## Solution Explanation (English)
+
+### Solution 1: Dynamic Programming
+
+> **Thinking**
+>
+> We may delete indices in $\textit{targetIndices}$ only while $\textit{pattern}$ remains a subsequence. With $n \le 3 \times 10^3$, an $O(mn)$ matching DP fits.
+>
+> The state must track both the match progress and how many deletions have been taken. Impossible states stay at $-\infty$ so a failed match cannot look valid.
+>
+> $f[i][j]$ takes the better of skipping $\textit{source}[i-1]$ (adding $1$ if that index is deletable) and matching the current characters. $f[m][n]$ is the answer.
+
+We define $f[i][j]$ to represent the maximum number of deletions in the first $i$ characters of $\textit{source}$ that match the first $j$ characters of $\textit{pattern}$. Initially, $f[0][0] = 0$, and the rest $f[i][j] = -\infty$.
+
+For $f[i][j]$, we have two choices:
+
+- We can skip the $i$-th character of $\textit{source}$, in which case $f[i][j] = f[i-1][j] + \textit{int}(i-1 \in \textit{targetIndices})$;
+- If $\textit{source}[i-1] = \textit{pattern}[j-1]$, we can match the $i$-th character of $\textit{source}$, in which case $f[i][j] = \max(f[i][j], f[i-1][j-1])$.
+
+The final answer is $f[m][n]$.
+
+The time complexity is $O(mn)$, and the space complexity is $O(mn)$, where $m$ and $n$ are the lengths of $\textit{source}$ and $\textit{pattern}$, respectively.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["输入 source, pattern 与 targetIndices"]) --> A["标记可删下标集合 s，置 DP 表 f 为 -∞，f[0][0] = 0"]
+    A --> B["遍历 source 下标 i = 1..m 与 pattern 下标 j = 0..n"]
+    B --> C["转移跳过 source[i-1]：f[i][j] = f[i-1][j] + (i-1 ∈ s)"]
+    C --> D{"j 大于 0 且 source[i-1] = pattern[j-1]?"}
+    D -->|"是"| E["取 max(f[i][j], f[i-1][j-1]) 保留匹配"]
+    D -->|"否"| B
+    E --> B
+    B --> Z(["返回最大删除次数 f[m][n]"])
+```
+
+## 代码实现 / Implementation
+
+> 源码：[3316 Find Maximum Removals From Source String.js](./3316%20Find%20Maximum%20Removals%20From%20Source%20String.js)
+
+```javascript
+/**
+ * @desc see:https://leetcode.com/problems/find-maximum-removals-from-source-string/description/
+ */
+
+/**
+ * @param {string} source
+ * @param {string} pattern
+ * @param {number[]} targetIndices
+ * @return {number}
+ */
+function maxRemovals(source, pattern, targetIndices) {
+    const m = source.length;
+    const n = pattern.length;
+    const f = Array.from({
+        length: m + 1
+    }, ()=>Array(n + 1).fill(-Infinity));
+    f[0][0] = 0;
+    const s = Array(m).fill(0);
+    for (const i of targetIndices){
+        s[i] = 1;
+    }
+    for(let i = 1; i <= m; i++){
+        for(let j = 0; j <= n; j++){
+            f[i][j] = f[i - 1][j] + s[i - 1];
+            if (j > 0 && source[i - 1] === pattern[j - 1]) {
+                f[i][j] = Math.max(f[i][j], f[i - 1][j - 1]);
+            }
+        }
+    }
+    return f[m][n];
+}
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目来源：[力扣中文 #3316](https://leetcode.cn/problems/find-maximum-removals-from-source-string/description/) · [LeetCode #3316](https://leetcode.com/problems/find-maximum-removals-from-source-string/description/)。

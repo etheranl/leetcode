@@ -1,0 +1,200 @@
+# [3224. 使差值相等的最少数组改动次数 (Minimum Array Changes to Make Differences Equal)](https://leetcode.cn/problems/minimum-array-changes-to-make-differences-equal/description/)
+
+> **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`前缀和`
+>
+> [力扣中文题面](https://leetcode.cn/problems/minimum-array-changes-to-make-differences-equal/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-array-changes-to-make-differences-equal/description/) · [源码文件](./3224%20Minimum%20Array%20Changes%20to%20Make%20Differences%20Equal.js)
+
+## 题目描述
+
+<p>给你一个长度为 <code>n</code>&nbsp;的整数数组&nbsp;<code>nums</code>&nbsp;，<code>n</code>&nbsp;是 <strong>偶数</strong>&nbsp;，同时给你一个整数&nbsp;<code>k</code>&nbsp;。</p>
+
+<p>你可以对数组进行一些操作。每次操作中，你可以将数组中 <strong>任一</strong>&nbsp;元素替换为 <code>0</code>&nbsp;到 <code>k</code>&nbsp;之间的<strong>&nbsp;任一</strong>&nbsp;整数。</p>
+
+<p>执行完所有操作以后，你需要确保最后得到的数组满足以下条件：</p>
+
+<ul>
+	<li>存在一个整数 <code>X</code>&nbsp;，满足对于所有的&nbsp;<code>(0 &lt;= i &lt; n)</code>&nbsp;都有&nbsp;<code>abs(a[i] - a[n - i - 1]) = X</code>&nbsp;。</li>
+</ul>
+
+<p>请你返回满足以上条件 <strong>最少</strong>&nbsp;修改次数。</p>
+
+<p>&nbsp;</p>
+
+<p><strong class="example">示例 1：</strong></p>
+
+<div class="example-block">
+<p><span class="example-io"><b>输入：</b>nums = [1,0,1,2,4,3], k = 4</span></p>
+
+<p><span class="example-io"><b>输出：</b>2</span></p>
+
+<p><strong>解释：</strong><br />
+我们可以执行以下操作：</p>
+
+<ul>
+	<li>将&nbsp;<code>nums[1]</code>&nbsp;变为 2 ，结果数组为&nbsp;<code>nums = [1,<em><strong>2</strong></em>,1,2,4,3]</code>&nbsp;。</li>
+	<li>将&nbsp;<code>nums[3]</code>&nbsp;变为 3 ，结果数组为&nbsp;<code>nums = [1,2,1,<em><strong>3</strong></em>,4,3]</code>&nbsp;。</li>
+</ul>
+
+<p>整数&nbsp;<code>X</code>&nbsp;为 2 。</p>
+</div>
+
+<p><strong class="example">示例 2：</strong></p>
+
+<div class="example-block">
+<p><span class="example-io"><b>输入：</b>nums = [0,1,2,3,3,6,5,4], k = 6</span></p>
+
+<p><span class="example-io"><b>输出：</b>2</span></p>
+
+<p><strong>解释：</strong><br />
+我们可以执行以下操作：</p>
+
+<ul>
+	<li>将&nbsp;<code>nums[3]</code>&nbsp;变为 0 ，结果数组为&nbsp;<code>nums = [0,1,2,<em><strong>0</strong></em>,3,6,5,4]</code>&nbsp;。</li>
+	<li>将&nbsp;<code>nums[4]</code>&nbsp;变为 4 ，结果数组为&nbsp;<code>nums = [0,1,2,0,<em><strong>4</strong></em>,6,5,4]</code>&nbsp;。</li>
+</ul>
+
+<p>整数 <code>X</code>&nbsp;为 4 。</p>
+</div>
+
+<p>&nbsp;</p>
+
+<p><strong>提示：</strong></p>
+
+<ul>
+	<li><code>2 &lt;= n == nums.length &lt;= 10<sup>5</sup></code></li>
+	<li><code>n</code>&nbsp;是偶数。</li>
+	<li><code>0 &lt;= nums[i] &lt;= k &lt;= 10<sup>5</sup></code></li>
+</ul>
+
+## 解题思路（中文）
+
+### 方法一：差分数组
+
+> **思考**
+>
+> 成对 $(\textit{nums}[i],\textit{nums}[n-1-i])$ 要变成同一差值 $s$，每次可把一个数改到 $[0,k]$。 $n,k\le 10^5$，对每个候选 $s$ 重算代价为 $O(nk)$。
+>
+> 一对 $(x,y)$（ $x\le y$）对各个 $s$ 的代价是分段常数： $s=y-x$ 为 $0$，不超过 $\max(y,k-x)$ 为 $1$，更大则为 $2$。差分数组把每对的分段一次写入，前缀和后取最小即最优 $s$ 的总代价。
+
+假设最终的数组中，数对 $\textit{nums}[i]$ 和 $\textit{nums}[n-i-1]$ 的差值为 $s$。
+
+我们不妨设 $x$ 为 $\textit{nums}[i]$ 和 $\textit{nums}[n-i-1]$ 的较小值，设 $y$ 为 $\textit{nums}[i]$ 和 $\textit{nums}[n-i-1]$ 的较大值。
+
+对于每一对数，我们有以下几种情况：
+
+- 如果不需要改动，那么 $y - x = s$。
+- 如果改动一次，那么 $s \le \max(y, k - x)$，最大值就是把 $x$ 变为 $0$，或者把 $y$ 变为 $k$。
+- 如果改动两次，那么 $s \gt \max(y, k - x)$。
+
+即：
+
+- 在 $[0,y-x-1]$ 范围内，需要改动 $1$ 次。
+- 在 $[y-x]$ 时，不需要改动。
+- 在 $[y-x+1, \max(y, k-x)]$ 范围内，需要改动 $1$ 次。
+- 在 $[\max(y, k-x)+1, k]$ 范围内，需要改动 $2$ 次。
+
+我们枚举每一个数对，利用差分数组，更新每个数对在不同区间范围内的改动次数。
+
+最后，我们求出差分数组的前缀和中的最小值，即为最少的改动次数。
+
+时间复杂度 $O(n)$，空间复杂度 $O(n)$。其中 $n$ 为数组 $\textit{nums}$ 的长度。
+
+相似题目：
+
+- [1674. 使数组互补的最少操作次数](https://github.com/doocs/leetcode/tree/main/solution/1600-1699/1674.Minimum%20Moves%20to%20Make%20Array%20Complementary/README.md)
+
+## Solution Explanation (English)
+
+### Solution 1: Difference Array
+
+> **Thinking**
+>
+> Pairs $(\textit{nums}[i],\textit{nums}[n-1-i])$ must share one difference $s$, each value movable into $[0,k]$. With $n,k\le 10^5$, recomputing cost for every $s$ is $O(nk)$.
+>
+> For a pair $(x,y)$ ($x\le y$) the cost in $s$ is piecewise constant: $0$ at $s=y-x$, $1$ up to $\max(y,k-x)$, and $2$ beyond. A difference array records each pair's pieces once; the prefix minimum is the best total.
+
+Assume that in the final array, the difference between the pair $\textit{nums}[i]$ and $\textit{nums}[n-i-1]$ is $s$.
+
+Let's denote $x$ as the smaller value between $\textit{nums}[i]$ and $\textit{nums}[n-i-1]$, and $y$ as the larger value.
+
+For each pair of numbers, we have the following scenarios:
+
+- If no change is needed, then $y - x = s$.
+- If one change is made, then $s \le \max(y, k - x)$, where the maximum value is achieved by changing $x$ to $0$, or changing $y$ to $k$.
+- If two changes are made, then $s > \max(y, k - x)$.
+
+That is:
+
+- In the range $[0, y-x-1]$, $1$ change is needed.
+- At $[y-x]$, no change is needed.
+- In the range $[y-x+1, \max(y, k-x)]$, $1$ change is needed.
+- In the range $[\max(y, k-x)+1, k]$, $2$ changes are needed.
+
+We enumerate each pair of numbers and use a difference array to update the number of changes needed in different ranges for each pair.
+
+Finally, we find the minimum value among the prefix sums from the difference array, which is the minimum number of changes needed.
+
+The time complexity is $O(n)$, and the space complexity is $O(n)$, where $n$ is the length of the array $\textit{nums}$.
+
+Similar problems:
+
+- [1674. Minimum Moves to Make Array Complementary](https://github.com/doocs/leetcode/tree/main/solution/1600-1699/1674.Minimum%20Moves%20to%20Make%20Array%20Complementary/README_EN.md)
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["输入数组 nums 与上限 k"]) --> A["初始化差分数组 d[0..k+1]"]
+    A --> B["遍历对称数对 (x, y)，令 x ≤ y"]
+    B --> C["差值范围置基础代价 +1，d[y-x] 减 1 并于 y-x+1 加 1"]
+    C --> D["在 max(y, k-x) + 1 处差分再加 1"]
+    D --> E{"所有对称数对处理完?"}
+    E -->|"否"| B
+    E -->|"是"| F["对 d 求前缀和并取最小值"]
+    F --> Z(["返回最少改动次数"])
+```
+
+## 代码实现 / Implementation
+
+> 源码：[3224 Minimum Array Changes to Make Differences Equal.js](./3224%20Minimum%20Array%20Changes%20to%20Make%20Differences%20Equal.js)
+
+```javascript
+/**
+ * @desc see:https://leetcode.com/problems/minimum-array-changes-to-make-differences-equal/description/
+ */
+
+/**
+ * @param {number[]} nums
+ * @param {number} k
+ * @return {number}
+ */
+function minChanges(nums, k) {
+    const d = Array(k + 2).fill(0);
+    const n = nums.length;
+    for(let i = 0; i < n >> 1; ++i){
+        const x = Math.min(nums[i], nums[n - 1 - i]);
+        const y = Math.max(nums[i], nums[n - 1 - i]);
+        d[0] += 1;
+        d[y - x] -= 1;
+        d[y - x + 1] += 1;
+        d[Math.max(y, k - x) + 1] -= 1;
+        d[Math.max(y, k - x) + 1] += 2;
+    }
+    let [ans, s] = [
+        n,
+        0
+    ];
+    for (const x of d){
+        s += x;
+        ans = Math.min(ans, s);
+    }
+    return ans;
+}
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目来源：[力扣中文 #3224](https://leetcode.cn/problems/minimum-array-changes-to-make-differences-equal/description/) · [LeetCode #3224](https://leetcode.com/problems/minimum-array-changes-to-make-differences-equal/description/)。

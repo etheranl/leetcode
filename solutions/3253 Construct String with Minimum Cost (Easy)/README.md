@@ -1,0 +1,190 @@
+# [3253. 最小代价构造字符串（简单） (Construct String with Minimum Cost (Easy)) 🔒](https://leetcode.cn/problems/construct-string-with-minimum-cost-easy/description/)
+
+> **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`Algorithms`
+>
+> [力扣中文题面](https://leetcode.cn/problems/construct-string-with-minimum-cost-easy/description/) · [LeetCode 英文题面](https://leetcode.com/problems/construct-string-with-minimum-cost-easy/description/) · [源码文件](./3253%20Construct%20String%20with%20Minimum%20Cost%20%28Easy%29.js)
+
+## 题目描述
+
+<p>给你一个字符串 <code>target</code>、一个字符串数组 <code>words</code> 以及一个整数数组 <code>costs</code>，这两个数组长度相同。</p>
+
+<p>设想一个空字符串 <code>s</code>。</p>
+
+<p>你可以执行以下操作任意次数（包括&nbsp;<strong>零&nbsp;</strong>次）：</p>
+
+<ul>
+	<li>选择一个在范围&nbsp; <code>[0, words.length - 1]</code> 的索引 <code>i</code>。</li>
+	<li>将 <code>words[i]</code> 追加到 <code>s</code>。</li>
+	<li>该操作的成本是 <code>costs[i]</code>。</li>
+</ul>
+
+<p>返回使 <code>s</code> 等于 <code>target</code> 的 <strong>最小</strong> 成本。如果不可能，返回 <code>-1</code>。</p>
+
+<p>&nbsp;</p>
+
+<p><strong>示例 1：</strong></p>
+
+<p><strong>输入：</strong> target = "abcdef", words = ["abdef","abc","d","def","ef"], costs = [100,1,1,10,5]</p>
+
+<p><strong>输出：</strong> 7</p>
+
+<p><strong>解释：</strong></p>
+
+<ul>
+	<li>选择索引 1 并以成本 1 将 <code>"abc"</code> 追加到 <code>s</code>，得到 <code>s = "abc"</code>。</li>
+	<li>选择索引 2 并以成本 1 将 <code>"d"</code> 追加到 <code>s</code>，得到 <code>s = "abcd"</code>。</li>
+	<li>选择索引 4 并以成本 5 将 <code>"ef"</code> 追加到 <code>s</code>，得到 <code>s = "abcdef"</code>。</li>
+</ul>
+
+<p><strong>示例 2：</strong></p>
+
+<p><strong>输入：</strong> target = "aaaa", words = ["z","zz","zzz"], costs = [1,10,100]</p>
+
+<p><strong>输出：</strong> -1</p>
+
+<p><strong>解释：</strong></p>
+
+<p>无法使 <code>s</code> 等于 <code>target</code>，因此返回 -1。</p>
+
+<p>&nbsp;</p>
+
+<p><strong>提示：</strong></p>
+
+<ul>
+	<li><code>1 &lt;= target.length &lt;= 2000</code></li>
+	<li><code>1 &lt;= words.length == costs.length &lt;= 50</code></li>
+	<li><code>1 &lt;= words[i].length &lt;= target.length</code></li>
+	<li><code>target</code> 和 <code>words[i]</code> 仅由小写英文字母组成。</li>
+	<li><code>1 &lt;= costs[i] &lt;= 10<sup>5</sup></code></li>
+</ul>
+
+## 解题思路（中文）
+
+### 方法一：字典树 + 记忆化搜索
+
+> **思考**
+>
+> $\textit{target}$ 长 $2000$、单词至多 $50$ 个，朴素对每个位置枚举每个词做匹配可以过，但重复前缀会被反复比较。把单词放进字典树后，从 $i$ 一次走下去即可得到所有匹配终点。
+>
+> $\textit{dfs}(i)$ 为拼出后缀 $\textit{target}[i:]$ 的最小代价，沿字典树走到带代价的节点就加上 $\textit{dfs}(j+1)$。记忆化后状态 $n$ 个，每状态沿树走 $O(n)$。
+
+我们首先创建一个字典树 $\textit{trie}$，字典树的每个节点包含一个长度为 $26$ 的数组 $\textit{children}$，数组中的每个元素都是一个指向下一个节点的指针。字典树的每个节点还包含一个 $\textit{cost}$ 变量，表示从根节点到当前节点的最小花费。
+
+我们遍历 $\textit{words}$ 数组，将每个单词插入到字典树中，同时更新每个节点的 $\textit{cost}$ 变量。
+
+接下来，我们定义一个记忆化搜索函数 $\textit{dfs}(i)$，表示从 $\textit{target}[i]$ 开始构造字符串的最小花费。那么答案就是 $\textit{dfs}(0)$。
+
+函数 $\textit{dfs}(i)$ 的计算过程如下：
+
+- 如果 $i \geq \textit{len}(\textit{target})$，表示已经构造完整个字符串，返回 $0$。
+- 否则，我们从 $\textit{trie}$ 的根节点开始，遍历 $\textit{target}[i]$ 开始的所有后缀，找到最小花费，即 $\textit{trie}$ 中的 $\textit{cost}$ 变量，加上 $\textit{dfs}(j+1)$ 的结果，其中 $j$ 是 $\textit{target}[i]$ 开始的后缀的结束位置。
+
+最后，如果 $\textit{dfs}(0) < \textit{inf}$，返回 $\textit{dfs}(0)$，否则返回 $-1$。
+
+时间复杂度 $O(n^2 + L)$，空间复杂度 $O(n + L)$。其中 $n$ 是 $\textit{target}$ 的长度，而 $L$ 是 $\textit{words}$ 数组中所有单词的长度之和。
+
+## Solution Explanation (English)
+
+### Solution 1: Trie + Memoized Search
+
+> **Thinking**
+>
+> $\textit{target}$ has length $2000$ and there are at most $50$ words, so matching every word at every index would pass, but shared prefixes would be compared repeatedly. A trie lets one walk from $i$ produce every match end.
+>
+> $\textit{dfs}(i)$ is the cheapest way to build $\textit{target}[i:]$. Walking the trie to a node that stores a cost adds $\textit{dfs}(j+1)$. After memoization there are $n$ states, each walking $O(n)$.
+
+We first create a Trie $\textit{trie}$, where each node in the Trie contains an array $\textit{children}$ of length $26$, and each element in the array is a pointer to the next node. Each node in the Trie also contains a $\textit{cost}$ variable, which represents the minimum cost from the root node to the current node.
+
+We traverse the $\textit{words}$ array, inserting each word into the Trie while updating the $\textit{cost}$ variable for each node.
+
+Next, we define a memoized search function $\textit{dfs}(i)$, which represents the minimum cost to construct the string starting from $\textit{target}[i]$. The answer is $\textit{dfs}(0)$.
+
+The calculation process of the function $\textit{dfs}(i)$ is as follows:
+
+- If $i \geq \textit{len}(\textit{target})$, it means the entire string has been constructed, so return $0$.
+- Otherwise, we start from the root node of the $\textit{trie}$ and traverse all suffixes starting from $\textit{target}[i]$, finding the minimum cost, which is the $\textit{cost}$ variable in the $\textit{trie}$, plus the result of $\textit{dfs}(j+1)$, where $j$ is the ending position of the suffix starting from $\textit{target}[i]$.
+
+Finally, if $\textit{dfs}(0) < \textit{inf}$, return $\textit{dfs}(0)$; otherwise, return $-1$.
+
+The time complexity is $O(n^2 + L)$, and the space complexity is $O(n + L)$, where $n$ is the length of $\textit{target}$, and $L$ is the sum of the lengths of all words in the $\textit{words}$ array.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["输入 target, words, costs"]) --> A["将 words 及对应最低代价插入字典树 Trie"]
+    A --> B["定义记忆化搜索 dfs(i) 求 target[i:] 最小代价"]
+    B --> C{"i == target.length?"}
+    C -->|"是"| D["返回基础代价 0"]
+    C -->|"否"| E["从 Trie 根沿 target[i..] 向下匹配"]
+    E --> F["遇有效单词节点则尝试更新 node.cost + dfs(j+1)"]
+    F --> G["记忆化存储并返回最小值"]
+    G --> Z(["若结果无解返回 -1，否则返回 dfs(0)"])
+```
+
+## 代码实现 / Implementation
+
+> 源码：[3253 Construct String with Minimum Cost (Easy).js](./3253%20Construct%20String%20with%20Minimum%20Cost%20%28Easy%29.js)
+
+```javascript
+/**
+ * @desc see:https://leetcode.com/problems/construct-string-with-minimum-cost-easy/description/
+ */
+
+const inf = 1 << 29;
+class Trie {
+    children;
+    cost;
+    constructor(){
+        this.children = Array(26).fill(null);
+        this.cost = inf;
+    }
+    insert(word, cost) {
+        let node = this;
+        for (const c of word){
+            const idx = c.charCodeAt(0) - 97;
+            if (!node.children[idx]) {
+                node.children[idx] = new Trie();
+            }
+            node = node.children[idx];
+        }
+        node.cost = Math.min(node.cost, cost);
+    }
+}
+function minimumCost(target, words, costs) {
+    const trie = new Trie();
+    for(let i = 0; i < words.length; ++i){
+        trie.insert(words[i], costs[i]);
+    }
+    const n = target.length;
+    const f = Array(n).fill(0);
+    const dfs = (i)=>{
+        if (i >= n) {
+            return 0;
+        }
+        if (f[i]) {
+            return f[i];
+        }
+        f[i] = inf;
+        let node = trie;
+        for(let j = i; j < n; ++j){
+            const idx = target.charCodeAt(j) - 97;
+            if (!node?.children[idx]) {
+                return f[i];
+            }
+            node = node.children[idx];
+            f[i] = Math.min(f[i], node.cost + dfs(j + 1));
+        }
+        return f[i];
+    };
+    const ans = dfs(0);
+    return ans < inf ? ans : -1;
+}
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目来源：[力扣中文 #3253](https://leetcode.cn/problems/construct-string-with-minimum-cost-easy/description/) · [LeetCode #3253](https://leetcode.com/problems/construct-string-with-minimum-cost-easy/description/)。

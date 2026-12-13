@@ -1,0 +1,253 @@
+# [3869. 统计区间内奇妙数的数目 (Count Fancy Numbers in a Range)](https://leetcode.cn/problems/count-fancy-numbers-in-a-range/description/)
+
+> **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数学`、`动态规划`
+>
+> [力扣中文题面](https://leetcode.cn/problems/count-fancy-numbers-in-a-range/description/) · [LeetCode 英文题面](https://leetcode.com/problems/count-fancy-numbers-in-a-range/description/) · [源码文件](./3869%20Count%20Fancy%20Numbers%20in%20a%20Range.js)
+
+## 题目描述
+
+<p>给你两个整数 <code>l</code> 和 <code>r</code>。</p>
+
+<p>如果一个整数的数位形成一个 <strong>严格单调</strong> 序列，即数位是 <strong>严格递增</strong> 或 <strong>严格递减</strong> 的，那么这个整数被称为 <strong>好数</strong>。所有一位数都被认为是好数。</p>
+
+<p>如果一个整数是好数，或者它的 <strong>数位和</strong> 是好数，那么这个整数被称为 <strong>奇妙数</strong>。</p>
+
+<p>返回一个整数，表示在区间 <code>[l, r]</code>（包含边界）内的奇妙数的数量。</p>
+
+<p>如果一个序列中的每个元素都 <strong>严格大于</strong> 其前一个元素（如果存在），则该序列被称为 <strong>严格递增</strong>。</p>
+
+<p>如果一个序列中的每个元素都 <strong>严格小于</strong> 其前一个元素（如果存在），则该序列被称为 <strong>严格递减</strong>。</p>
+
+<p>&nbsp;</p>
+
+<p><strong class="example">示例 1：</strong></p>
+
+<div class="example-block">
+<p><strong>输入：</strong> <span class="example-io">l = 8, r = 10</span></p>
+
+<p><strong>输出：</strong> <span class="example-io">3</span></p>
+
+<p><strong>解释：</strong></p>
+
+<ul>
+	<li>8 和 9 是一位数，所以它们是好数，因此也是奇妙数。</li>
+	<li>10 的数位为 <code>[1, 0]</code>，形成了一个严格递减的序列，所以 10 是好数，因此也是奇妙数。</li>
+</ul>
+
+<p>因此，答案是 3。</p>
+</div>
+
+<p><strong class="example">示例 2：</strong></p>
+
+<div class="example-block">
+<p><strong>输入：</strong> <span class="example-io">l = 12340, r = 12341</span></p>
+
+<p><strong>输出：</strong> <span class="example-io">1</span></p>
+
+<p><strong>解释：</strong></p>
+
+<ul>
+	<li>12340
+	<ul>
+		<li>12340 不是好数，因为 <code>[1, 2, 3, 4, 0]</code> 不是严格单调的。</li>
+		<li>数位和为 <code>1 + 2 + 3 + 4 + 0 = 10</code>。</li>
+		<li>10 是好数，因为它的数位为 <code>[1, 0]</code>，是严格递减的。因此，12340 是奇妙数。</li>
+	</ul>
+	</li>
+	<li>12341
+	<ul>
+		<li>12341 不是好数，因为 <code>[1, 2, 3, 4, 1]</code> 不是严格单调的。</li>
+		<li>数位和为 <code>1 + 2 + 3 + 4 + 1 = 11</code>。</li>
+		<li>11 不是好数，因为它的数位为 <code>[1, 1]</code>，不是严格单调的。因此，12341 不是奇妙数。</li>
+	</ul>
+	</li>
+</ul>
+
+<p>因此，答案是 1。</p>
+</div>
+
+<p><strong class="example">示例 3：</strong></p>
+
+<div class="example-block">
+<p><strong>输入：</strong> <span class="example-io">l = 123456788, r = 123456788</span></p>
+
+<p><strong>输出：</strong> <span class="example-io">0</span></p>
+
+<p><strong>解释：</strong></p>
+
+<ul>
+	<li>123456788 不是好数，因为它的数位不是严格单调的。</li>
+	<li>数位和为 <code>1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 8 = 44</code>。</li>
+	<li>44 不是好数，因为它的数位为 <code>[4, 4]</code>，不是严格单调的。因此，123456788 不是奇妙数。</li>
+</ul>
+
+<p>因此，答案是 0。</p>
+</div>
+
+<p>&nbsp;</p>
+
+<p><strong>提示：</strong></p>
+
+<ul>
+	<li><code>1 &lt;= l &lt;= r &lt;= 10<sup>15</sup></code></li>
+</ul>
+
+## 解题思路（中文）
+
+### 方法一：数位 DP
+
+> **思考**
+>
+> 奇妙数：本身数位严格单调，或其数位和为好数。 $r \le 10^{15}$，枚举区间不可行。
+>
+> 计数区间 $[l,r]$ 上的数位性质，标准做法是数位 DP，再做前缀差。
+>
+> 状态记录位置、数位和、前一位、单调状态（未定/递增/递减/已破坏）以及是否贴上界。终点时若仍单调则计入，否则检查数位和是否为好数。
+>
+> 好数判定对数位和（至多 $9 \times 16$）特判即可。分别算到 $r$ 与 $l-1$ 作差。
+
+我们首先定义一个函数 $\textit{check}(s)$ 来判断一个整数 $s$ 是否是好数。对于 $s < 100$ 的情况，我们只需要判断 $s$ 是否是 11 的倍数，如果是，则 $s$ 不是好数。对于 $s \geq 100$ 的情况，我们需要判断 $s$ 的数位是否形成一个严格单调的序列，即数位是严格递增或严格递减的，由于数位和的范围较小，当数位和大于 $100$ 时，我们只需要判断数位和的十位数和个位数的关系即可。
+
+接下来，我们使用数位 DP 来计算在区间 $[l, r]$ 内的奇妙数的数量。我们定义一个递归函数 $\textit{dfs}(\textit{pos}, s, \textit{prev}, st, \textit{lim})$，其中：
+
+- 整数 $\textit{pos}$ 表示当前处理的数位位置，从高位到低位。
+- 整数 $s$ 表示当前数位和。
+- 整数 $\textit{prev}$ 表示前一个数位的值。
+- 整数 $st$ 表示当前数位序列的状态，其中状态 $0$ 表示当前最多有一个数，状态 $1$ 表示严格递增，状态 $2$ 表示严格递减，状态 $3$ 表示非严格单调。
+- 布尔值 $\textit{lim}$ 表示当前数位是否受上界限制。
+
+在递归函数中，如果 $\textit{pos}$ 超过了数的长度，说明我们已经处理完了一个数，此时如果状态 $st$ 不等于 $3$，说明这个数是好数，返回 $1$；否则，我们需要调用 $\textit{check}(s)$ 来判断数位和是否是好数，如果是，则返回 $1$，否则返回 $0$。
+
+在递归过程中，我们需要枚举当前数位的取值范围，如果 $\textit{lim}$ 为真，当前数位的取值范围是 $[0, \textit{num}[\textit{pos}]]$，否则是 $[0, 9]$。对于每个取值，我们需要更新状态 $st$，并递归调用 $\textit{dfs}$ 来处理下一个数位。
+
+最后，我们分别计算 $[0, r]$ 和 $[0, l-1]$ 内的奇妙数数量，答案就是两者的差值。
+
+时间复杂度 $O(D^3 \log^2 r)$，空间复杂度 $O(D^2 \log^2 r)$。其中 $D = 10$。
+
+## Solution Explanation (English)
+
+### Solution 1: Digit DP
+
+> **Thinking**
+>
+> A fancy number is strictly monotone in its digits, or its digit sum is a good number. $r \le 10^{15}$ forbids enumerating the range.
+>
+> Digit DP with a prefix difference counts such integers in $[l,r]$.
+>
+> A state stores position, digit sum, previous digit, monotonicity (unset / increasing / decreasing / broken), and the upper-bound flag. At a leaf, a still-monotone number counts; otherwise we test whether the digit sum is good.
+>
+> Goodness of a digit sum (at most $9 \times 16$) is a small check. Subtract the count to $l-1$ from the count to $r$.
+
+We first define a function $\textit{check}(s)$ to determine whether an integer $s$ is a good number. For $s < 100$, we only need to check whether $s$ is a multiple of 11; if so, $s$ is not a good number. For $s \geq 100$, we need to check whether the digits of $s$ form a strictly monotonic sequence, i.e., strictly increasing or strictly decreasing. Since the range of digit sums is small, when the digit sum exceeds $100$, we only need to check the relationship between the tens digit and the units digit of the digit sum.
+
+Next, we use digit DP to count the number of fancy numbers in the interval $[l, r]$. We define a recursive function $\textit{dfs}(\textit{pos}, s, \textit{prev}, st, \textit{lim})$, where:
+
+- Integer $\textit{pos}$ represents the current digit position being processed, from high to low.
+- Integer $s$ represents the current digit sum.
+- Integer $\textit{prev}$ represents the value of the previous digit.
+- Integer $st$ represents the state of the current digit sequence, where state $0$ means there is at most one digit so far, state $1$ means strictly increasing, state $2$ means strictly decreasing, and state $3$ means not strictly monotonic.
+- Boolean $\textit{lim}$ indicates whether the current digit is constrained by the upper bound.
+
+In the recursive function, if $\textit{pos}$ exceeds the length of the number, we have finished processing a number. If the state $st$ is not equal to $3$, the number is a good number and we return $1$; otherwise, we call $\textit{check}(s)$ to determine whether the digit sum is a good number, returning $1$ if it is, and $0$ otherwise.
+
+During the recursion, we enumerate the range of the current digit: if $\textit{lim}$ is true, the range is $[0, \textit{num}[\textit{pos}]]$; otherwise, it is $[0, 9]$. For each value, we update the state $st$ and recursively call $\textit{dfs}$ to process the next digit.
+
+Finally, we compute the count of fancy numbers in $[0, r]$ and $[0, l-1]$ separately, and the answer is their difference.
+
+The time complexity is $O(D^3 \log^2 r)$, and the space complexity is $O(D^2 \log^2 r)$, where $D = 10$.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["输入区间 [l, r]"]) --> A["预处理判断数位和是否为好数的 check(s)"]
+    A --> B["设计数位 DP: 状态记录位置、数位和、前一位、单调态与上界"]
+    B --> C{"到达数位末尾 pos = n?"}
+    C -->|"否"| D["枚举合法数字 d 并更新单调状态与贴界标记"]
+    D --> B
+    C -->|"是"| E["若仍保持单调或 check(数位和) 为真则计 1"]
+    E --> F["分别求 [0, r] 与 [0, l-1] 计数作差"]
+    F --> Z(["返回区间内奇妙数数目"])
+```
+
+## 代码实现 / Implementation
+
+> 源码：[3869 Count Fancy Numbers in a Range.js](./3869%20Count%20Fancy%20Numbers%20in%20a%20Range.js)
+
+```javascript
+/**
+ * @desc see:https://leetcode.com/problems/count-fancy-numbers-in-a-range/description/
+ */
+
+/**
+ * @param {number} l
+ * @param {number} r
+ * @return {number}
+ */
+function countFancy(l, r) {
+    const check = (s)=>{
+        if (s < 100) {
+            return s % 11 !== 0;
+        }
+        const mid = Math.floor(s / 10) % 10;
+        const last = s % 10;
+        return mid > 1 && mid < last;
+    };
+    let num;
+    let n;
+    let f;
+    const dfs = (pos, s, prev, st, lim)=>{
+        if (pos >= n) {
+            if (st !== 3) return 1;
+            return check(s) ? 1 : 0;
+        }
+        if (!lim && f[pos][s][prev][st] !== -1) {
+            return f[pos][s][prev][st];
+        }
+        const up = lim ? Number(num[pos]) : 9;
+        let res = 0;
+        for(let i = 0; i <= up; i++){
+            let nxtSt = st;
+            if (st === 0) {
+                if (prev === 0) nxtSt = 0;
+                else if (i > prev) nxtSt = 1;
+                else if (i < prev) nxtSt = 2;
+                else nxtSt = 3;
+            } else if (st === 1) {
+                if (i > prev) nxtSt = 1;
+                else nxtSt = 3;
+            } else if (st === 2) {
+                if (i < prev) nxtSt = 2;
+                else nxtSt = 3;
+            } else {
+                nxtSt = 3;
+            }
+            res += dfs(pos + 1, s + i, i, nxtSt, lim && i === up);
+        }
+        if (!lim) {
+            f[pos][s][prev][st] = res;
+        }
+        return res;
+    };
+    const calc = (x)=>{
+        num = x.toString();
+        n = num.length;
+        f = Array.from({
+            length: n
+        }, ()=>Array.from({
+                length: 9 * n + 1
+            }, ()=>Array.from({
+                    length: 10
+                }, ()=>Array(4).fill(-1))));
+        return dfs(0, 0, 0, 0, true);
+    };
+    return calc(r) - calc(l - 1);
+}
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目来源：[力扣中文 #3869](https://leetcode.cn/problems/count-fancy-numbers-in-a-range/description/) · [LeetCode #3869](https://leetcode.com/problems/count-fancy-numbers-in-a-range/description/)。

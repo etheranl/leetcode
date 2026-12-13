@@ -1,0 +1,157 @@
+# [1630. 等差子数组 (Arithmetic Subarrays)](https://leetcode.cn/problems/arithmetic-subarrays/description/)
+
+> **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`哈希表`、`排序`
+>
+> [力扣中文题面](https://leetcode.cn/problems/arithmetic-subarrays/description/) · [LeetCode 英文题面](https://leetcode.com/problems/arithmetic-subarrays/description/) · [源码文件](./1630%20Arithmetic%20Subarrays.js)
+
+## 题目描述
+
+<p>如果一个数列由至少两个元素组成，且每两个连续元素之间的差值都相同，那么这个序列就是 <strong>等差数列</strong> 。更正式地，数列 <code>s</code> 是等差数列，只需要满足：对于每个有效的 <code>i</code> ， <code>s[i+1] - s[i] == s[1] - s[0]</code> 都成立。</p>
+
+<p>例如，下面这些都是 <strong>等差数列</strong> ：</p>
+
+<pre>1, 3, 5, 7, 9
+7, 7, 7, 7
+3, -1, -5, -9</pre>
+
+<p>下面的数列 <strong>不是等差数列</strong> ：</p>
+
+<pre>1, 1, 2, 5, 7</pre>
+
+<p>给你一个由 <code>n</code> 个整数组成的数组 <code>nums</code>，和两个由 <code>m</code> 个整数组成的数组 <code>l</code> 和 <code>r</code>，后两个数组表示 <code>m</code> 组范围查询，其中第 <code>i</code> 个查询对应范围 <code>[l[i], r[i]]</code> 。所有数组的下标都是 <strong>从 0 开始</strong> 的。</p>
+
+<p>返回<em> </em><code>boolean</code> 元素构成的答案列表 <code>answer</code> 。如果子数组 <code>nums[l[i]], nums[l[i]+1], ... , nums[r[i]]</code> 可以 <strong>重新排列</strong> 形成 <strong>等差数列</strong> ，<code>answer[i]</code> 的值就是 <code>true</code>；否则<code>answer[i]</code> 的值就是 <code>false</code> 。</p>
+
+<p> </p>
+
+<p><strong>示例 1：</strong></p>
+
+<pre><strong>输入：</strong>nums = <code>[4,6,5,9,3,7]</code>, l = <code>[0,0,2]</code>, r = <code>[2,3,5]</code>
+<strong>输出：</strong><code>[true,false,true]</code>
+<strong>解释：</strong>
+第 0 个查询，对应子数组 [4,6,5] 。可以重新排列为等差数列 [6,5,4] 。
+第 1 个查询，对应子数组 [4,6,5,9] 。无法重新排列形成等差数列。
+第 2 个查询，对应子数组 <code>[5,9,3,7] 。</code>可以重新排列为等差数列 <code>[3,5,7,9] 。</code></pre>
+
+<p><strong>示例 2：</strong></p>
+
+<pre><strong>输入：</strong>nums = [-12,-9,-3,-12,-6,15,20,-25,-20,-15,-10], l = [0,1,6,4,8,7], r = [4,4,9,7,9,10]
+<strong>输出：</strong>[false,true,false,false,true,true]
+</pre>
+
+<p> </p>
+
+<p><strong>提示：</strong></p>
+
+<ul>
+	<li><code>n == nums.length</code></li>
+	<li><code>m == l.length</code></li>
+	<li><code>m == r.length</code></li>
+	<li><code>2 &lt;= n &lt;= 500</code></li>
+	<li><code>1 &lt;= m &lt;= 500</code></li>
+	<li><code>0 &lt;= l[i] &lt; r[i] &lt; n</code></li>
+	<li><code>-10<sup>5</sup> &lt;= nums[i] &lt;= 10<sup>5</sup></code></li>
+</ul>
+
+## 解题思路（中文）
+
+### 方法一：数学 + 模拟
+
+> **思考**
+>
+> 每次查询要判断子数组能否重排成等差数列， $n,m \le 500$，对每个区间排序检查公差可行，但更直接的是用最值确定公差再验证每一项是否出现。
+>
+> 子数组最小、最大值分别为首末项，若 $a_n-a_1$ 不能被 $n-1$ 整除则不可能；否则公差 $d$ 固定，只需集合中包含 $a_1, a_1+d, \ldots, a_n$。
+>
+> 对每组 $[l,r]$ 建集合并按上述检验，得到布尔数组。
+
+我们设计一个函数 $\textit{check}(\textit{nums}, l, r)$，用于判断子数组 $\textit{nums}[l], \textit{nums}[l+1], \dots, \textit{nums}[r]$ 是否可以重新排列形成等差数列。
+
+函数 $\textit{check}(\textit{nums}, l, r)$ 的实现逻辑如下：
+
+- 首先，我们计算子数组的长度 $n = r - l + 1$，并将子数组中的元素放入集合 $s$ 中，方便后续的查找；
+- 然后，我们获取子数组中的最小值 $a_1$ 和最大值 $a_n$，如果 $a_n - a_1$ 不能被 $n - 1$ 整除，那么子数组不可能形成等差数列，直接返回 $\textit{false}$；否则，我们计算等差数列的公差 $d = \frac{a_n - a_1}{n - 1}$；
+- 接下来从 $a_1$ 开始，依次计算等差数列中第 $i$ 项元素，如果第 $i$ 项元素 $a_1 + (i - 1) \times d$ 不在集合 $s$ 中，那么子数组不可能形成等差数列，直接返回 $\textit{false}$；否则，当我们遍历完所有的元素，说明子数组可以重新排列形成等差数列，返回 $\textit{true}$。
+
+在主函数中，我们遍历所有的查询，对于每个查询 $l[i]$ 和 $r[i]$，我们调用函数 $\textit{check}(\textit{nums}, l[i], r[i])$ 判断子数组是否可以重新排列形成等差数列，将结果存入答案数组中。
+
+时间复杂度 $O(nm)$，空间复杂度 $O(n)$。其中 $n$ 和 $m$ 分别为数组 $\textit{nums}$ 的长度以及查询的组数。
+
+## Solution Explanation (English)
+
+### Solution 1
+
+> **Thinking**
+>
+> Each query asks whether a subarray can be rearranged into an arithmetic progression. $n,m \le 500$ allow sorting every slice, but the min and max already determine the common difference.
+>
+> Those extrema are the first and last terms. If $a_n-a_1$ is not divisible by $n-1$ it is impossible; otherwise every $a_1+(i-1)d$ must appear in the set.
+>
+> Build a set for each $[l,r]$ and apply that test to fill the boolean array.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["输入 nums 与查询区间 l, r"]) --> A["取子数组元素入集合 s 并求最值 a1, an"]
+    A --> B{"(an - a1) 能被 (len - 1) 整除?"}
+    B -->|"否"| C["记录当前查询结果为 false"]
+    B -->|"是"| D["算公差 d 并逐项检查 a1 + k*d 是否都在 s 中"]
+    D --> E{"全部项均命中集合?"}
+    E -->|"是"| F["记录当前查询结果为 true"]
+    E -->|"否"| C
+    C --> Z(["汇总全部区间结果返回"])
+    F --> Z
+```
+
+## 代码实现 / Implementation
+
+> 源码：[1630 Arithmetic Subarrays.js](./1630%20Arithmetic%20Subarrays.js)
+
+```javascript
+/**
+ * @desc see:https://leetcode.com/problems/arithmetic-subarrays/description/
+ */
+
+/**
+ * @param {number[]} nums
+ * @param {number[]} l
+ * @param {number[]} r
+ * @return {boolean[]}
+ */
+function checkArithmeticSubarrays(nums, l, r) {
+    const check = (nums, l, r)=>{
+        const s = new Set();
+        const n = r - l + 1;
+        let a1 = 1 << 30;
+        let an = -a1;
+        for(let i = l; i <= r; ++i){
+            s.add(nums[i]);
+            a1 = Math.min(a1, nums[i]);
+            an = Math.max(an, nums[i]);
+        }
+        if ((an - a1) % (n - 1) !== 0) {
+            return false;
+        }
+        const d = Math.floor((an - a1) / (n - 1));
+        for(let i = 1; i < n; ++i){
+            if (!s.has(a1 + (i - 1) * d)) {
+                return false;
+            }
+        }
+        return true;
+    };
+    const ans = [];
+    for(let i = 0; i < l.length; ++i){
+        ans.push(check(nums, l[i], r[i]));
+    }
+    return ans;
+}
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目来源：[力扣中文 #1630](https://leetcode.cn/problems/arithmetic-subarrays/description/) · [LeetCode #1630](https://leetcode.com/problems/arithmetic-subarrays/description/)。

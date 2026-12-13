@@ -1,0 +1,229 @@
+# [3390. 最长团队传球连击 (Longest Team Pass Streak) 🔒](https://leetcode.cn/problems/longest-team-pass-streak/description/)
+
+> **难度**：困难 (`Hard`) | **分类**：`Database` | **标签**：`数据库`
+>
+> [力扣中文题面](https://leetcode.cn/problems/longest-team-pass-streak/description/) · [LeetCode 英文题面](https://leetcode.com/problems/longest-team-pass-streak/description/) · [源码文件](./3390%20Longest%20Team%20Pass%20Streak.sql)
+
+## 题目描述
+
+<p>表：<code>Teams</code></p>
+
+<pre>
++-------------+---------+
+| Column Name | Type    |
++-------------+---------+
+| player_id   | int     |
+| team_name   | varchar | 
++-------------+---------+
+player_id 是这张表的唯一主键。
+每行包含队员的唯一标识符以及在该场比赛中参赛的某支队伍的名称。
+</pre>
+
+<p>表：<code>Passes</code></p>
+
+<pre>
++-------------+---------+
+| Column Name | Type    |
++-------------+---------+
+| pass_from   | int     |
+| time_stamp  | varchar |
+| pass_to     | int     |
++-------------+---------+
+(pass_from, time_stamp) 是这张表的唯一主键。
+pass_from 是 Teams 表中 player_id 的外键。
+每一行代表比赛中的一次传球，time_stamp 表示传球发生的分钟时间（00:00-90:00）。
+pass_to 是接收传球队员的 player_id。
+</pre>
+
+<p>编写一个解决方案以找到比赛中 <strong>每个队伍</strong> 的 <strong>最长连续成功传球</strong>。规则如下：</p>
+
+<ul>
+	<li>成功连击的定义为同一支球队的连续传球，即：
+	<ul>
+		<li><code>pass_from</code> 和&nbsp;<code>pass_to</code>&nbsp;表示的队员来自同一队伍</li>
+	</ul>
+	</li>
+	<li>当出现以下情况时，连击就会中断：
+	<ul>
+		<li>传球被截获（由对方球队的一名球员接住）</li>
+	</ul>
+	</li>
+</ul>
+
+<p>返回结果表以&nbsp;<code>team_name</code> <strong>升序</strong>&nbsp;排序。</p>
+
+<p>结果格式如下所示。</p>
+
+<p>&nbsp;</p>
+
+<p><strong class="example">示例：</strong></p>
+
+<div class="example-block">
+<p><strong>输入：</strong></p>
+
+<p>Teams 表：</p>
+
+<pre>
++-----------+-----------+
+| player_id | team_name |
++-----------+-----------+
+| 1         | Arsenal   |
+| 2         | Arsenal   |
+| 3         | Arsenal   |
+| 4         | Arsenal   |
+| 5         | Chelsea   |
+| 6         | Chelsea   |
+| 7         | Chelsea   |
+| 8         | Chelsea   |
++-----------+-----------+
+</pre>
+
+<p>Passes 表：</p>
+
+<pre>
++-----------+------------+---------+
+| pass_from | time_stamp | pass_to |
++-----------+------------+---------+
+| 1         | 00:05      | 2       |
+| 2         | 00:07      | 3       |
+| 3         | 00:08      | 4       |
+| 4         | 00:10      | 5       |
+| 6         | 00:15      | 7       |
+| 7         | 00:17      | 8       |
+| 8         | 00:20      | 6       |
+| 6         | 00:22      | 5       |
+| 1         | 00:25      | 2       |
+| 2         | 00:27      | 3       |
++-----------+------------+---------+
+</pre>
+
+<p><strong>输出：</strong></p>
+
+<pre>
++-----------+----------------+
+| team_name | longest_streak |
++-----------+----------------+
+| Arsenal   | 3              |
+| Chelsea   | 4              |
++-----------+----------------+
+</pre>
+
+<p><strong>解释：</strong></p>
+
+<ul>
+	<li><strong>阿森纳的</strong>&nbsp;连击：
+    <ul>
+    	<li>第一次连击：3 次传球（1→2→3→4）当队员 4 传球给切尔西的队员 5 时结束</li>
+    	<li>第二次连击：2 次传球（1→2→3）</li>
+    	<li>最长连击 = 3</li>
+    </ul>
+    </li>
+    <li><strong>切尔西的</strong>&nbsp;连击：
+    <ul>
+    	<li>第一次连击：3 次传球（6→7→8→6→5）</li>
+    	<li>最长连击 = 4</li>
+    </ul>
+    </li>
+</ul>
+</div>
+
+## 解题思路（中文）
+
+### 方法一
+
+> **思考**
+>
+> 统计每支球队连续同队传球的最长长度。跨队传球会打断该队的当前 streak。
+>
+> 连接球队表得到每次传球是否同队后，按队内时间戳把「跨队」当作分组键：对 $\textit{same\_team}=0$ 做累加和，得到 streak 分组号。
+>
+> 只保留同队传球，按 $(\textit{team},\textit{group\_id})$ 计数，再取每队最大值。
+
+## Solution Explanation (English)
+
+### Solution 1
+
+> **Thinking**
+>
+> We want each team's longest run of consecutive same-team passes. A cross-team pass breaks that team's streak.
+>
+> After joining team names, a running sum of $\textit{same\_team}=0$ inside each team partitions the passes into streak groups.
+>
+> Keep only same-team rows, count by $(\textit{team},\textit{group\_id})$, and take the per-team maximum.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["读取 Passes 与 Teams 表"]) --> A["连接两次 Teams 标出同队传球标记 flag"]
+    A --> B["按发起队和时间排序，累加跨队数得分组号"]
+    B --> C["筛选同队传球并按 (队名, 分组号) 聚合计数"]
+    C --> D["按队名聚合取最大连续传球次数"]
+    D --> Z(["输出各队最长连击数"])
+```
+
+## 代码实现 / Implementation
+
+> 源码：[3390 Longest Team Pass Streak.sql](./3390%20Longest%20Team%20Pass%20Streak.sql)
+
+```sql
+-- @desc see:https://leetcode.com/problems/longest-team-pass-streak/description/
+
+WITH
+    PassesWithTeams AS (
+        SELECT
+            p.pass_from,
+            p.pass_to,
+            t1.team_name AS team_from,
+            t2.team_name AS team_to,
+            IF(t1.team_name = t2.team_name, 1, 0) same_team_flag,
+            p.time_stamp
+        FROM Passes p
+        JOIN Teams t1 ON p.pass_from = t1.player_id
+        JOIN Teams t2 ON p.pass_to = t2.player_id
+    ),
+    StreakGroups AS (
+        SELECT
+            team_from AS team_name,
+            time_stamp,
+            same_team_flag,
+            SUM(
+                CASE
+                    WHEN same_team_flag = 0 THEN 1
+                    ELSE 0
+                END
+            ) OVER (
+                PARTITION BY team_from
+                ORDER BY time_stamp
+            ) AS group_id
+        FROM PassesWithTeams
+    ),
+    StreakLengths AS (
+        SELECT
+            team_name,
+            group_id,
+            COUNT(*) AS streak_length
+        FROM StreakGroups
+        WHERE same_team_flag = 1
+        GROUP BY 1, 2
+    ),
+    LongestStreaks AS (
+        SELECT
+            team_name,
+            MAX(streak_length) AS longest_streak
+        FROM StreakLengths
+        GROUP BY 1
+    )
+SELECT
+    team_name,
+    longest_streak
+FROM LongestStreaks
+ORDER BY 1;
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目来源：[力扣中文 #3390](https://leetcode.cn/problems/longest-team-pass-streak/description/) · [LeetCode #3390](https://leetcode.com/problems/longest-team-pass-streak/description/)。

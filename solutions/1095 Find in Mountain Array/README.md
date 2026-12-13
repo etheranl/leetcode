@@ -1,0 +1,164 @@
+# [1095. 山脉数组中查找目标值 (Find in Mountain Array)](https://leetcode.cn/problems/find-in-mountain-array/description/)
+
+> **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`二分查找`、`交互`、`三分查找`
+>
+> [力扣中文题面](https://leetcode.cn/problems/find-in-mountain-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/find-in-mountain-array/description/) · [源码文件](./1095%20Find%20in%20Mountain%20Array.js)
+
+## 题目描述
+
+<p>（这是一个 <strong>交互式问题&nbsp;</strong>）</p>
+
+<p>你可以将一个数组&nbsp;<code>arr</code>&nbsp;称为&nbsp;<strong>山脉数组&nbsp;</strong>当且仅当：</p>
+
+<ul>
+	<li><code>arr.length &gt;= 3</code></li>
+	<li>存在一些&nbsp;<code>0 &lt; i &lt; arr.length - 1</code>&nbsp;的&nbsp;<code>i</code>&nbsp;使得：
+	<ul>
+		<li><code>arr[0] &lt; arr[1] &lt; ... &lt; arr[i - 1] &lt; arr[i]</code></li>
+		<li><code>arr[i] &gt; arr[i + 1] &gt; ... &gt; arr[arr.length - 1]</code></li>
+	</ul>
+	</li>
+</ul>
+
+<p>给定一个山脉数组&nbsp;<code>mountainArr</code>&nbsp;，返回&nbsp;<strong>最小</strong> 的&nbsp;<code>index</code>&nbsp;使得&nbsp;<code>mountainArr.get(index) == target</code>。如果不存在这样的&nbsp;<code>index</code>，返回&nbsp;<code>-1</code>&nbsp;。</p>
+
+<p><strong>你无法直接访问山脉数组</strong>。你只能使用&nbsp;<code>MountainArray</code>&nbsp;接口来访问数组：</p>
+
+<ul>
+	<li><code>MountainArray.get(k)</code>&nbsp;返回数组中下标为&nbsp;<code>k</code>&nbsp;的元素（从 0 开始）。</li>
+	<li><code>MountainArray.length()</code>&nbsp;返回数组的长度。</li>
+</ul>
+
+<p>调用&nbsp;<code>MountainArray.get</code>&nbsp;超过&nbsp;<code>100</code>&nbsp;次的提交会被判定为错误答案。此外，任何试图绕过在线评测的解决方案都将导致取消资格。</p>
+
+<ol>
+</ol>
+
+<p>&nbsp;</p>
+
+<p><strong>示例 1：</strong></p>
+
+<pre>
+<strong>输入：</strong>mountainArr = [1,2,3,4,5,3,1], target = 3
+<strong>输出：</strong>2
+<strong>解释：</strong>3 在数组中出现了两次，下标分别为 2 和 5，我们返回最小的下标 2。</pre>
+
+<p><strong>示例 2：</strong></p>
+
+<pre>
+<strong>输入：</strong>mountainArr = [0,1,2,4,2,1], target = 3
+<strong>输出：</strong>-1
+<strong>解释：</strong>3 在数组中没有出现，返回 -1。
+</pre>
+
+<p>&nbsp;</p>
+
+<p><strong>提示：</strong></p>
+
+<ul>
+	<li><code>3 &lt;= mountainArr.length() &lt;= 10<sup>4</sup></code></li>
+	<li><code>0 &lt;= target &lt;= 10<sup>9</sup></code></li>
+	<li><code>0 &lt;= mountainArr.get(index) &lt;=&nbsp;10<sup>9</sup></code></li>
+</ul>
+
+## 解题思路（中文）
+
+### 方法一：二分查找
+
+> **思考**
+>
+> 山脉数组只能通过 $\textit{get}$ 访问，长度 $10^4$，必须把查询次数压到对数。先定位峰顶，再在左侧升序、右侧降序各做一次二分。
+>
+> 比较 $\textit{get}(\textit{mid})$ 与 $\textit{get}(\textit{mid}+1)$ 可判断峰在哪一侧。`search` 用系数 $k=\pm 1$ 统一升序与降序上的下界查找。
+>
+> 先查左半，没有再查右半，保证返回最小下标。
+
+我们先通过二分查找，找到数组中的最大值所在的下标 $l$，那么数组就可以被分成两段，前半段是递增的，后半段是递减的。
+
+然后我们在前半段中使用二分查找，查找目标值所在的下标，如果找不到，再在后半段中使用二分查找，查找目标值所在的下标。
+
+时间复杂度 $O(\log n)$，空间复杂度 $O(1)$。其中 $n$ 是数组的长度。
+
+## Solution Explanation (English)
+
+### Solution 1
+
+> **Thinking**
+>
+> The mountain is available only through $\textit{get}$, and $n\le 10^4$ requires logarithmic queries. Find the peak, then binary-search the increasing left and the decreasing right.
+>
+> Comparing $\textit{get}(\textit{mid})$ with $\textit{get}(\textit{mid}+1)$ locates the peak. `search` uses $k=\pm 1$ so the same lower-bound loop works on both sides.
+>
+> The left half is tried first so the smallest index is returned.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["输入 MountainArray 与 target"]) --> A["二分比较 get(mid) 与 get(mid + 1) 定位峰顶 l"]
+    A --> B["在左侧升序区间 [0, l] 二分查找 target"]
+    B --> C{"左侧找到 target?"}
+    C -->|"是"| D(["直接返回左侧最小下标"])
+    C -->|"否"| E["在右侧降序区间 [l + 1, n - 1] 二分查找 target"]
+    E --> Z(["返回右侧结果下标（未找到为 -1）"])
+```
+
+## 代码实现 / Implementation
+
+> 源码：[1095 Find in Mountain Array.js](./1095%20Find%20in%20Mountain%20Array.js)
+
+```javascript
+/**
+ * @desc see:https://leetcode.com/problems/find-in-mountain-array/description/
+ */
+
+/**
+ * // This is the MountainArray's API interface.
+ * // You should not implement it, or speculate about its implementation
+ * function MountainArray() {
+ *     @param {number} index
+ *     @return {number}
+ *     this.get = function(index) {
+ *         ...
+ *     };
+ *
+ *     @return {number}
+ *     this.length = function() {
+ *         ...
+ *     };
+ * };
+ */
+function findInMountainArray(target, mountainArr) {
+    const n = mountainArr.length();
+    let l = 0;
+    let r = n - 1;
+    while(l < r){
+        const mid = l + r >> 1;
+        if (mountainArr.get(mid) > mountainArr.get(mid + 1)) {
+            r = mid;
+        } else {
+            l = mid + 1;
+        }
+    }
+    const search = (l, r, k)=>{
+        while(l < r){
+            const mid = l + r >> 1;
+            if (k * mountainArr.get(mid) >= k * target) {
+                r = mid;
+            } else {
+                l = mid + 1;
+            }
+        }
+        return mountainArr.get(l) === target ? l : -1;
+    };
+    const ans = search(0, l, 1);
+    return ans === -1 ? search(l + 1, n - 1, -1) : ans;
+}
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目来源：[力扣中文 #1095](https://leetcode.cn/problems/find-in-mountain-array/description/) · [LeetCode #1095](https://leetcode.com/problems/find-in-mountain-array/description/)。

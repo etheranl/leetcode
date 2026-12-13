@@ -1,0 +1,149 @@
+# [2909. 元素和最小的山形三元组 II (Minimum Sum of Mountain Triplets II)](https://leetcode.cn/problems/minimum-sum-of-mountain-triplets-ii/description/)
+
+> **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`前缀和`
+>
+> [力扣中文题面](https://leetcode.cn/problems/minimum-sum-of-mountain-triplets-ii/description/) · [LeetCode 英文题面](https://leetcode.com/problems/minimum-sum-of-mountain-triplets-ii/description/) · [源码文件](./2909%20Minimum%20Sum%20of%20Mountain%20Triplets%20II.js)
+
+## 题目描述
+
+<p>给你一个下标从 <strong>0</strong> 开始的整数数组 <code>nums</code> 。</p>
+
+<p>如果下标三元组 <code>(i, j, k)</code> 满足下述全部条件，则认为它是一个 <strong>山形三元组</strong> ：</p>
+
+<ul>
+	<li><code>i &lt; j &lt; k</code></li>
+	<li><code>nums[i] &lt; nums[j]</code> 且 <code>nums[k] &lt; nums[j]</code></li>
+</ul>
+
+<p>请你找出 <code>nums</code> 中 <strong>元素和最小</strong> 的山形三元组，并返回其 <strong>元素和</strong> 。如果不存在满足条件的三元组，返回 <code>-1</code> 。</p>
+
+<p>&nbsp;</p>
+
+<p><strong class="example">示例 1：</strong></p>
+
+<pre>
+<strong>输入：</strong>nums = [8,6,1,5,3]
+<strong>输出：</strong>9
+<strong>解释：</strong>三元组 (2, 3, 4) 是一个元素和等于 9 的山形三元组，因为： 
+- 2 &lt; 3 &lt; 4
+- nums[2] &lt; nums[3] 且 nums[4] &lt; nums[3]
+这个三元组的元素和等于 nums[2] + nums[3] + nums[4] = 9 。可以证明不存在元素和小于 9 的山形三元组。
+</pre>
+
+<p><strong class="example">示例 2：</strong></p>
+
+<pre>
+<strong>输入：</strong>nums = [5,4,8,7,10,2]
+<strong>输出：</strong>13
+<strong>解释：</strong>三元组 (1, 3, 5) 是一个元素和等于 13 的山形三元组，因为： 
+- 1 &lt; 3 &lt; 5 
+- nums[1] &lt; nums[3] 且 nums[5] &lt; nums[3]
+这个三元组的元素和等于 nums[1] + nums[3] + nums[5] = 13 。可以证明不存在元素和小于 13 的山形三元组。
+</pre>
+
+<p><strong class="example">示例 3：</strong></p>
+
+<pre>
+<strong>输入：</strong>nums = [6,5,4,3,4,5]
+<strong>输出：</strong>-1
+<strong>解释：</strong>可以证明 nums 中不存在山形三元组。
+</pre>
+
+<p>&nbsp;</p>
+
+<p><strong>提示：</strong></p>
+
+<ul>
+	<li><code>3 &lt;= nums.length &lt;= 10<sup>5</sup></code></li>
+	<li><code>1 &lt;= nums[i] &lt;= 10<sup>8</sup></code></li>
+</ul>
+
+## 解题思路（中文）
+
+### 方法一：预处理 + 枚举
+
+> **思考**
+>
+> 题意与 I 相同，但 $n \le 10^5$，三重枚举不可行。固定峰顶后仍只需左右两侧的最小值，而两侧最值可以在线性时间内预处理。
+>
+> 后缀最小值数组 $\textit{right}$ 与扫描中的 $\textit{left}$ 合在一起，对每个下标做常数次比较即可。算法与 I 相同，数据范围要求必须采用这一 $O(n)$ 写法。
+
+我们可以预处理出每个位置右侧的最小值，记录在数组 $\textit{right}[i]$ 中，即 $\textit{right}[i]$ 表示 $\textit{nums}[i+1..n-1]$ 中的最小值。
+
+接下来，我们从左到右枚举山形三元组的中间元素 $\textit{nums}[i]$，用一个变量 $\textit{left}$ 表示 $\textit{nums}[0..i-1]$ 中的最小值，用一个变量 $\textit{ans}$ 表示当前找到的最小元素和。对于每个 $i$，我们需要找到满足 $\textit{left} < \textit{nums}[i]$ 且 $\textit{right}[i+1] < \textit{nums}[i]$ 的元素 $\textit{nums}[i]$，并更新 $\textit{ans}$。
+
+最后，如果 $\textit{ans}$ 仍然为初始值，则说明不存在山形三元组，返回 $-1$。
+
+时间复杂度 $O(n)$，空间复杂度 $O(n)$。其中 $n$ 为数组长度。
+
+## Solution Explanation (English)
+
+### Solution 1: Preprocessing + Enumeration
+
+> **Thinking**
+>
+> The statement matches part I, but $n \le 10^5$ forbids a triple loop. After fixing the peak we still only need the minima on both sides, which can be prepared in linear time.
+>
+> A suffix-minimum array $\textit{right}$ together with a running $\textit{left}$ tests each index in constant time. The algorithm is the same as part I; the constraints force this $O(n)$ form.
+
+We can preprocess the minimum value on the right side of each position and record it in the array $\textit{right}[i]$, where $\textit{right}[i]$ represents the minimum value in $\textit{nums}[i+1..n-1]$.
+
+Next, we enumerate the middle element $\textit{nums}[i]$ of the mountain triplet from left to right, and use a variable $\textit{left}$ to represent the minimum value in $\textit{ums}[0..i-1]$, and a variable $\textit{ans}$ to represent the current minimum element sum found. For each $i$, we need to find the element $\textit{nums}[i]$ that satisfies $\textit{left} < \textit{nums}[i]$ and $\textit{right}[i+1] < \textit{nums}[i]$, and update $\textit{ans}$.
+
+Finally, if $\textit{ans}$ is still the initial value, it means that there is no mountain triplet, and we return $-1$.
+
+The time complexity is $O(n)$, and the space complexity is $O(n)$, where $n$ is the length of the array.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["输入长数组 nums"]) --> A["线性倒序计算后缀最小值数组 right"]
+    A --> B["初始化答案 ans 与左侧最小值 left"]
+    B --> C["线性扫描每个元素作为峰顶 i"]
+    C --> D{"两侧最小值均严格小于 nums[i]?"}
+    D -->|"是"| E["常数时间更新最小三元组和 ans"]
+    D -->|"否"| F["同步维护 left 并步进下一位置"]
+    E --> F
+    F --> Z(["遍历结束返回 ans 或 -1"])
+```
+
+## 代码实现 / Implementation
+
+> 源码：[2909 Minimum Sum of Mountain Triplets II.js](./2909%20Minimum%20Sum%20of%20Mountain%20Triplets%20II.js)
+
+```javascript
+/**
+ * @desc see:https://leetcode.com/problems/minimum-sum-of-mountain-triplets-ii/description/
+ */
+
+/**
+ * @param {number[]} nums
+ * @return {number}
+ */
+function minimumSum(nums) {
+    const n = nums.length;
+    const right = Array(n + 1).fill(Infinity);
+    for(let i = n - 1; ~i; --i){
+        right[i] = Math.min(right[i + 1], nums[i]);
+    }
+    let [ans, left] = [
+        Infinity,
+        Infinity
+    ];
+    for(let i = 0; i < n; ++i){
+        if (left < nums[i] && right[i + 1] < nums[i]) {
+            ans = Math.min(ans, left + nums[i] + right[i + 1]);
+        }
+        left = Math.min(left, nums[i]);
+    }
+    return ans === Infinity ? -1 : ans;
+}
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目来源：[力扣中文 #2909](https://leetcode.cn/problems/minimum-sum-of-mountain-triplets-ii/description/) · [LeetCode #2909](https://leetcode.com/problems/minimum-sum-of-mountain-triplets-ii/description/)。

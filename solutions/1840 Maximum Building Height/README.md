@@ -1,0 +1,166 @@
+# [1840. 最高建筑高度 (Maximum Building Height)](https://leetcode.cn/problems/maximum-building-height/description/)
+
+> **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`排序`
+>
+> [力扣中文题面](https://leetcode.cn/problems/maximum-building-height/description/) · [LeetCode 英文题面](https://leetcode.com/problems/maximum-building-height/description/) · [源码文件](./1840%20Maximum%20Building%20Height.js)
+
+## 题目描述
+
+<p>在一座城市里，你需要建 <code>n</code> 栋新的建筑。这些新的建筑会从 <code>1</code> 到 <code>n</code> 编号排成一列。</p>
+
+<p>这座城市对这些新建筑有一些规定：</p>
+
+<ul>
+	<li>每栋建筑的高度必须是一个非负整数。</li>
+	<li>第一栋建筑的高度 <strong>必须</strong> 是 <code>0</code> 。</li>
+	<li>任意两栋相邻建筑的高度差 <strong>不能超过</strong>  <code>1</code> 。</li>
+</ul>
+
+<p>除此以外，某些建筑还有额外的最高高度限制。这些限制会以二维整数数组 <code>restrictions</code> 的形式给出，其中 <code>restrictions[i] = [id<sub>i</sub>, maxHeight<sub>i</sub>]</code> ，表示建筑 <code>id<sub>i</sub></code> 的高度 <strong>不能超过</strong> <code>maxHeight<sub>i</sub></code> 。</p>
+
+<p>题目保证每栋建筑在 <code>restrictions</code> 中<strong> 至多出现一次</strong> ，同时建筑 <code>1</code> <strong>不会</strong> 出现在 <code>restrictions</code> 中。</p>
+
+<p>请你返回 <strong>最高</strong> 建筑能达到的 <strong>最高高度</strong> 。</p>
+
+<p> </p>
+
+<p><strong>示例 1：</strong></p>
+<img alt="" src="./images/ic236-q4-ex1-1.png" style="width: 400px; height: 253px;" />
+<pre>
+<b>输入：</b>n = 5, restrictions = [[2,1],[4,1]]
+<b>输出：</b>2
+<b>解释：</b>上图中的绿色区域为每栋建筑被允许的最高高度。
+我们可以使建筑高度分别为 [0,1,2,1,2] ，最高建筑的高度为 2 。</pre>
+
+<p><strong>示例 2：</strong></p>
+<img alt="" src="./images/ic236-q4-ex2.png" style="width: 500px; height: 269px;" />
+<pre>
+<b>输入：</b>n = 6, restrictions = []
+<b>输出：</b>5
+<b>解释：</b>上图中的绿色区域为每栋建筑被允许的最高高度。
+我们可以使建筑高度分别为 [0,1,2,3,4,5] ，最高建筑的高度为 5 。
+</pre>
+
+<p><strong>示例 3：</strong></p>
+<img alt="" src="./images/ic236-q4-ex3.png" style="width: 500px; height: 187px;" />
+<pre>
+<b>输入：</b>n = 10, restrictions = [[5,3],[2,5],[7,4],[10,3]]
+<b>输出：</b>5
+<b>解释：</b>上图中的绿色区域为每栋建筑被允许的最高高度。
+我们可以使建筑高度分别为 [0,1,2,3,3,4,4,5,4,3] ，最高建筑的高度为 5 。
+</pre>
+
+<p> </p>
+
+<p><strong>提示：</strong></p>
+
+<ul>
+	<li><code>2 <= n <= 10<sup>9</sup></code></li>
+	<li><code>0 <= restrictions.length <= min(n - 1, 10<sup>5</sup>)</code></li>
+	<li><code>2 <= id<sub>i</sub> <= n</code></li>
+	<li><code>id<sub>i</sub></code> 是 <strong>唯一的</strong> 。</li>
+	<li><code>0 <= maxHeight<sub>i</sub> <= 10<sup>9</sup></code></li>
+</ul>
+
+## 解题思路（中文）
+
+### 方法一：排序 + 数学
+
+> **思考**
+>
+> 相邻楼高度差至多为 $1$，若干位置还有上限，求可能出现的最大高度。楼数 $n$ 可达 $10^9$，不能逐栋模拟。
+>
+> 限制点把数轴分成 $O(m)$ 段。先按编号排序，再左右各传一遍「高度差不能超过距离」，得到每个限制点的真实上界。两限制点之间最优轮廓先升后降，峰高由两端上界与间距的闭式给出，取最大即可。
+
+首先，我们将所有的限制条件按照建筑物的编号从小到大排序。
+
+然后我们从左到右遍历所有的限制条件，对于每个限制条件，我们可以得到一个最高高度的上界，即 $r_i[1] = \min(r_i[1], r_{i-1}[1] + r_i[0] - r_{i-1}[0])$，其中 $r_i$ 表示第 $i$ 个限制条件，而 $r_i[0]$ 和 $r_i[1]$ 分别表示建筑物的编号以及建筑物的最高高度的上界。
+
+然后我们从右到左遍历所有的限制条件，对于每个限制条件，我们可以得到一个最高高度的上界，即 $r_i[1] = \min(r_i[1], r_{i+1}[1] + r_{i+1}[0] - r_i[0])$。
+
+这样，我们就得到了每个限制建筑物的最高高度的上界。
+
+题目求的是最高建筑物的高度，我们可以枚举相邻两个限制条件之间的建筑物 $i$ 和 $i+1$，要使得高度最大，那么高度应该是先增大后减小，假设最大高度为 $t$，那么 $t - r_i[1] + t - r_{i+1}[1] \leq r_{i+1}[0] - r_i[0]$，即 $t \leq \frac{r_i[1] + r_{i+1}[1] + r_{i+1}[0] - r_{i}[0]}{2}$，我们取所有的 $t$ 中的最大值即可。
+
+时间复杂度 $O(m \log m)$，空间复杂度 $O(m)$。其中 $m$ 为限制条件的数量。
+
+## Solution Explanation (English)
+
+### Solution 1: Sorting + Mathematics
+
+> **Thinking**
+>
+> Adjacent heights differ by at most $1$ and some buildings have caps. $n$ can be $10^9$, so we cannot simulate every building.
+>
+> The restrictions split the line into $O(m)$ segments. Sort them, then propagate the distance constraint from both ends to tighten each cap. Between two consecutive restrictions the optimal skyline rises then falls; the peak has a closed form from the two caps and the gap. The global maximum of those peaks is the answer.
+
+First, we sort all the constraints by the building number in ascending order.
+
+Then we traverse all the constraints from left to right. For each constraint, we can get an upper bound on the maximum height, i.e., $r_i[1] = \min(r_i[1], r_{i-1}[1] + r_i[0] - r_{i-1}[0])$, where $r_i$ represents the $i$-th constraint, and $r_i[0]$ and $r_i[1]$ represent the building number and the upper bound on the maximum height of the building, respectively.
+
+Next, we traverse all the constraints from right to left. For each constraint, we can get an upper bound on the maximum height, i.e., $r_i[1] = \min(r_i[1], r_{i+1}[1] + r_{i+1}[0] - r_i[0])$.
+
+In this way, we obtain the upper bound on the maximum height for each constrained building.
+
+The problem asks for the height of the tallest building. We can enumerate the buildings between two adjacent constraints $i$ and $i+1$. To maximize the height, the height should first increase and then decrease. Suppose the maximum height is $t$, then $t - r_i[1] + t - r_{i+1}[1] \leq r_{i+1}[0] - r_i[0]$, i.e., $t \leq \frac{r_i[1] + r_{i+1}[1] + r_{i+1}[0] - r_{i}[0]}{2}$. We take the maximum value of all such $t$.
+
+The time complexity is $O(m \log m)$, and the space complexity is $O(m)$, where $m$ is the number of constraints.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["补全端点限制并按建筑编号升序排序"]) --> A["左向右扫描约束 h[i] = min(h[i], h[i-1] + dx)"]
+    A --> B["右向左扫描约束 h[i] = min(h[i], h[i+1] + dx)"]
+    B --> C["枚举相邻限制点计算区间峰值 (h[i-1]+h[i]+dx)/2"]
+    C --> Z(["取所有区间峰值的最大值返回"])
+```
+
+## 代码实现 / Implementation
+
+> 源码：[1840 Maximum Building Height.js](./1840%20Maximum%20Building%20Height.js)
+
+```javascript
+/**
+ * @desc see:https://leetcode.com/problems/maximum-building-height/description/
+ */
+
+/**
+ * @param {number} n
+ * @param {number[][]} restrictions
+ * @return {number}
+ */
+function maxBuilding(n, restrictions) {
+    restrictions.push([
+        1,
+        0
+    ]);
+    restrictions.sort((a, b)=>a[0] - b[0]);
+    if (restrictions[restrictions.length - 1][0] !== n) {
+        restrictions.push([
+            n,
+            n - 1
+        ]);
+    }
+    const m = restrictions.length;
+    for(let i = 1; i < m; ++i){
+        restrictions[i][1] = Math.min(restrictions[i][1], restrictions[i - 1][1] + restrictions[i][0] - restrictions[i - 1][0]);
+    }
+    for(let i = m - 2; i >= 0; --i){
+        restrictions[i][1] = Math.min(restrictions[i][1], restrictions[i + 1][1] + restrictions[i + 1][0] - restrictions[i][0]);
+    }
+    let ans = 0;
+    for(let i = 0; i < m - 1; ++i){
+        const t = Math.floor((restrictions[i][1] + restrictions[i + 1][1] + restrictions[i + 1][0] - restrictions[i][0]) / 2);
+        ans = Math.max(ans, t);
+    }
+    return ans;
+}
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目来源：[力扣中文 #1840](https://leetcode.cn/problems/maximum-building-height/description/) · [LeetCode #1840](https://leetcode.com/problems/maximum-building-height/description/)。

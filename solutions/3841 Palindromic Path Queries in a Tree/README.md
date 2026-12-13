@@ -1,0 +1,287 @@
+# [3841. 查询树上回文路径 (Palindromic Path Queries in a Tree)](https://leetcode.cn/problems/palindromic-path-queries-in-a-tree/description/)
+
+> **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`位运算`、`树`、`深度优先搜索`、`树状数组`、`线段树`、`数组`、`字符串`、`分治`
+>
+> [力扣中文题面](https://leetcode.cn/problems/palindromic-path-queries-in-a-tree/description/) · [LeetCode 英文题面](https://leetcode.com/problems/palindromic-path-queries-in-a-tree/description/) · [源码文件](./3841%20Palindromic%20Path%20Queries%20in%20a%20Tree.js)
+
+## 题目描述
+
+<p>给你一棵包含 <code>n</code> 个节点的无向树，节点编号从 0 到 <code>n - 1</code>。树由一个长度为 <code>n - 1</code> 的二维数组 <code>edges</code> 表示，其中 <code>edges[i] = [u<sub>i</sub>, v<sub>i</sub>]</code> 表示节点 <code>u<sub>i</sub></code> 和 <code>v<sub>i</sub></code> 之间存在一条无向边。</p>
+
+<p>另给你一个长度为 <code>n</code> 且由小写英文字母组成的字符串 <code>s</code>，其中 <code>s[i]</code> 表示分配给节点 <code>i</code> 的字符。</p>
+
+<p>还给你一个字符串数组 <code>queries</code>，其中每个 <code>queries[i]</code> 为以下形式之一：</p>
+
+<ul>
+	<li><code>"update u<sub>i</sub> c"</code>：将节点 <code>u<sub>i</sub></code> 处的字符更改为 <code>c</code>。正式地，更新 <code>s[u<sub>i</sub>] = c</code>。</li>
+	<li><code>"query u<sub>i</sub> v<sub>i</sub>"</code>：判断从 <code>u<sub>i</sub></code> 到 <code>v<sub>i</sub></code> 的&nbsp;<strong>唯一&nbsp;</strong>路径（含两端点）上的字符所组成的字符串，是否可以&nbsp;<strong>重新排列&nbsp;</strong>成一个&nbsp;<strong><span data-keyword="palindrome-string">回文串</span></strong>。</li>
+</ul>
+
+<p>返回一个布尔数组 <code>answer</code>，如果第 <code>i</code> 个类型为 <code>"query u<sub>i</sub> v<sub>i</sub>"</code> 的查询可以重新排列成&nbsp;<strong>回文串&nbsp;</strong>，则 <code>answer[i]</code> 为 <code>true</code>，否则为 <code>false</code>。</p>
+<strong>回文串&nbsp;</strong>是指正读和反读都相同的字符串。
+
+<p>&nbsp;</p>
+
+<p><strong class="example">示例 1：</strong></p>
+
+<div class="example-block">
+<p><strong>输入：</strong> <span class="example-io">n = 3, edges = [[0,1],[1,2]], s = "aac", queries = ["query 0 2","update 1 b","query 0 2"]</span></p>
+
+<p><strong>输出：</strong> <span class="example-io">[true,false]</span></p>
+
+<p><strong>解释：</strong></p>
+
+<ul>
+	<li><code>"query 0 2"</code>：路径 <code>0 → 1 → 2</code> 得到的字符串是 <code>"aac"</code>，可以重新排列形成 <code>"aca"</code>，这是一个回文串。因此，<code>answer[0] = true</code>。</li>
+	<li><code>"update 1 b"</code>：将节点 1 更新为 <code>'b'</code>，现在 <code>s = "abc"</code>。</li>
+	<li><code>"query 0 2"</code>：路径上的字符为 <code>"abc"</code>，无法重新排列形成回文串。因此，<code>answer[1] = false</code>。</li>
+</ul>
+
+<p>因此，<code>answer = [true, false]</code>。</p>
+</div>
+
+<p><strong class="example">示例 2：</strong></p>
+
+<div class="example-block">
+<p><strong>输入：</strong> <span class="example-io">n = 4, edges = [[0,1],[0,2],[0,3]], s = "abca", queries = ["query 1 2","update 0 b","query 2 3","update 3 a","query 1 3"]</span></p>
+
+<p><strong>输出：</strong> <span class="example-io">[false,false,true]</span></p>
+
+<p><strong>解释：</strong></p>
+
+<ul>
+	<li><code>"query 1 2"</code>：路径 <code>1 → 0 → 2</code> 得到的字符串是 <code>"bac"</code>，无法重新排列形成回文串。因此，<code>answer[0] = false</code>。</li>
+	<li><code>"update 0 b"</code>：将节点 0 更新为 <code>'b'</code>，现在 <code>s = "bbca"</code>。</li>
+	<li><code>"query 2 3"</code>：路径 <code>2 → 0 → 3</code> 得到的字符串是 <code>"cba"</code>，无法重新排列形成回文串。因此，<code>answer[1] = false</code>。</li>
+	<li><code>"update 3 a"</code>：将节点 3 更新为 <code>'a'</code>，<code>s = "bbca"</code>。</li>
+	<li><code>"query 1 3"</code>：路径 <code>1 → 0 → 3</code> 得到的字符串是 <code>"bba"</code>，可以重新排列形成 <code>"bab"</code>，这是一个回文串。因此，<code>answer[2] = true</code>。</li>
+</ul>
+
+<p>因此，<code>answer = [false, false, true]</code>。</p>
+</div>
+
+<p>&nbsp;</p>
+
+<p><strong>提示：</strong></p>
+
+<ul>
+	<li><code>1 &lt;= n == s.length &lt;= 5 * 10<sup>4</sup></code></li>
+	<li><code>edges.length == n - 1</code></li>
+	<li><code>edges[i] = [u<sub>i</sub>, v<sub>i</sub>]</code></li>
+	<li><code>0 &lt;= u<sub>i</sub>, v<sub>i</sub> &lt;= n - 1</code></li>
+	<li><code>s</code> 由小写英文字母组成。</li>
+	<li>输入生成的 <code>edges</code> 表示一棵有效的树。</li>
+	<li><code>1 &lt;= queries.length &lt;= 5 * 10<sup>4</sup></code>
+	<ul>
+		<li><code>queries[i] = "update u<sub>i</sub> c"</code> 或</li>
+		<li><code>queries[i] = "query u<sub>i</sub> v<sub>i</sub>"</code></li>
+		<li><code>0 &lt;= u<sub>i</sub>, v<sub>i</sub> &lt;= n - 1</code></li>
+		<li><code>c</code> 是一个小写英文字母。</li>
+	</ul>
+	</li>
+</ul>
+
+## 解题思路（中文）
+
+### 方法一：欧拉序 + 树状数组 + 倍增
+
+> **思考**
+>
+> 路径上的字符能重排成回文，当且仅当至多一个字符出现奇数次。 $n$ 与询问数都不超过 $5 \times 10^4$，逐条路径扫描会超时。
+>
+> 瓶颈是既要支持单点改字符，又要快速取出任意路径上各字母次数的奇偶。
+>
+> 把 $26$ 个字母的奇偶压成位掩码后，路径掩码等于两端到根的前缀异或，再异或 LCA 上的字符：公共前缀和 LCA 本身在两个前缀里都被抵消了。欧拉序上把每个点的掩码写在进入和离开时刻，异或树状数组的前缀就是点到根的掩码。
+>
+> 倍增求出 LCA 后，检查路径掩码是否至多一位为 $1$；更新只在该点的进入、离开时刻异或新旧掩码之差。
+
+我们把每个字符出现次数的奇偶压成一个 $26$ 位掩码：第 $c$ 位为 $1$ 表示字符 $c$ 出现了奇数次。路径上的字符可以重排成回文串，当且仅当该路径掩码至多有一个二进制位为 $1$（含全 $0$），也就是掩码与自身减一的按位与等于 $0$。
+
+记 $\textit{pref}(u)$ 为从根到节点 $u$（含 $u$）的掩码异或。设 $w$ 是 $u$ 与 $v$ 的最近公共祖先，则 $u$ 到 $v$ 的路径掩码为
+
+$$\textit{pref}(u) \oplus \textit{pref}(v) \oplus \textit{bit}[w].$$
+
+从根到 $w$ 的部分在两个前缀中各出现一次，异或后抵消； $w$ 本身也被抵消，因此再异或 $\textit{bit}[w]$，把它补回路径。
+
+$\textit{pref}(u)$ 用欧拉序和异或树状数组维护。深度优先遍历时，我们记录节点 $u$ 的进入时间 $\textit{tin}[u]$ 与离开时间 $\textit{tout}[u]$，并把 $\textit{bit}[u]$ 同时加到这两个位置。查询前缀到 $\textit{tin}[u]$ 时，根到 $u$ 上的每个节点只被计入一次：进入时刻落在前缀内，离开时刻落在前缀外；已经完整离开的子树被计入两次，异或后抵消。树状数组按下标 $1$ 起累加，所以代码中的 $\textit{query}(\textit{tin}[u] + 1)$ 就是 $\textit{pref}(u)$。
+
+修改节点 $u$ 的字符时，令 $\delta$ 为旧掩码与新掩码的异或，在 $\textit{tin}[u]$ 和 $\textit{tout}[u]$ 上再异或 $\delta$ 即可。最近公共祖先用倍增预处理，单次询问 $O(\log n)$。
+
+时间复杂度 $O((n + q) \log n)$，空间复杂度 $O(n \log n)$。其中 $n$ 是节点数， $q$ 是操作数。
+
+## Solution Explanation (English)
+
+### Solution 1: Euler Tour + Binary Indexed Tree + Binary Lifting
+
+> **Thinking**
+>
+> A path can be rearranged into a palindrome iff at most one character has an odd count. With $n$ and the number of queries at most $5 \times 10^4$, walking each path is too slow.
+>
+> The bottleneck is supporting point updates while still reading the parity of every letter on an arbitrary path.
+>
+> Pack the $26$ letter parities into a bitmask. The path mask is the XOR of the two rootward prefixes, then the XOR of the LCA's character: the shared prefix and the LCA itself both cancel. Writing each node's mask at its Euler enter and exit times makes a prefix of an XOR Fenwick tree equal the rootward mask.
+>
+> Binary lifting finds the LCA. The path is palindromic when the mask has at most one bit set. An update XORs the difference of the old and new masks at that node's enter and exit times.
+
+We store the parity of each character in a $26$-bit mask: bit $c$ is $1$ when character $c$ occurs an odd number of times. The characters on a path can be rearranged into a palindrome if and only if this mask has at most one bit set, including the all-zero mask. Equivalently, the bitwise AND of the mask and the mask minus one is $0$.
+
+Let $\textit{pref}(u)$ be the XOR of the masks from the root to node $u$, inclusive. If $w$ is the lowest common ancestor of $u$ and $v$, the mask of the path from $u$ to $v$ is
+
+$$\textit{pref}(u) \oplus \textit{pref}(v) \oplus \textit{bit}[w].$$
+
+The portion from the root to $w$ appears once in each prefix and cancels. Node $w$ itself also cancels, so we XOR $\textit{bit}[w]$ to put it back on the path.
+
+We maintain $\textit{pref}(u)$ with an Euler tour and an XOR binary indexed tree. During the DFS we record the entry time $\textit{tin}[u]$ and the exit time $\textit{tout}[u]$, and add $\textit{bit}[u]$ at both positions. A prefix query that ends at $\textit{tin}[u]$ counts each node on the path from the root to $u$ exactly once: its entry time lies inside the prefix and its exit time lies outside. A subtree that has already been fully exited is counted twice and cancels. The tree accumulates from index $1$, so $\textit{query}(\textit{tin}[u] + 1)$ in the code is $\textit{pref}(u)$.
+
+When the character of node $u$ changes, let $\delta$ be the XOR of the old and new masks, and XOR $\delta$ at $\textit{tin}[u]$ and $\textit{tout}[u]$. The LCA is precomputed with binary lifting and each query takes $O(\log n)$.
+
+The time complexity is $O((n + q) \log n)$, and the space complexity is $O(n \log n)$, where $n$ is the number of nodes and $q$ is the number of operations.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["输入树结构、节点字符与修改/查询指令"]) --> A["DFS 预处理欧拉序进出时间戳与倍增 LCA"]
+    A --> B["在异或树状数组中记录各点字符 26 位奇偶掩码"]
+    B --> C{"处理操作类型?"}
+    C -->|"单点修改"| D["对进出欧拉时间戳位置异或新旧字符掩码差"]
+    C -->|"路径查询"| E["求 u, v 到根前缀异或并异或 LCA 掩码"]
+    E --> F["检查所得掩码是否最多包含 1 个二进制 1"]
+    F --> Z(["返回所有查询的布尔结果"])
+```
+
+## 代码实现 / Implementation
+
+> 源码：[3841 Palindromic Path Queries in a Tree.js](./3841%20Palindromic%20Path%20Queries%20in%20a%20Tree.js)
+
+```javascript
+/**
+ * @desc see:https://leetcode.com/problems/palindromic-path-queries-in-a-tree/description/
+ */
+
+class BinaryIndexedTree {
+    n;
+    tree;
+    constructor(n){
+        this.n = n;
+        this.tree = Array(n + 1).fill(0);
+    }
+    update(i, delta) {
+        for(i++; i <= this.n; i += i & -i){
+            this.tree[i] ^= delta;
+        }
+    }
+    query(i) {
+        let res = 0;
+        for(; i > 0; i -= i & -i){
+            res ^= this.tree[i];
+        }
+        return res;
+    }
+}
+/**
+ * @param {number} n
+ * @param {number[][]} edges
+ * @param {string} s
+ * @param {string[]} queries
+ * @return {boolean[]}
+ */
+function palindromePath(n, edges, s, queries) {
+    const g = Array.from({
+        length: n
+    }, ()=>[]);
+    for (const [u, v] of edges){
+        g[u].push(v);
+        g[v].push(u);
+    }
+    const parent = Array(n).fill(0);
+    const depth = Array(n).fill(0);
+    const tin = Array(n).fill(0);
+    const tout = Array(n).fill(0);
+    let timer = 0;
+    function dfs(u, p) {
+        parent[u] = p === -1 ? 0 : p;
+        tin[u] = timer++;
+        for (const v of g[u]){
+            if (v !== p) {
+                depth[v] = depth[u] + 1;
+                dfs(v, u);
+            }
+        }
+        tout[u] = timer;
+    }
+    dfs(0, -1);
+    const m = 32 - Math.clz32(n);
+    const up = Array.from({
+        length: m
+    }, ()=>Array(n).fill(0));
+    up[0] = [
+        ...parent
+    ];
+    for(let j = 1; j < m; j++){
+        for(let i = 0; i < n; i++){
+            up[j][i] = up[j - 1][up[j - 1][i]];
+        }
+    }
+    const bit = Array(n).fill(0);
+    for(let i = 0; i < n; i++){
+        bit[i] = 1 << s.charCodeAt(i) - 97;
+    }
+    const tree = new BinaryIndexedTree(n);
+    for(let i = 0; i < n; i++){
+        tree.update(tin[i], bit[i]);
+        tree.update(tout[i], bit[i]);
+    }
+    function lca(u, v) {
+        if (depth[u] < depth[v]) {
+            [u, v] = [
+                v,
+                u
+            ];
+        }
+        let d = depth[u] - depth[v];
+        for(let j = 0; d > 0; j++, d >>= 1){
+            if (d & 1) {
+                u = up[j][u];
+            }
+        }
+        if (u === v) {
+            return u;
+        }
+        for(let j = m - 1; j >= 0; j--){
+            if (up[j][u] !== up[j][v]) {
+                u = up[j][u];
+                v = up[j][v];
+            }
+        }
+        return parent[u];
+    }
+    const ans = [];
+    for (const q of queries){
+        const parts = q.split(' ');
+        const u = Number(parts[1]);
+        if (parts[0] === 'update') {
+            const y = 1 << parts[2].charCodeAt(0) - 97;
+            if (bit[u] !== y) {
+                const delta = bit[u] ^ y;
+                tree.update(tin[u], delta);
+                tree.update(tout[u], delta);
+                bit[u] = y;
+            }
+        } else {
+            const v = Number(parts[2]);
+            const w = lca(u, v);
+            const mask = tree.query(tin[u] + 1) ^ tree.query(tin[v] + 1) ^ bit[w];
+            ans.push((mask & mask - 1) === 0);
+        }
+    }
+    return ans;
+}
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目来源：[力扣中文 #3841](https://leetcode.cn/problems/palindromic-path-queries-in-a-tree/description/) · [LeetCode #3841](https://leetcode.com/problems/palindromic-path-queries-in-a-tree/description/)。

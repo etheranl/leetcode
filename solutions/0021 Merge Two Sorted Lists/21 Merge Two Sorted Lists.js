@@ -2,30 +2,33 @@
  * @author etheranl-haoran
  * @email imhaoran.wang@foxmail.com
  * @desc see:https://leetcode.com/problems/merge-two-sorted-lists/description/
-*/
+ */
 
 /**
  * Definition for singly-linked list.
- * function ListNode(val) {
- *     this.val = val;
- *     this.next = null;
+ * function ListNode(val, next) {
+ *     this.val = (val===undefined ? 0 : val)
+ *     this.next = (next===undefined ? null : next)
  * }
  */
 /**
- * @param {ListNode} l1
- * @param {ListNode} l2
+ * @param {ListNode} list1
+ * @param {ListNode} list2
  * @return {ListNode}
  */
-var mergeTwoLists = function (l1, l2) {
-  let newList = new ListNode(Math.min(l2.val, l1.val))
-  while (l2.val < l1.val) {
-    newList.next = 
+var mergeTwoLists = function (list1, list2) {
+  const dummy = new ListNode(0);
+  let cur = dummy;
+  while (list1 && list2) {
+    if (list1.val <= list2.val) {
+      cur.next = list1;
+      list1 = list1.next;
+    } else {
+      cur.next = list2;
+      list2 = list2.next;
+    }
+    cur = cur.next;
   }
+  cur.next = list1 || list2;
+  return dummy.next;
 };
-
-mergeTwoLists({ val: 1, next: { val: 2, next: { val: 3 } } }, { val: 2, next: { val: 3, next: { val: 4 } } })
-
-function ListNode(val) {
-  this.val = val;
-  this.next = null;
-}

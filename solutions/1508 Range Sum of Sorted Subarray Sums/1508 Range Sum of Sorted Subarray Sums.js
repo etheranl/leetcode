@@ -1,0 +1,25 @@
+/**
+ * @desc see:https://leetcode.com/problems/range-sum-of-sorted-subarray-sums/description/
+ */
+
+/**
+ * @param {number[]} nums
+ * @param {number} n
+ * @param {number} left
+ * @param {number} right
+ * @return {number}
+ */
+function rangeSum(nums, n, left, right) {
+    let arr = Array((n * (n + 1)) / 2).fill(0);
+    const mod = 10 ** 9 + 7;
+
+    for (let i = 0, s = 0, k = 0; i < n; i++, s = 0) {
+        for (let j = i; j < n; j++, k++) {
+            s += nums[j];
+            arr[k] = s;
+        }
+    }
+
+    arr = arr.sort((a, b) => a - b).slice(left - 1, right);
+    return arr.reduce((acc, cur) => acc + cur, 0) % mod;
+}

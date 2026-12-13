@@ -1,0 +1,131 @@
+# [296. 最佳的碰头地点 (Best Meeting Point) 🔒](https://leetcode.cn/problems/best-meeting-point/description/)
+
+> **难度**：困难 (`Hard`) | **分类**：`Algorithms` | **标签**：`数组`、`数学`、`矩阵`、`排序`
+>
+> [力扣中文题面](https://leetcode.cn/problems/best-meeting-point/description/) · [LeetCode 英文题面](https://leetcode.com/problems/best-meeting-point/description/) · [源码文件](./296%20Best%20Meeting%20Point.js)
+
+## 题目描述
+
+<p>给你一个&nbsp;<code>m x n</code>&nbsp;&nbsp;的二进制网格&nbsp;<code>grid</code>&nbsp;，其中 <code>1</code> 表示某个朋友的家所处的位置。返回 <em>最小的 <strong>总行走距离</strong></em> 。</p>
+
+<p><strong>总行走距离</strong> 是朋友们家到碰头地点的距离之和。</p>
+
+<p>我们将使用&nbsp;<a href="https://baike.baidu.com/item/%E6%9B%BC%E5%93%88%E9%A1%BF%E8%B7%9D%E7%A6%BB" target="_blank">曼哈顿距离</a>&nbsp;来计算，其中&nbsp;<code>distance(p1, p2) = |p2.x - p1.x| + |p2.y - p1.y|</code>&nbsp;。</p>
+
+<p>&nbsp;</p>
+
+<p><strong>示例 1：</strong></p>
+
+<p><img src="./images/meetingpoint-grid.jpg" /></p>
+
+<pre>
+<strong>输入:</strong> grid = [[1,0,0,0,1],[0,0,0,0,0],[0,0,1,0,0]]
+<strong>输出: </strong>6 <strong>
+解释: </strong>给定的三个人分别住在<code>(0,0)，</code><code>(0,4) </code>和 <code>(2,2)</code>:
+&nbsp;    <code>(0,2)</code> 是一个最佳的碰面点，其总行走距离为 2 + 2 + 2 = 6，最小，因此返回 6。</pre>
+
+<p><strong>示例 2:</strong></p>
+
+<pre>
+<strong>输入:</strong> grid = [[1,1]]
+<strong>输出:</strong> 1</pre>
+
+<p>&nbsp;</p>
+
+<p><strong>提示:</strong></p>
+
+<ul>
+	<li><code>m == grid.length</code></li>
+	<li><code>n == grid[i].length</code></li>
+	<li><code>1 &lt;= m, n &lt;= 200</code></li>
+	<li><code>grid[i][j] ==</code>&nbsp;<code>0</code>&nbsp;or&nbsp;<code>1</code>.</li>
+	<li><code>grid</code>&nbsp;中 <strong>至少</strong> 有两个朋友</li>
+</ul>
+
+## 解题思路（中文）
+
+### 方法一：排序 + 中位数
+
+> **思考**
+>
+> 曼哈顿距离可拆成横坐标差之和与纵坐标差之和。一维上到各点距离之和在中位数处最小。
+>
+> 收集所有 $1$ 的行号（已有序）与列号（再排序），取中位数为碰头点，再累加绝对差。
+
+对于每一行，我们可以将所有的 $1$ 的下标排序，然后取中位数 $i$ 作为碰头地点的横坐标。
+
+对于每一列，我们可以将所有的 $1$ 的下标排序，然后取中位数 $i$ 作为碰头地点的纵坐标。
+
+最后，我们计算所有 $1$ 到碰头地点 $(i, j)$ 的曼哈顿距离之和即可。
+
+时间复杂度 $O(mn \log(mn))$。最多有 $m\times n$ 个 $1$，排序的时间复杂度为 $\log(m\times n)$。
+
+相似题目：
+
+- [462. 最少移动次数使数组元素相等 II](https://github.com/doocs/leetcode/blob/main/solution/0400-0499/0462.Minimum%20Moves%20to%20Equal%20Array%20Elements%20II/README.md)
+- [2448. 使数组相等的最小开销](https://github.com/doocs/leetcode/blob/main/solution/2400-2499/2448.Minimum%20Cost%20to%20Make%20Array%20Equal/README.md)
+
+## Solution Explanation (English)
+
+### Solution 1
+
+> **Thinking**
+>
+> Manhattan distance splits into a sum of $x$-gaps plus a sum of $y$-gaps. In one dimension the sum of distances is minimized at the median.
+>
+> Collect row indices of every $1$ (already sorted) and column indices (then sort), meet at those medians, and sum absolute deviations.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["输入二维网格 grid"]) --> A["遍历网格收集所有 1 的行号 rows 与列号 cols"]
+    A --> B["分别对 rows 与 cols 排序取中位数 rMid, cMid"]
+    B --> C["遍历各点累加 abs(r - rMid) + abs(c - cMid)"]
+    C --> Z(["返回最小总曼哈顿距离"])
+```
+
+## 代码实现 / Implementation
+
+> 源码：[296 Best Meeting Point.js](./296%20Best%20Meeting%20Point.js)
+
+```javascript
+/**
+ * @desc see:https://leetcode.com/problems/best-meeting-point/description/
+ */
+
+/**
+ * @param {number[][]} grid
+ * @return {number}
+ */
+var minTotalDistance = function(grid) {
+  const rows = [];
+  const cols = [];
+
+  for (let i = 0; i < grid.length; i++) {
+    for (let j = 0; j < grid[0].length; j++) {
+      if (grid[i][j] === 1) {
+        rows.push(i);
+        cols.push(j);
+      }
+    }
+  }
+
+  rows.sort((a, b) => a - b);
+  cols.sort((a, b) => a - b);
+
+  let result = 0;
+  for (let i = 0; i < rows.length; i++) {
+    result += Math.abs(rows[i] - rows[Math.floor(rows.length / 2)]);
+    result += Math.abs(cols[i] - cols[Math.floor(cols.length / 2)]);
+  }
+  return result;
+};
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目来源：[力扣中文 #296](https://leetcode.cn/problems/best-meeting-point/description/) · [LeetCode #296](https://leetcode.com/problems/best-meeting-point/description/)。

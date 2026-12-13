@@ -1,0 +1,137 @@
+# [1560. 圆形赛道上经过次数最多的扇区 (Most Visited Sector in  a Circular Track)](https://leetcode.cn/problems/most-visited-sector-in-a-circular-track/description/)
+
+> **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`模拟`
+>
+> [力扣中文题面](https://leetcode.cn/problems/most-visited-sector-in-a-circular-track/description/) · [LeetCode 英文题面](https://leetcode.com/problems/most-visited-sector-in-a-circular-track/description/) · [源码文件](./1560%20Most%20Visited%20Sector%20in%20a%20Circular%20Track.js)
+
+## 题目描述
+
+<p>给你一个整数 <code>n</code> 和一个整数数组 <code>rounds</code> 。有一条圆形赛道由 <code>n</code> 个扇区组成，扇区编号从 <code>1</code> 到 <code>n</code> 。现将在这条赛道上举办一场马拉松比赛，该马拉松全程由 <code>m</code> 个阶段组成。其中，第 <code>i</code> 个阶段将会从扇区 <code>rounds[i - 1]</code> 开始，到扇区 <code>rounds[i]</code> 结束。举例来说，第 <code>1</code> 阶段从&nbsp;<code>rounds[0]</code>&nbsp;开始，到&nbsp;<code>rounds[1]</code>&nbsp;结束。</p>
+
+<p>请你以数组形式返回经过次数最多的那几个扇区，按扇区编号 <strong>升序</strong> 排列。</p>
+
+<p>注意，赛道按扇区编号升序逆时针形成一个圆（请参见第一个示例）。</p>
+
+<p>&nbsp;</p>
+
+<p><strong>示例 1：</strong></p>
+
+<p><img alt="" src="./images/3rd45e.jpg" style="height: 341px; width: 433px;"></p>
+
+<pre><strong>输入：</strong>n = 4, rounds = [1,3,1,2]
+<strong>输出：</strong>[1,2]
+<strong>解释：</strong>本场马拉松比赛从扇区 1 开始。经过各个扇区的次序如下所示：
+1 --&gt; 2 --&gt; 3（阶段 1 结束）--&gt; 4 --&gt; 1（阶段 2 结束）--&gt; 2（阶段 3 结束，即本场马拉松结束）
+其中，扇区 1 和 2 都经过了两次，它们是经过次数最多的两个扇区。扇区 3 和 4 都只经过了一次。</pre>
+
+<p><strong>示例 2：</strong></p>
+
+<pre><strong>输入：</strong>n = 2, rounds = [2,1,2,1,2,1,2,1,2]
+<strong>输出：</strong>[2]
+</pre>
+
+<p><strong>示例 3：</strong></p>
+
+<pre><strong>输入：</strong>n = 7, rounds = [1,3,5,7]
+<strong>输出：</strong>[1,2,3,4,5,6,7]
+</pre>
+
+<p>&nbsp;</p>
+
+<p><strong>提示：</strong></p>
+
+<ul>
+	<li><code>2 &lt;= n &lt;= 100</code></li>
+	<li><code>1 &lt;= m &lt;= 100</code></li>
+	<li><code>rounds.length == m + 1</code></li>
+	<li><code>1 &lt;= rounds[i] &lt;= n</code></li>
+	<li><code>rounds[i] != rounds[i + 1]</code> ，其中 <code>0 &lt;= i &lt; m</code></li>
+</ul>
+
+## 解题思路（中文）
+
+### 方法一：考虑开始、结束的位置关系
+
+> **思考**
+>
+> 圆环上按给定路段连续走过，求经过次数最多的扇区。完整圈对每个扇区贡献相同，真正拉开差距的只有第一起点到最后终点之间多走的那一段。
+>
+> 若起点编号不超过终点，多走的是闭区间 $[\textit{rounds}[0],\textit{rounds}[-1]]$；否则这段跨过 $n$，等于 $[1,\textit{rounds}[-1]]$ 与 $[\textit{rounds}[0],n]$ 的并。列出该并集即可，不必模拟每一圈。
+
+由于每个阶段的结束位置是下一个阶段的开始位置，并且每个阶段都是逆时针方向的，所以我们可以根据开始和结束的位置关系来确定每个扇区的经过次数。
+
+如果 $\textit{rounds}[0] \leq \textit{rounds}[m]$，那么从 $\textit{rounds}[0]$ 开始，到 $\textit{rounds}[m]$ 结束的所有扇区经过的次数是最多的，我们可以直接返回这个区间内的所有扇区。
+
+否则，从 $1$ 开始，到 $\textit{rounds}[m]$ 结束的所有扇区和从 $\textit{rounds}[0]$ 开始，到 $n$ 结束的所有扇区的并集是经过次数最多的，我们可以返回这两个区间的并集。
+
+时间复杂度 $O(n)$，空间复杂度 $O(1)$。其中 $n$ 是扇区的个数。
+
+## Solution Explanation (English)
+
+### Solution 1: Considering the Relationship Between Start and End Positions
+
+> **Thinking**
+>
+> We walk a circular track along given segments and want the most visited sectors. Full laps add the same count to every sector; only the leftover walk from the first start to the last end creates a difference.
+>
+> If the start index is at most the end, that leftover is the closed interval $[\textit{rounds}[0],\textit{rounds}[-1]]$. Otherwise it wraps past $n$ and is the union of $[1,\textit{rounds}[-1]]$ and $[\textit{rounds}[0],n]$. Listing the union avoids simulating laps.
+
+Since the end position of each stage is the start position of the next stage, and each stage is in a counterclockwise direction, we can determine the number of times each sector is passed based on the relationship between the start and end positions.
+
+If $\textit{rounds}[0] \leq \textit{rounds}[m]$, then the sectors from $\textit{rounds}[0]$ to $\textit{rounds}[m]$ are passed the most times, and we can directly return all sectors within this interval.
+
+Otherwise, the sectors from $1$ to $\textit{rounds}[m]$ and the sectors from $\textit{rounds}[0]$ to $n$ form the union of the most passed sectors, and we can return the union of these two intervals.
+
+The time complexity is $O(n)$, and the space complexity is $O(1)$, where $n$ is the number of sectors.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["输入扇区数 n 与数组 rounds"]) --> A["取起点 s = rounds[0]，终点 e = rounds[末位]"]
+    A --> B{"s ≤ e?"}
+    B -->|"是"| C["结果区间为 [s, e]"]
+    B -->|"否"| D["跨过扇区 n，结果由 [1, e] 与 [s, n] 组成"]
+    C --> Z(["返回经过次数最多的扇区列表"])
+    D --> Z
+```
+
+## 代码实现 / Implementation
+
+> 源码：[1560 Most Visited Sector in a Circular Track.js](./1560%20Most%20Visited%20Sector%20in%20a%20Circular%20Track.js)
+
+```javascript
+/**
+ * @desc see:https://leetcode.com/problems/most-visited-sector-in-a-circular-track/description/
+ */
+
+/**
+ * @param {number} n
+ * @param {number[]} rounds
+ * @return {number[]}
+ */
+function mostVisited(n, rounds) {
+    const ans = [];
+    const m = rounds.length - 1;
+    if (rounds[0] <= rounds[m]) {
+        for(let i = rounds[0]; i <= rounds[m]; ++i){
+            ans.push(i);
+        }
+    } else {
+        for(let i = 1; i <= rounds[m]; ++i){
+            ans.push(i);
+        }
+        for(let i = rounds[0]; i <= n; ++i){
+            ans.push(i);
+        }
+    }
+    return ans;
+}
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目来源：[力扣中文 #1560](https://leetcode.cn/problems/most-visited-sector-in-a-circular-track/description/) · [LeetCode #1560](https://leetcode.com/problems/most-visited-sector-in-a-circular-track/description/)。

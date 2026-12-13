@@ -1,0 +1,143 @@
+# [88. 合并两个有序数组 (Merge Sorted Array)](https://leetcode.cn/problems/merge-sorted-array/description/)
+
+> **难度**：简单 (`Easy`) | **分类**：`Algorithms` | **标签**：`数组`、`双指针`、`排序`
+>
+> [力扣中文题面](https://leetcode.cn/problems/merge-sorted-array/description/) · [LeetCode 英文题面](https://leetcode.com/problems/merge-sorted-array/description/) · [源码文件](./88%20Merge%20Sorted%20Array.js)
+
+## 题目描述
+
+<p>给你两个按 <strong>非递减顺序</strong> 排列的整数数组&nbsp;<code>nums1</code><em> </em>和 <code>nums2</code>，另有两个整数 <code>m</code> 和 <code>n</code> ，分别表示 <code>nums1</code> 和 <code>nums2</code> 中的元素数目。</p>
+
+<p>请你 <strong>合并</strong> <code>nums2</code><em> </em>到 <code>nums1</code> 中，使合并后的数组同样按 <strong>非递减顺序</strong> 排列。</p>
+
+<p><strong>注意：</strong>最终，合并后数组不应由函数返回，而是存储在数组 <code>nums1</code> 中。为了应对这种情况，<code>nums1</code> 的初始长度为 <code>m + n</code>，其中前 <code>m</code> 个元素表示应合并的元素，后 <code>n</code> 个元素为 <code>0</code> ，应忽略。<code>nums2</code> 的长度为 <code>n</code> 。</p>
+
+<p>&nbsp;</p>
+
+<p><strong>示例 1：</strong></p>
+
+<pre>
+<strong>输入：</strong>nums1 = [1,2,3,0,0,0], m = 3, nums2 = [2,5,6], n = 3
+<strong>输出：</strong>[1,2,2,3,5,6]
+<strong>解释：</strong>需要合并 [1,2,3] 和 [2,5,6] 。
+合并结果是 [<em><strong>1</strong></em>,<em><strong>2</strong></em>,2,<em><strong>3</strong></em>,5,6] ，其中斜体加粗标注的为 nums1 中的元素。
+</pre>
+
+<p><strong>示例 2：</strong></p>
+
+<pre>
+<strong>输入：</strong>nums1 = [1], m = 1, nums2 = [], n = 0
+<strong>输出：</strong>[1]
+<strong>解释：</strong>需要合并 [1] 和 [] 。
+合并结果是 [1] 。
+</pre>
+
+<p><strong>示例 3：</strong></p>
+
+<pre>
+<strong>输入：</strong>nums1 = [0], m = 0, nums2 = [1], n = 1
+<strong>输出：</strong>[1]
+<strong>解释：</strong>需要合并的数组是 [] 和 [1] 。
+合并结果是 [1] 。
+注意，因为 m = 0 ，所以 nums1 中没有元素。nums1 中仅存的 0 仅仅是为了确保合并结果可以顺利存放到 nums1 中。
+</pre>
+
+<p>&nbsp;</p>
+
+<p><strong>提示：</strong></p>
+
+<ul>
+	<li><code>nums1.length == m + n</code></li>
+	<li><code>nums2.length == n</code></li>
+	<li><code>0 &lt;= m, n &lt;= 200</code></li>
+	<li><code>1 &lt;= m + n &lt;= 200</code></li>
+	<li><code>-10<sup>9</sup> &lt;= nums1[i], nums2[j] &lt;= 10<sup>9</sup></code></li>
+</ul>
+
+<p>&nbsp;</p>
+
+<p><strong>进阶：</strong>你可以设计实现一个时间复杂度为 <code>O(m + n)</code> 的算法解决此问题吗？</p>
+
+## 解题思路（中文）
+
+### 方法一：双指针
+
+> **思考**
+>
+> 另开数组、从前往后双指针合并再写回 $\textit{nums1}$，结果正确。 $m + n \le 200$，时间没有压力，却要 $O(m + n)$ 额外空间，也不满足原地改写。
+>
+> 从前往后写会覆盖 $\textit{nums1}$ 里尚未读出的数。空位却集中在尾部。因此可以从后往前：先放置当前较大者，不会踩到未处理元素。
+>
+> 用 $i$、 $j$ 分别扫两段有效末尾， $k$ 写合并后的末尾，直到 $\textit{nums2}$ 耗尽即可。
+
+我们注意到数组的有序性，可以使用双指针的方法，从后向前遍历两个数组，每次取两个数组中较大的一个放进合并后的数组的最后面。
+
+具体地，我们用两个指针 $i$ 和 $j$ 分别指向两个数组的末尾，用一个指针 $k$ 指向合并后的数组的末尾。每次比较两个数组的末尾元素，将较大的元素放在合并后的数组的末尾，然后将指针向前移动一位，重复这个过程，直到两个数组的指针都指向了数组的开头。
+
+时间复杂度 $O(m + n)$，空间复杂度 $O(1)$。其中 $m$ 和 $n$ 分别是两个数组的长度。
+
+## Solution Explanation (English)
+
+### Solution 1: Two Pointers
+
+> **Thinking**
+>
+> The first idea is allocate another array, merge from the front, copy back into $\textit{nums1}$. Correct, and $m + n \le 200$ is tiny, but that uses $O(m + n)$ extra space and is not in-place.
+>
+> The bottleneck is writing from the left: it overwrites values in $\textit{nums1}$ we have not consumed. The spare slots sit at the tail.
+>
+> So merge from the back. The tail of $\textit{nums1}$ is empty; placing the current larger value there never steps on unread elements. Pointers $i$, $j$ walk the two ends, $k$ writes the merged end, until $\textit{nums2}$ is exhausted.
+
+We use two pointers $i$ and $j$ pointing to the end of two arrays, and a pointer $k$ pointing to the end of the merged array.
+
+Every time we compare the two elements at the end of the two arrays, and move the larger one to the end of the merged array. Then we move the pointer one step forward, and repeat this process until the two pointers reach the start of the arrays.
+
+The time complexity is $O(m + n)$, and the space complexity is $O(1)$, where $m$ and $n$ are the lengths of two arrays.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["输入 nums1, m, nums2, n"]) --> A["设逆向指针 i = m-1, j = n-1, k = m+n-1"]
+    A --> B{"j ≥ 0?"}
+    B -->|"否"| Z(["nums1 原地合并完成"])
+    B -->|"是"| C{"i ≥ 0 且 nums1[i] 大于 nums2[j]?"}
+    C -->|"是"| D["将 nums1[i--] 写入 nums1[k--]"]
+    C -->|"否"| E["将 nums2[j--] 写入 nums1[k--]"]
+    D --> B
+    E --> B
+```
+
+## 代码实现 / Implementation
+
+> 源码：[88 Merge Sorted Array.js](./88%20Merge%20Sorted%20Array.js)
+
+```javascript
+/**
+ * @param {number[]} nums1
+ * @param {number} m
+ * @param {number[]} nums2
+ * @param {number} n
+ * @return {void} Do not return anything, modify nums1 in-place instead.
+ */
+var merge = function (nums1, m, nums2, n) {
+  let pointer = 0
+  nums1.splice(m, nums1.length)
+  nums2.forEach((num) => {
+    while (num > nums1[pointer]) {
+      pointer++
+    }
+    nums1.splice(pointer, 0, num)
+    pointer++
+  })
+}
+
+merge([0], 0, [1], 1)
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目来源：[力扣中文 #88](https://leetcode.cn/problems/merge-sorted-array/description/) · [LeetCode #88](https://leetcode.com/problems/merge-sorted-array/description/)。

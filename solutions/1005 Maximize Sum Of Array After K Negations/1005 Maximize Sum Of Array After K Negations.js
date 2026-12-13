@@ -1,0 +1,33 @@
+/**
+ * @desc see:https://leetcode.com/problems/maximize-sum-of-array-after-k-negations/description/
+ */
+
+/**
+ * @param {number[]} nums
+ * @param {number} k
+ * @return {number}
+ */
+function largestSumAfterKNegations(nums, k) {
+    const cnt = new Map();
+    for (const x of nums){
+        cnt.set(x, (cnt.get(x) || 0) + 1);
+    }
+    for(let x = -100; x < 0 && k > 0; ++x){
+        if (cnt.get(x) > 0) {
+            const m = Math.min(cnt.get(x) || 0, k);
+            cnt.set(x, (cnt.get(x) || 0) - m);
+            cnt.set(-x, (cnt.get(-x) || 0) + m);
+            k -= m;
+        }
+    }
+    if ((k & 1) === 1 && (cnt.get(0) || 0) === 0) {
+        for(let x = 1; x <= 100; ++x){
+            if (cnt.get(x) > 0) {
+                cnt.set(x, (cnt.get(x) || 0) - 1);
+                cnt.set(-x, (cnt.get(-x) || 0) + 1);
+                break;
+            }
+        }
+    }
+    return Array.from(cnt.entries()).reduce((acc, [k, v])=>acc + k * v, 0);
+}

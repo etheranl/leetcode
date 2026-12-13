@@ -1,0 +1,137 @@
+# [569. 员工薪水中位数 (Median Employee Salary) 🔒](https://leetcode.cn/problems/median-employee-salary/description/)
+
+> **难度**：困难 (`Hard`) | **分类**：`Database` | **标签**：`数据库`
+>
+> [力扣中文题面](https://leetcode.cn/problems/median-employee-salary/description/) · [LeetCode 英文题面](https://leetcode.com/problems/median-employee-salary/description/) · [源码文件](./569%20Median%20Employee%20Salary.sql)
+
+## 题目描述
+
+<p>表:&nbsp;<code>Employee</code></p>
+
+<pre>
++--------------+---------+
+| Column Name  | Type    |
++--------------+---------+
+| id           | int     |
+| company      | varchar |
+| salary       | int     |
++--------------+---------+
+id 是该表的主键列(具有唯一值的列)。
+该表的每一行表示公司和一名员工的工资。
+</pre>
+
+<p>&nbsp;</p>
+
+<p>编写解决方案，找出每个公司的工资中位数。</p>
+
+<p>以 <strong>任意顺序</strong> 返回结果表。</p>
+
+<p>查询结果格式如下所示。</p>
+
+<p>&nbsp;</p>
+
+<p><strong>示例 1:</strong></p>
+
+<pre>
+<strong>输入:</strong> 
+Employee 表:
++----+---------+--------+
+| id | company | salary |
++----+---------+--------+
+| 1  | A       | 2341   |
+| 2  | A       | 341    |
+| 3  | A       | 15     |
+| 4  | A       | 15314  |
+| 5  | A       | 451    |
+| 6  | A       | 513    |
+| 7  | B       | 15     |
+| 8  | B       | 13     |
+| 9  | B       | 1154   |
+| 10 | B       | 1345   |
+| 11 | B       | 1221   |
+| 12 | B       | 234    |
+| 13 | C       | 2345   |
+| 14 | C       | 2645   |
+| 15 | C       | 2645   |
+| 16 | C       | 2652   |
+| 17 | C       | 65     |
++----+---------+--------+
+<strong>输出:</strong> 
++----+---------+--------+
+| id | company | salary |
++----+---------+--------+
+| 5  | A       | 451    |
+| 6  | A       | 513    |
+| 12 | B       | 234    |
+| 9  | B       | 1154   |
+| 14 | C       | 2645   |
++----+---------+--------+
+</pre>
+
+<p>&nbsp;</p>
+
+<p><strong>进阶:&nbsp;</strong>你能在不使用任何内置函数或窗口函数的情况下解决它吗?</p>
+
+## 解题思路（中文）
+
+### 方法一
+
+> **思考**
+>
+> 按公司求工资中位数：奇数个取正中，偶数个取中间两个。排序后用行号对齐中位即可。
+>
+> 窗口 `ROW_NUMBER()` 按公司内工资排序，同时 `COUNT` 得到人数 $n$。留下 $rk$ 落在 $[n/2,\ n/2+1]$ 的行：奇数时恰为中间一行，偶数时为中间两行。无需自连接。
+
+## Solution Explanation (English)
+
+### Solution 1
+
+> **Thinking**
+>
+> The company median is the middle salary, or the two middle ones when the count is even. Row numbers after sorting line up with those positions.
+>
+> `ROW_NUMBER()` ranks salaries inside a company and `COUNT` gives $n$. Keep rows whose rank lies in $[n/2,\ n/2+1]$: one row when $n$ is odd, two when even. No self-join.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart LR
+    S(["Employee 表"]) --> A["按 company 分区、salary 升序计算 ROW_NUMBER() AS rk"]
+    A --> B["同分区窗口 COUNT(id) 得各公司人数 n"]
+    B --> C["过滤 rk ≥ n/2 且 rk ≤ n/2 + 1"]
+    C --> Z(["输出中位数行 id, company, salary"])
+```
+
+## 代码实现 / Implementation
+
+> 源码：[569 Median Employee Salary.sql](./569%20Median%20Employee%20Salary.sql)
+
+```sql
+-- @desc see:https://leetcode.com/problems/median-employee-salary/description/
+
+# Write your MySQL query statement below
+WITH
+    t AS (
+        SELECT
+            *,
+            ROW_NUMBER() OVER (
+                PARTITION BY company
+                ORDER BY salary ASC
+            ) AS rk,
+            COUNT(id) OVER (PARTITION BY company) AS n
+        FROM Employee
+    )
+SELECT
+    id,
+    company,
+    salary
+FROM t
+WHERE rk >= n / 2 AND rk <= n / 2 + 1;
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目来源：[力扣中文 #569](https://leetcode.cn/problems/median-employee-salary/description/) · [LeetCode #569](https://leetcode.com/problems/median-employee-salary/description/)。

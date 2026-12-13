@@ -1,1 +1,0 @@
-Two pointer are set at the head and the tail, and the smaller one moves toward the other. After moving, compare the current area with the previous area, keep the greater. Repeat this step until the pointer coincides

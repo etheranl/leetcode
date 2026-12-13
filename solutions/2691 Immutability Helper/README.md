@@ -1,0 +1,202 @@
+# [2691. 不可变辅助工具 (Immutability Helper) 🔒](https://leetcode.cn/problems/immutability-helper/description/)
+
+> **难度**：困难 (`Hard`) | **分类**：`JavaScript` | **标签**：`JavaScript`
+>
+> [力扣中文题面](https://leetcode.cn/problems/immutability-helper/description/) · [LeetCode 英文题面](https://leetcode.com/problems/immutability-helper/description/) · [源码文件](./2691%20Immutability%20Helper.js)
+
+## 题目描述
+
+<p>创建带有微小修改的不可变对象的克隆副本是一个繁琐的过程。请你编写一个名为 <code>ImmutableHelper</code> 的类，作为满足这一要求的工具。构造函数接受一个不可变对象 <code>obj</code> ，该对象将是一个 JSON 对象或数组。</p>
+
+<p>该类有一个名为 <code>produce</code> 的方法，它接受一个名为 <code>mutator</code> 的函数。该函数返回一个新的对象，它与原始对象相似，但应用了这些变化。</p>
+
+<p><code>mutator</code> 函数接受 <code>obj</code> 的 <strong>代理</strong> 版本。函数的使用者可以（看起来）对该对象进行修改，但原始对象 <code>obj</code> 实际上没有被改变。</p>
+
+<p>例如，用户可以编写如下代码：</p>
+
+<pre>
+const originalObj = {"x": 5};
+const helper = new ImmutableHelper(originalObj);
+const newObj = helper.produce((proxy) =&gt; {
+  proxy.x = proxy.x + 1;
+});
+console.log(originalObj); // {"x": 5}
+console.log(newObj); // {"x": 6}</pre>
+
+<p><code>mutator</code> 函数的属性：</p>
+
+<ul>
+	<li>它始终返回 <code>undefined</code> 。</li>
+	<li>它永远不会访问不存在的键。</li>
+	<li>它永远不会删除键（ <code>delete obj.key</code> ）。</li>
+	<li>它永远不会在代理对象上调用方法（ <code>push</code> 、<code>shift</code> 等）。</li>
+	<li>它永远不会将键设置为对象（ <code>proxy.x = {}</code> ）。</li>
+</ul>
+
+<p><strong>关于如何测试解决方案的说明：</strong>解决方案验证器仅分析返回结果与原始 <code>obj</code> 之间的差异。进行完全比较的计算开销太大。此外，对原始对象进行的任何变更都将导致答案错误。</p>
+
+<p>&nbsp;</p>
+
+<p><strong class="example">示例 1：</strong></p>
+
+<pre>
+<strong>输入：</strong>
+obj = {"val": 10}, 
+mutators = [
+&nbsp; proxy =&gt; { proxy.val += 1; },
+&nbsp; proxy =&gt; { proxy.val -= 1; }
+]
+<strong>输出：</strong>
+[
+  {"val": 11},
+&nbsp; {"val": 9}
+]
+<strong>解释：</strong>
+const helper = new ImmutableHelper({val: 10});
+helper.produce(proxy =&gt; { proxy.val += 1; }); // { "val": 11 }
+helper.produce(proxy =&gt; { proxy.val -= 1; }); // { "val": 9 }
+</pre>
+
+<p><strong class="example">示例 2：</strong></p>
+
+<pre>
+<strong>输入：</strong>
+obj = {"arr": [1, 2, 3]} 
+mutators = [
+&nbsp;proxy =&gt; { 
+&nbsp;  proxy.arr[0] = 5; 
+&nbsp;  proxy.newVal = proxy.arr[0] + proxy.arr[1];
+ }
+]
+<strong>输出：</strong>
+[
+  {"arr": [5, 2, 3], "newVal": 7 } 
+]
+<strong>解释：</strong>对原始数组进行了两次编辑。首先将数组的第一个元素设置为 5。然后添加了一个值为 7 的新键。
+</pre>
+
+<p><strong class="example">示例 3：</strong></p>
+
+<pre>
+<strong>输入：</strong>
+obj = {"obj": {"val": {"x": 10, "y": 20}}}
+mutators = [
+&nbsp; proxy =&gt; { 
+&nbsp;   let data = proxy.obj.val; 
+&nbsp;   let temp = data.x; 
+&nbsp;   data.x = data.y; 
+&nbsp;   data.y = temp; 
+&nbsp; }
+]
+<strong>输出：</strong>
+[
+  {"obj": {"val": {"x": 20, "y": 10}}}
+]
+<strong>解释：</strong>交换了 "x" 和 "y" 的值。
+</pre>
+
+<p>&nbsp;</p>
+
+<p><strong>提示：</strong></p>
+
+<ul>
+	<li><code>2 &lt;= JSON.stringify(obj).length &lt;= 4 * 10<sup>5</sup></code></li>
+	<li><code>produce() 的总调用次数 &lt; <font face="monospace">10<sup>5</sup></font></code></li>
+</ul>
+
+## 解题思路（中文）
+
+### 方法一
+
+> **思考**
+>
+> 要对不可变 JSON 做看似就地的修改，却生成新对象且不改原件。深拷贝整棵树在 $10^5$ 次 `produce`、载荷达 $4\times 10^5$ 时浪费未改动的分支。
+>
+> 用代理记录 mutator 写过的路径，按写时复制沿途分叉，未触及的子树共享原引用。题目保证不删键、不调方法、不写入对象，代理只需拦截赋值与读出。
+
+## Solution Explanation (English)
+
+### Solution 1
+
+> **Thinking**
+>
+> Mutations should look in-place yet produce a new object without touching the original. Deep-cloning the whole tree on every `produce` wastes unchanged branches under $10^5$ calls and large payloads.
+>
+> A proxy records written paths and copy-on-writes those spines, sharing untouched subtrees. The mutator never deletes keys, calls methods, or assigns objects, so the proxy only traps reads and writes.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["传入原始对象 original"]) --> A["produce(mutator) 创建根级 Proxy 代理"]
+    A --> B["拦截 mutator 的属性读取并跟踪路径"]
+    B --> C{"mutator 修改某路径属性?"}
+    C -->|"是"| D["触发写时复制，沿路径分叉生成新对象"]
+    C -->|"否"| E["未改动分支保持共享原对象引用"]
+    D --> Z(["返回不可变更新后的新副本"])
+    E --> Z
+```
+
+## 代码实现 / Implementation
+
+> 源码：[2691 Immutability Helper.js](./2691%20Immutability%20Helper.js)
+
+```javascript
+/**
+ * @desc see:https://leetcode.com/problems/immutability-helper/description/
+ */
+
+var ImmutableHelper = function(obj) {
+  this.original = obj;
+};
+
+/**
+ * @param {Function} mutator
+ * @return {JSON} clone of obj
+ */
+ImmutableHelper.prototype.produce = function(mutator) {
+  const mutated = { _: this.original };
+
+  mutator(proxify(mutated, { _: this.original }, (field, value) => {
+    mutated[field] = value;
+    return mutated;
+  })._);
+
+  return mutated._;
+
+  function proxify(mutableObj, originalObj, setter) {
+    return new Proxy(mutableObj, {
+      set(_, property, value) {
+        mutableObj = setter(property, value);
+      },
+
+      get(_, property) {
+        let value = mutableObj[property];
+
+        if (!value || typeof value !== 'object') {
+          return value;
+        } else {
+          return proxify(value, originalObj[property], (field, newValue) => {
+            if (value === originalObj[property]) {
+              mutableObj = setter(
+                property,
+                value = Array.isArray(value) ? [...value] : { ...value }
+              );
+            }
+            value[field] = newValue;
+            return value;
+          });
+        }
+      }
+    });
+  }
+};
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- JavaScript 题解实现参考自 [JoshCrozier/leetcode-javascript](https://github.com/JoshCrozier/leetcode-javascript)（MIT）。
+- 题目来源：[力扣中文 #2691](https://leetcode.cn/problems/immutability-helper/description/) · [LeetCode #2691](https://leetcode.com/problems/immutability-helper/description/)。

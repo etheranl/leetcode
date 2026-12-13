@@ -1,0 +1,153 @@
+# [2664. 巡逻的骑士 (The Knight’s Tour) 🔒](https://leetcode.cn/problems/the-knights-tour/description/)
+
+> **难度**：中等 (`Medium`) | **分类**：`Algorithms` | **标签**：`数组`、`回溯`、`矩阵`
+>
+> [力扣中文题面](https://leetcode.cn/problems/the-knights-tour/description/) · [LeetCode 英文题面](https://leetcode.com/problems/the-knights-tour/description/) · [源码文件](./2664%20The%20Knight%E2%80%99s%20Tour.js)
+
+## 题目描述
+
+<p>给定两个正整数 <code>m</code> 和 <code>n</code>&nbsp;，它们是一个 <strong>下标从 0 开始</strong> 的二维数组 <code>board</code> 的高度和宽度。还有一对正整数 <code>(r, c)</code> ，它们是骑士在棋盘上的起始位置。</p>
+
+<p>你的任务是找到一个骑士的移动顺序，使得&nbsp;<code>board</code>&nbsp;中每个单元格都 <strong>恰好</strong> 被访问一次（起始单元格已被访问，<strong>不应</strong> 再次访问）。</p>
+
+<p>返回数组 <code>board</code> ，其中单元格的值显示从 0 开始访问该单元格的顺序（骑士的初始位置为 0）。</p>
+
+<p>注意，如果 <code>0 &lt;= r2 &lt;= m-1 且 0 &lt;= c2 &lt;= n-1</code>&nbsp;，并且 <code>min(abs(r1-r2), abs(c1-c2)) = 1</code> 且 <code>max(abs(r1-r2), abs(c1-c2)) = 2</code>&nbsp;，则骑士可以从单元格 <code>(r1, c1)</code> 移动到单元格 <code>(r2, c2)</code> 。</p>
+
+<p>&nbsp;</p>
+
+<p><strong>示例 1 ：</strong></p>
+
+<pre>
+<b>输入：</b>m = 1, n = 1, r = 0, c = 0
+<b>输出：</b>[[0]]
+<b>解释</b>只有一个单元格，骑士最初在其中，因此 1x1 网格中只有一个 0。
+</pre>
+
+<p><strong>示例 2 ：</strong></p>
+
+<pre>
+<strong>输入：</strong>m = 3, n = 4, r = 0, c = 0
+<b>输出：</b>[[0,3,6,9],[11,8,1,4],[2,5,10,7]]
+<b>解释：</b>按照以下移动顺序，我们可以访问整个棋盘。 
+(0,0)-&gt;(1,2)-&gt;(2,0)-&gt;(0,1)-&gt;(1,3)-&gt;(2,1)-&gt;(0,2)-&gt;(2,3)-&gt;(1,1)-&gt;(0,3)-&gt;(2,2)-&gt;(1,0)</pre>
+
+<p>&nbsp;</p>
+
+<p><b>提示：</b></p>
+
+<ul>
+	<li><code>1 &lt;= m,&nbsp;n &lt;= 5</code></li>
+	<li><code>0 &lt;= r &lt;= m - 1</code></li>
+	<li><code>0 &lt;= c &lt;= n - 1</code></li>
+	<li>输入的数据保证在给定条件下 <strong>至少</strong> 存在一种访问所有单元格的移动顺序。</li>
+</ul>
+
+## 解题思路（中文）
+
+### 方法一：回溯
+
+> **思考**
+>
+> 骑士须不重复走遍棋盘。棋盘至多 $5 \times 5$，路径搜索空间可回溯。按八个方向尝试未访问格，步号写满 $mn-1$ 即成功并冻结棋盘。
+>
+> 失败则撤步。找到一路即可返回，不必枚举全部哈密顿路径。
+
+我们创建一个二维数组 $g$，用于记录骑士的移动顺序，初始时 $g[r][c] = -1$，其余位置均为 $-1$。另外，我们还需要一个变量 $ok$，用于记录是否找到了一种方案。
+
+接下来，我们从 $(r, c)$ 开始进行深度优先搜索，每次搜索位置 $(i, j)$ 时，我们先判断 $g[i][j]$ 是否等于 $m \times n - 1$，若是，说明我们已经找到了一种方案，此时将 $ok$ 置为 `true` 并且返回。否则我们枚举骑士的八个移动方向对应的位置 $(x, y)$，若满足 $0 \leq x \lt m$, $0 \leq y \lt n$，并且 $g[x][y]=-1$，那么我们将 $g[x][y]$ 更新为 $g[i][j]+1$，然后递归搜索位置 $(x, y)$。如果搜索结束后，变量 $ok$ 为 `true`，则直接返回。否则，我们将 $g[x][y]$ 重置为 $-1$，继续搜索其他方向。
+
+最后返回二维数组 $g$ 即可。
+
+时间复杂度 $O(8^{mn})$，空间复杂度 $O(mn)$。其中 $m$ 和 $n$ 为题目给定的整数。
+
+## Solution Explanation (English)
+
+### Solution 1: Backtracking
+
+> **Thinking**
+>
+> The knight must visit every cell once. Boards are at most $5 \times 5$, so backtracking is feasible. Try the eight unused neighbors and freeze the board when the step number reaches $mn-1$.
+>
+> Failed branches undo the write. The first Hamiltonian path is enough.
+
+We create a two-dimensional array $g$, used to record the knight's movement order, initially $g[r][c] = -1$, and all other positions are set to $-1$ as well. Additionally, we need a variable $ok$ to record whether a solution has been found.
+
+Next, we start depth-first search from $(r, c)$. Each time we search position $(i, j)$, we first check if $g[i][j]$ equals $m \times n - 1$. If so, it means we have found a solution, then we set $ok$ to `true` and return. Otherwise, we enumerate the knight's eight possible movement directions to position $(x, y)$. If $0 \leq x < m$, $0 \leq y < n$, and $g[x][y]=-1$, then we update $g[x][y]$ to $g[i][j]+1$, and recursively search position $(x, y)$. If after the search, the variable $ok$ is `true`, we return directly. Otherwise, we reset $g[x][y]$ to $-1$ and continue searching in other directions.
+
+Finally, return the two-dimensional array $g$.
+
+The time complexity is $O(8^{mn})$, and the space complexity is $O(mn)$, where $m$ and $n$ are the integers given in the problem.
+
+## 解法图示 / Diagram
+
+```mermaid
+flowchart TD
+    S(["输入 m, n 与起点 (r, c)"]) --> A["初始化棋盘 g 为 -1，置 g[r][c] = 0"]
+    A --> B{"当前步数 g[i][j] == m*n - 1?"}
+    B -->|"是"| Z(["标记 ok = true 并返回棋盘 g"])
+    B -->|"否"| C["枚举日字八方向未访问格 (x, y)"]
+    C --> D["标记 g[x][y] = g[i][j] + 1 并递归"]
+    D --> E{"已找到合法路径 ok?"}
+    E -->|"否"| F["回溯重置 g[x][y] = -1"]
+    F --> C
+    E -->|"是"| Z
+```
+
+## 代码实现 / Implementation
+
+> 源码：[2664 The Knight’s Tour.js](./2664%20The%20Knight%E2%80%99s%20Tour.js)
+
+```javascript
+/**
+ * @desc see:https://leetcode.com/problems/the-knights-tour/description/
+ */
+
+function tourOfKnight(m, n, r, c) {
+    const g = Array.from({
+        length: m
+    }, ()=>Array(n).fill(-1));
+    const dirs = [
+        -2,
+        -1,
+        2,
+        1,
+        -2,
+        1,
+        2,
+        -1,
+        -2
+    ];
+    let ok = false;
+    const dfs = (i, j)=>{
+        if (g[i][j] === m * n - 1) {
+            ok = true;
+            return;
+        }
+        for(let k = 0; k < 8; ++k){
+            const [x, y] = [
+                i + dirs[k],
+                j + dirs[k + 1]
+            ];
+            if (x >= 0 && x < m && y >= 0 && y < n && g[x][y] === -1) {
+                g[x][y] = g[i][j] + 1;
+                dfs(x, y);
+                if (ok) {
+                    return;
+                }
+                g[x][y] = -1;
+            }
+        }
+    };
+    g[r][c] = 0;
+    dfs(r, c);
+    return g;
+}
+```
+
+---
+
+## 参考与致谢 / References & Acknowledgements
+
+- 题目描述、原题配图、中英文解题思路及部分参考解法参考自 [doocs/leetcode](https://github.com/doocs/leetcode)（CC-BY-SA-4.0 / Apache-2.0）。
+- 题目来源：[力扣中文 #2664](https://leetcode.cn/problems/the-knights-tour/description/) · [LeetCode #2664](https://leetcode.com/problems/the-knights-tour/description/)。
