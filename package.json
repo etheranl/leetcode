@@ -1,0 +1,33 @@
+{
+  "name": "leetcode-javascript-atlas",
+  "version": "1.0.0",
+  "description": "4,141 LeetCode solutions in zero-dependency JavaScript with bilingual (CN/EN) explanations, Mermaid diagrams, JS algorithm templates, local practice CLI, and interactive web browser.",
+  "private": true,
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "test": "node scripts/verify.js && node templates/templates.test.js",
+    "test:examples": "node scripts/lc.js test",
+    "practice": "node scripts/practice.js start",
+    "check": "node scripts/practice.js check",
+    "bench": "node scripts/practice.js bench",
+    "reveal": "node scripts/practice.js reveal",
+    "random": "node scripts/practice.js random",
+    "docs:build": "node scripts/build_docs.js"
+  },
+  "keywords": [
+    "leetcode",
+    "javascript",
+    "algorithms",
+    "data-structures",
+    "interview",
+    "mermaid",
+    "bilingual"
+  ],
+  "license": "MIT AND CC-BY-SA-4.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/etheranl/leetcode.git"
+  }
+}
