@@ -3,227 +3,219 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>LeetCode JavaScript Atlas — 4,141 Solutions, Bilingual Guides & Diagrams</title>
-  <meta name="description" content="Interactive workbench for 4,141 LeetCode solutions in zero-dependency JavaScript with official Chinese statements, bilingual CN/EN explanations, and Mermaid diagrams." />
+  <title>Sieve — 4,141 LeetCode Solutions in Pure JavaScript</title>
+  <meta name="description" content="Sieve: Interactive algorithm workbench for 4,141 LeetCode problems in zero-dependency JavaScript, with bilingual walkthroughs and Mermaid flowcharts." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/styles/tokyo-night-dark.min.css" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-left">
-      <button id="menuBtn" class="icon-btn mobile-only" aria-label="Toggle navigation" title="导航菜单">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
-      </button>
-      <a class="brand" href="./">
-        <span class="brand-mark">JS</span>
-        <span class="brand-title">LeetCode Atlas</span>
-        <span class="brand-count" id="totalBadge">4,141</span>
-      </a>
-    </div>
+  <!-- Architectural Indigo Masthead -->
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="masthead-row">
+        <div class="brand-group">
+          <button id="menuBtn" class="mast-icon mobile-only" aria-label="Menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          </button>
+          <a class="brand" href="./">
+            <span class="sieve-mark" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <rect x="2.5" y="2.5" width="7" height="7" rx="2" fill="currentColor"/>
+                <rect x="14.5" y="2.5" width="7" height="7" rx="2" fill="currentColor" fill-opacity="0.45"/>
+                <rect x="2.5" y="14.5" width="7" height="7" rx="2" fill="currentColor" fill-opacity="0.45"/>
+                <circle cx="18" cy="18" r="3.5" fill="#38BDF8"/>
+              </svg>
+            </span>
+            <span class="brand-text">
+              <span class="brand-name">Sieve</span>
+              <span class="brand-sub" id="brandSub">纯 JS 算法工坊</span>
+            </span>
+          </a>
+        </div>
 
-    <div class="search-wrap">
-      <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-      <input id="searchInput" type="search" placeholder="Search #id, title, 中文题名, tag...  (Press /)" autocomplete="off" />
-      <kbd class="kbd">/</kbd>
-    </div>
+        <div class="command-search">
+          <svg class="search-glyph" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="searchInput" type="search" autocomplete="off" />
+          <kbd class="mast-kbd">/</kbd>
+        </div>
 
-    <div class="topbar-right">
-      <button id="randomBtn" class="pill-btn" title="Pick a random problem from current filter">Random</button>
-      <div class="seg-group" id="langSwitch" role="group" aria-label="Display language">
-        <button data-lang="both" class="active">双语</button>
-        <button data-lang="cn">中</button>
-        <button data-lang="en">EN</button>
+        <div class="mast-actions">
+          <button id="randomBtn" class="mast-btn"></button>
+          <div class="lang-toggle" id="langSwitch" role="group" aria-label="Language">
+            <button data-lang="zh">中文</button>
+            <button data-lang="en">EN</button>
+          </div>
+          <button id="themeBtn" class="mast-icon" aria-label="Toggle theme">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </button>
+          <a class="mast-icon" href="https://github.com/etheranl/leetcode" target="_blank" rel="noopener" aria-label="GitHub">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.38 7.86 10.9.58.11.79-.25.79-.55v-2.1c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.26 5.67.42.36.79 1.07.79 2.15v3.19c0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+          </a>
+        </div>
       </div>
-      <button id="themeBtn" class="icon-btn" aria-label="Toggle theme" title="切换深浅主题">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-      </button>
-      <a class="icon-btn" href="https://github.com/etheranl/leetcode" target="_blank" rel="noopener" aria-label="GitHub Repository" title="GitHub">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.38 7.86 10.9.58.11.79-.25.79-.55v-2.1c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.26 5.67.42.36.79 1.07.79 2.15v3.19c0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
-      </a>
+
+      <!-- Segmented Mastery Meter -->
+      <div class="mast-meter">
+        <div class="meter-copy">
+          <span class="meter-label" id="meterLabel"></span>
+          <span class="meter-fraction mono" id="progressText">0 / 4,141</span>
+        </div>
+        <div class="meter-bar" aria-hidden="true">
+          <span id="segEasy" class="seg easy" style="width:0%"></span>
+          <span id="segMed" class="seg medium" style="width:0%"></span>
+          <span id="segHard" class="seg hard" style="width:0%"></span>
+        </div>
+        <div class="meter-breakdown mono" id="progressSplit"></div>
+      </div>
     </div>
   </header>
 
-  <div class="shell">
+  <!-- Primary Study Plan Ribbon -->
+  <nav class="plan-ribbon" aria-label="Study Plans">
+    <div class="plan-ribbon-inner">
+      <div id="planTabs" class="plan-tabs"></div>
+      <a class="tpl-link" id="tplLink" href="https://github.com/etheranl/leetcode/blob/master/templates/README.md" target="_blank" rel="noopener"></a>
+    </div>
+  </nav>
+
+  <!-- Workspace Body -->
+  <div class="workspace">
     <aside class="rail" id="rail">
-      <section class="progress-card">
-        <div class="progress-head">
-          <span class="progress-label">Mastery / 刷题进度</span>
-          <span class="progress-num" id="progressText">0 / 4,141</span>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="progressFill" style="width:0%"></div>
-        </div>
-        <div class="progress-split" id="progressSplit">
-          <span class="diff-dot easy">Easy 0</span>
-          <span class="diff-dot medium">Med 0</span>
-          <span class="diff-dot hard">Hard 0</span>
-        </div>
+      <section class="rail-group">
+        <div class="rail-title" id="hDiff"></div>
+        <div class="diff-grid" id="diffChips"></div>
       </section>
 
-      <nav class="rail-section">
-        <div class="rail-heading">Study Plans / 刷题路线</div>
-        <div id="planList" class="rail-list"></div>
-      </nav>
-
-      <nav class="rail-section">
-        <div class="rail-heading">Categories / 分类</div>
+      <section class="rail-group">
+        <div class="rail-title" id="hCat"></div>
         <div id="catList" class="rail-list"></div>
-      </nav>
-
-      <section class="rail-section">
-        <div class="rail-heading">Difficulty / 难度</div>
-        <div class="diff-chips" id="diffChips">
-          <button data-diff="" class="active">All</button>
-          <button data-diff="Easy">Easy</button>
-          <button data-diff="Medium">Medium</button>
-          <button data-diff="Hard">Hard</button>
-        </div>
       </section>
 
-      <section class="rail-section">
-        <div class="rail-heading">Top Tags / 高频标签</div>
-        <div id="tagCloud" class="tag-cloud"></div>
+      <section class="rail-group rail-tags-group">
+        <div class="rail-title" id="hTags"></div>
+        <div id="tagList" class="rail-list rail-tags-scroll"></div>
       </section>
-
-      <footer class="rail-foot">
-        <a href="https://github.com/etheranl/leetcode/blob/master/templates/README.md" target="_blank" rel="noopener">JS Templates & V8 Guide ↗</a>
-      </footer>
     </aside>
 
     <div class="rail-backdrop" id="railBackdrop"></div>
 
-    <main class="stage">
-      <div class="stage-bar">
-        <div class="stage-meta">
-          <strong id="resultCount">Loading…</strong>
+    <main class="ledger">
+      <div class="ledger-bar">
+        <div class="ledger-summary">
+          <strong id="resultCount"></strong>
           <span id="activeFilterLabel" class="muted"></span>
+          <button id="clearBtn" class="link-btn" hidden></button>
         </div>
-        <div class="stage-controls">
-          <div class="seg-group" id="statusSwitch">
-            <button data-status="all" class="active">All</button>
-            <button data-status="todo">Todo</button>
-            <button data-status="done">Done</button>
-            <button data-status="star">★</button>
-          </div>
-          <select id="sortSelect" aria-label="Sort problems">
-            <option value="id-asc"># Asc</option>
-            <option value="id-desc"># Desc</option>
-            <option value="diff-asc">Easy → Hard</option>
-            <option value="diff-desc">Hard → Easy</option>
-          </select>
-          <button id="clearBtn" class="text-btn" hidden>Reset filters</button>
+        <div class="ledger-controls">
+          <div class="seg-control" id="statusSwitch"></div>
+          <select id="sortSelect" aria-label="Sort"></select>
         </div>
       </div>
 
-      <div class="table-wrap">
-        <table class="problem-table">
+      <div class="sheet">
+        <table class="ledger-table">
           <thead>
             <tr>
-              <th class="col-chk" title="Mark solved">✓</th>
-              <th class="col-star" title="Bookmark">★</th>
+              <th class="col-chk" id="thDone"></th>
+              <th class="col-star" id="thStar"></th>
               <th class="col-id">#</th>
-              <th class="col-title">Problem / 题目</th>
-              <th class="col-diff">Difficulty</th>
-              <th class="col-tags">Tags</th>
-              <th class="col-lang">Lang</th>
+              <th class="col-title" id="thTitle"></th>
+              <th class="col-diff" id="thDiff"></th>
+              <th class="col-tags" id="thTags"></th>
+              <th class="col-lang" id="thLang"></th>
             </tr>
           </thead>
           <tbody id="problemBody"></tbody>
         </table>
         <div id="emptyState" class="empty-state" hidden>
-          <p>No problems match your current filters.</p>
-          <button id="emptyResetBtn" class="pill-btn">Clear all filters</button>
+          <p id="emptyText"></p>
+          <button id="emptyResetBtn" class="btn-outline"></button>
         </div>
       </div>
 
       <div class="pager" id="pager">
-        <button id="prevPage" class="pill-btn">← Prev</button>
-        <span id="pageInfo" class="mono">Page 1 / 1</span>
-        <button id="nextPage" class="pill-btn">Next →</button>
+        <button id="prevPage" class="btn-outline"></button>
+        <span id="pageInfo" class="mono muted"></span>
+        <button id="nextPage" class="btn-outline"></button>
       </div>
     </main>
   </div>
 
-  <!-- Slide-over Problem Reader Drawer -->
+  <!-- Slide-over Studio Reader Drawer -->
   <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
   <aside class="drawer" id="drawer" aria-hidden="true">
     <div class="drawer-head">
-      <div class="drawer-title-wrap">
+      <div class="drawer-id-block">
         <div class="drawer-eyebrow">
-          <span class="mono" id="dId">#0001</span>
-          <span id="dDiff" class="diff-pill">Easy</span>
-          <span id="dCat" class="meta-pill">Algorithms</span>
-          <span id="dPaid" class="meta-pill lock-pill" hidden>Premium 🔒</span>
+          <span class="mono id-chip" id="dId">#0001</span>
+          <span id="dDiff" class="diff-pill"></span>
+          <span id="dCat" class="meta-pill"></span>
+          <span id="dPaid" class="meta-pill lock-pill" hidden></span>
         </div>
-        <h2 id="dTitle">Two Sum</h2>
+        <h2 id="dTitle"></h2>
       </div>
       <div class="drawer-actions">
-        <button id="dDoneBtn" class="pill-btn" title="Toggle solved">Mark Done</button>
-        <button id="dStarBtn" class="icon-btn" title="Toggle bookmark">☆</button>
-        <button id="dPrevBtn" class="icon-btn" title="Previous problem">‹</button>
-        <button id="dNextBtn" class="icon-btn" title="Next problem">›</button>
-        <button id="dCloseBtn" class="icon-btn" aria-label="Close drawer" title="Close (Esc)">✕</button>
+        <button id="dDoneBtn" class="btn-outline"></button>
+        <button id="dStarBtn" class="btn-icon" aria-label="Bookmark">☆</button>
+        <button id="dPrevBtn" class="btn-icon" aria-label="Previous">‹</button>
+        <button id="dNextBtn" class="btn-icon" aria-label="Next">›</button>
+        <button id="dCloseBtn" class="btn-icon" aria-label="Close">✕</button>
       </div>
     </div>
 
-    <div class="drawer-tabs" id="drawerTabs" role="tablist">
-      <button data-tab="desc" class="active" role="tab">题目 Statement</button>
-      <button data-tab="expl" role="tab">讲解 Explanation</button>
-      <button data-tab="diagram" role="tab">流程图 Diagram</button>
-      <button data-tab="code" role="tab">源码 Code</button>
-    </div>
+    <div class="drawer-tabs" id="drawerTabs" role="tablist"></div>
 
     <div class="drawer-body" id="drawerBody">
       <div id="tab-desc" class="tab-pane active">
         <div class="ext-links" id="dLinks"></div>
+        <div id="dDescNotice" class="lang-notice" hidden></div>
         <div id="dDesc" class="prose"></div>
       </div>
 
       <div id="tab-expl" class="tab-pane">
         <div id="spoilerGate" class="spoiler-gate">
-          <p><strong>Spoiler Guard / 防剧透保护</strong></p>
-          <p class="muted">Try thinking through the approach and complexity before revealing the bilingual walkthrough.</p>
-          <button id="revealExplBtn" class="primary-btn">Reveal Explanation / 展开中英双语思路</button>
+          <div class="spoiler-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2Z"/><path d="M9 21h6"/></svg>
+          </div>
+          <h3 id="spoilerTitle"></h3>
+          <p id="spoilerDesc" class="muted"></p>
+          <button id="revealExplBtn" class="btn-primary"></button>
         </div>
         <div id="explContent" hidden>
-          <div class="expl-toolbar">
-            <div class="seg-group" id="explLangSwitch">
-              <button data-elang="both" class="active">中英双语</button>
-              <button data-elang="cn">仅中文</button>
-              <button data-elang="en">English Only</button>
-            </div>
-            <button id="hideExplBtn" class="text-btn">Hide / 收起</button>
+          <div class="pane-bar">
+            <span id="explPaneLabel" class="muted"></span>
+            <button id="hideExplBtn" class="link-btn"></button>
           </div>
-          <div id="dExplCn" class="prose expl-block"></div>
-          <div id="dExplEn" class="prose expl-block"></div>
+          <div id="dExpl" class="prose"></div>
         </div>
       </div>
 
       <div id="tab-diagram" class="tab-pane">
-        <div class="diagram-toolbar">
-          <span class="muted">Mermaid Algorithm Flowchart</span>
-          <div class="diagram-zoom">
-            <button id="zoomOutBtn" class="icon-btn" title="Zoom out">−</button>
+        <div class="pane-bar">
+          <span id="diagramPaneLabel" class="muted"></span>
+          <div class="zoom-bar">
+            <button id="zoomOutBtn" class="btn-icon" aria-label="Zoom out">−</button>
             <span id="zoomLabel" class="mono">100%</span>
-            <button id="zoomInBtn" class="icon-btn" title="Zoom in">+</button>
-            <button id="zoomResetBtn" class="text-btn">Reset</button>
+            <button id="zoomInBtn" class="btn-icon" aria-label="Zoom in">+</button>
+            <button id="zoomResetBtn" class="link-btn"></button>
           </div>
         </div>
-        <div id="dDiagram" class="diagram-canvas"></div>
+        <div id="dDiagram" class="diagram-stage"></div>
       </div>
 
       <div id="tab-code" class="tab-pane">
-        <div class="code-toolbar">
-          <span id="dCodeFile" class="mono muted">1 Two Sum.js</span>
+        <div class="pane-bar">
+          <span id="dCodeFile" class="mono muted"></span>
           <div class="code-actions">
-            <code id="dCliHint" class="cli-chip">npm run practice -- 1</code>
-            <button id="copyCodeBtn" class="primary-btn">Copy Code</button>
+            <code id="dCliHint" class="cli-chip"></code>
+            <button id="copyCodeBtn" class="btn-primary"></button>
           </div>
         </div>
-        <pre class="code-block"><code id="dCode"></code></pre>
+        <pre class="code-frame"><code id="dCode"></code></pre>
         <div id="dRefs" class="refs-box prose"></div>
       </div>
     </div>
@@ -232,6 +224,7 @@
   <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/highlight.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js"></script>
   <script src="./app.js"></script>
 </body>

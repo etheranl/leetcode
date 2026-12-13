@@ -2,9 +2,217 @@
 
 (() => {
   const PAGE_SIZE = 80;
-  const STORAGE_DONE = 'lc_atlas_done_v1';
-  const STORAGE_STAR = 'lc_atlas_star_v1';
-  const STORAGE_THEME = 'lc_atlas_theme_v1';
+  const STORAGE_DONE = 'sieve_done_v1';
+  const STORAGE_STAR = 'sieve_star_v1';
+  const STORAGE_THEME = 'sieve_theme_v1';
+  const STORAGE_LANG = 'sieve_lang_v1';
+
+  // Complete CN -> EN tag dictionary (100% coverage of all 163 tags in data.json)
+  const TAG_EN = {
+    '数组': 'Array', '哈希表': 'Hash Table', '递归': 'Recursion', '链表': 'Linked List',
+    '数学': 'Math', '字符串': 'String', '滑动窗口': 'Sliding Window', '二分查找': 'Binary Search',
+    '分治': 'Divide & Conquer', '双指针': 'Two Pointers', '动态规划': 'Dynamic Programming',
+    'Manacher 算法': 'Manacher', '贪心': 'Greedy', '字典树': 'Trie', '排序': 'Sorting',
+    '回溯': 'Backtracking', '栈': 'Stack', '括号序列': 'Parentheses', '堆（优先队列）': 'Heap',
+    '堆': 'Heap', '归并排序': 'Merge Sort', '锦标赛排序': 'Tournament Sort',
+    '字符串匹配': 'String Matching', 'KMP 算法': 'KMP', 'Boyer–Moore 算法': 'Boyer–Moore',
+    '扩展 KMP': 'Z-Function', '位运算': 'Bit Manipulation', '矩阵': 'Matrix', 'X 算法': 'Algorithm X',
+    '单调栈': 'Monotonic Stack', '模拟': 'Simulation', '快速排序': 'Quick Sort',
+    '组合数学': 'Combinatorics', '牛顿迭代法': "Newton's Method", '记忆化': 'Memoization',
+    '冒泡排序': 'Bubble Sort', '深度优先搜索': 'DFS', '区间最值查询': 'RMQ', '树': 'Tree',
+    '二叉树': 'Binary Tree', '二叉搜索树': 'BST', '广度优先搜索': 'BFS', '树形 DP': 'Tree DP',
+    '双向搜索': 'Bidirectional Search', '并查集': 'Union Find', '图': 'Graph',
+    'Floyd 判圈算法': 'Cycle Detection', '设计': 'Design', '双向链表': 'Doubly-Linked List',
+    '几何': 'Geometry', '最大公约数': 'GCD', '欧几里得算法': 'Euclidean', '交互': 'Interactive',
+    '桶排序': 'Bucket Sort', '基数排序': 'Radix Sort', '抽屉原理': 'Pigeonhole', '计数': 'Counting',
+    '摩尔投票算法': 'Boyer–Moore Voting', '数据流': 'Data Stream', '迭代器': 'Iterator',
+    '数据库': 'Database', '哈希函数': 'Hash Function', '滚动哈希': 'Rolling Hash', 'Shell': 'Shell',
+    '枚举': 'Enumeration', '数论': 'Number Theory', '素性测试': 'Primality Test', '筛法': 'Sieve',
+    '素数筛法': 'Prime Sieve', '拓扑排序': 'Topological Sort', '有向无环图': 'DAG',
+    '前缀和': 'Prefix Sum', '快速选择': 'Quickselect', '树状数组': 'Fenwick Tree',
+    '线段树': 'Segment Tree', '有序集合': 'Ordered Set', '扫描线': 'Line Sweep', '队列': 'Queue',
+    '最近公共祖先': 'LCA', '单调队列': 'Monotonic Queue', '质因数分解': 'Factorization',
+    '计数排序': 'Counting Sort', '背包问题': 'Knapsack', '完全背包': 'Unbounded Knapsack',
+    '脑筋急转弯': 'Brainteaser', '极小化极大': 'Minimax', '博弈': 'Game Theory', 'Nim 游戏': 'Nim Game',
+    '无偏博弈': 'Impartial Game', '最长上升子序列': 'LIS', '线性代数': 'Linear Algebra',
+    '树堆': 'Treap', '欧拉路径': 'Eulerian Path', '欧拉回路': 'Eulerian Circuit',
+    '半欧拉图': 'Semi-Eulerian', '位掩码': 'Bitmask', '扩展欧几里得算法': 'Extended GCD',
+    '裴蜀定理': "Bézout's Identity", '欧拉函数': "Euler's Totient", '欧拉定理': "Euler's Theorem",
+    '随机化': 'Randomized', '水塘抽样': 'Reservoir Sampling', '最短路': 'Shortest Path',
+    'Floyd 算法': 'Floyd–Warshall', 'Bellman–Ford 算法': 'Bellman–Ford', '0-1 背包': '0-1 Knapsack',
+    '多边形': 'Polygon', '拒绝采样': 'Rejection Sampling', '概率与统计': 'Probability',
+    '零和博弈': 'Zero-Sum Game', 'Dijkstra 算法': 'Dijkstra', 'A* 搜索': 'A* Search',
+    '最长公共子序列': 'LCS', '凸包': 'Convex Hull', '平面最近点对': 'Closest Pair',
+    'AC 自动机': 'Aho–Corasick', '欧拉图': 'Eulerian Graph', '图的着色': 'Graph Coloring',
+    '二分图': 'Bipartite Graph', 'Kosaraju 算法': 'Kosaraju', 'Tarjan 强连通分量算法': 'Tarjan SCC',
+    '中途相遇': 'Meet in the Middle', '三分查找': 'Ternary Search', '最小公倍数': 'LCM',
+    '容斥原理': 'Inclusion–Exclusion', 'Tim 排序': 'Timsort', '最小表示法': 'Booth Algorithm',
+    '哈密顿通路': 'Hamiltonian Path', '平面图': 'Planar Graph', '匈牙利算法': 'Hungarian',
+    'SSP 算法': 'SSP Min-Cost Flow', '三角剖分': 'Triangulation', '后缀数组': 'Suffix Array',
+    '图的匹配': 'Graph Matching', '最小费用流': 'Min-Cost Flow', '网络流': 'Network Flow',
+    '多线程': 'Concurrency', '最小生成树': 'MST', '可持久化数据结构': 'Persistent DS',
+    'Lyndon 分解': 'Lyndon Factorization', 'Kruskal 算法': 'Kruskal', 'Prim 算法': 'Prim',
+    'Boruvka 算法': 'Borůvka', '桥': 'Bridges', '双连通分量': 'Biconnected Components',
+    '最小割': 'Min Cut', '最大流': 'Max Flow', '最大匹配': 'Max Matching',
+    'Edmonds–Karp 算法': 'Edmonds–Karp', 'Dinic 算法': 'Dinic', 'MPM 算法': 'MPM',
+    'Push-Relabel 算法': 'Push-Relabel', '完美匹配': 'Perfect Matching',
+    '强连通分量': 'SCC', '割点': 'Articulation Points', '费马小定理': "Fermat's Little Theorem",
+    '混合背包': 'Mixed Knapsack', '最小圆覆盖': 'Smallest Enclosing Circle',
+    'k 短路': 'K-th Shortest Path', '多重背包': 'Bounded Knapsack',
+    'JavaScript': 'JavaScript', 'Algorithms': 'Algorithms', 'Pandas': 'Pandas',
+  };
+
+  // Pure single-language UI dictionaries (strictly zero bilingual mixing)
+  const I18N = {
+    zh: {
+      htmlLang: 'zh-CN',
+      pageTitle: 'Sieve — 纯 JS 力扣全解工坊',
+      brandSub: '纯 JS 算法工坊',
+      searchPlaceholder: '搜索题号、题名或标签…',
+      random: '随机一题',
+      meterLabel: '刷题进度',
+      tplLink: 'JS 算法模板与避坑指南 ↗',
+      plans: {
+        '': '全部题库',
+        hot100: '热题 100',
+        top150: '面试经典 150',
+        blind75: 'Blind 75',
+        js30: 'JS 专题 67 题',
+      },
+      cats: {
+        Algorithms: '算法',
+        JavaScript: 'JavaScript',
+        Database: '数据库',
+        pandas: 'Pandas',
+        Concurrency: '多线程并发',
+        Shell: 'Shell 脚本',
+      },
+      diffs: { '': '全部', Easy: '简单', Medium: '中等', Hard: '困难' },
+      hDiff: '难度',
+      hCat: '分类',
+      hTags: '算法标签',
+      statuses: { all: '全部', todo: '未做', done: '已做', star: '收藏' },
+      sorts: {
+        'id-asc': '题号升序',
+        'id-desc': '题号降序',
+        'diff-asc': '由易到难',
+        'diff-desc': '由难到易',
+      },
+      thDone: '状态',
+      thStar: '收藏',
+      thTitle: '题目',
+      thDiff: '难度',
+      thTags: '标签',
+      thLang: '语言',
+      countFmt: (n) => `共 ${n.toLocaleString()} 题`,
+      pageFmt: (cur, tot) => `第 ${cur} / ${tot} 页`,
+      prev: '上一页',
+      next: '下一页',
+      reset: '重置筛选',
+      empty: '当前筛选条件下没有匹配的题目。',
+      imgBadge: '图',
+      premium: '会员题',
+      markDone: '标记已做',
+      solved: '已完成',
+      tabs: { desc: '题面', expl: '思路', diagram: '流程图', code: '代码' },
+      lcLink: '力扣题面 ↗',
+      ghFile: 'GitHub 源码 ↗',
+      ghDir: 'GitHub 目录 ↗',
+      enNotice: null,
+      spoilerTitle: '先独立思考再看题解',
+      spoilerDesc: '建议先梳理数据结构、核心状态转移与时间复杂度，再展开完整解析。',
+      revealBtn: '展开思路',
+      explPaneLabel: '中文思路与复杂度分析',
+      hideBtn: '收起思路',
+      diagramPaneLabel: 'Mermaid 算法流程图',
+      zoomReset: '重置',
+      copyCode: '复制代码',
+      copied: '已复制 ✓',
+      loading: '正在加载题解…',
+      noDiagram: '该题暂无流程图。',
+      renderDiagram: '正在渲染流程图…',
+      loadError: (msg) => `加载失败（${msg}）`,
+      openGithub: '前往 GitHub 查看 ↗',
+    },
+    en: {
+      htmlLang: 'en',
+      pageTitle: 'Sieve — Zero-Dependency JavaScript LeetCode Atlas',
+      brandSub: 'Zero-Dep JS Atlas',
+      searchPlaceholder: 'Search #id, title, or tag…',
+      random: 'Random',
+      meterLabel: 'Progress',
+      tplLink: 'JS Templates & V8 Guide ↗',
+      plans: {
+        '': 'All Problems',
+        hot100: 'Hot 100',
+        top150: 'Top Interview 150',
+        blind75: 'Blind 75',
+        js30: '30 Days of JS',
+      },
+      cats: {
+        Algorithms: 'Algorithms',
+        JavaScript: 'JavaScript',
+        Database: 'Database',
+        pandas: 'Pandas',
+        Concurrency: 'Concurrency',
+        Shell: 'Shell',
+      },
+      diffs: { '': 'All', Easy: 'Easy', Medium: 'Medium', Hard: 'Hard' },
+      hDiff: 'Difficulty',
+      hCat: 'Category',
+      hTags: 'Topics',
+      statuses: { all: 'All', todo: 'Todo', done: 'Done', star: 'Starred' },
+      sorts: {
+        'id-asc': '# Ascending',
+        'id-desc': '# Descending',
+        'diff-asc': 'Easy → Hard',
+        'diff-desc': 'Hard → Easy',
+      },
+      thDone: 'Done',
+      thStar: 'Star',
+      thTitle: 'Problem',
+      thDiff: 'Difficulty',
+      thTags: 'Topics',
+      thLang: 'Lang',
+      countFmt: (n) => `${n.toLocaleString()} problems`,
+      pageFmt: (cur, tot) => `Page ${cur} of ${tot}`,
+      prev: 'Previous',
+      next: 'Next',
+      reset: 'Reset filters',
+      empty: 'No problems match the active filters.',
+      imgBadge: 'IMG',
+      premium: 'Premium',
+      markDone: 'Mark Solved',
+      solved: 'Solved',
+      tabs: { desc: 'Problem', expl: 'Approach', diagram: 'Flowchart', code: 'Code' },
+      lcLink: 'LeetCode ↗',
+      ghFile: 'GitHub Source ↗',
+      ghDir: 'GitHub Folder ↗',
+      enNotice: (slug) => `Archived statement is in official Chinese. <a href="https://leetcode.com/problems/${slug}/description/" target="_blank" rel="noopener">Read English statement on LeetCode ↗</a>`,
+      spoilerTitle: 'Think before peeking',
+      spoilerDesc: 'Sketch the data structures, invariants, and complexity before revealing the walkthrough.',
+      revealBtn: 'Reveal Approach',
+      explPaneLabel: 'English Walkthrough & Complexity',
+      hideBtn: 'Hide',
+      diagramPaneLabel: 'Mermaid Algorithm Flowchart',
+      zoomReset: 'Reset',
+      copyCode: 'Copy Code',
+      copied: 'Copied ✓',
+      loading: 'Loading problem…',
+      noDiagram: 'No flowchart available for this problem.',
+      renderDiagram: 'Rendering flowchart…',
+      loadError: (msg) => `Failed to load (${msg})`,
+      openGithub: 'Open on GitHub ↗',
+    },
+  };
+
+  function detectInitialLang() {
+    const urlLang = new URLSearchParams(location.search).get('lang');
+    if (urlLang === 'zh' || urlLang === 'en') return urlLang;
+    const saved = localStorage.getItem(STORAGE_LANG);
+    if (saved === 'zh' || saved === 'en') return saved;
+    return (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  }
 
   const state = {
     data: null,
@@ -17,37 +225,33 @@
     tag: '',
     status: 'all',
     sort: 'id-asc',
-    lang: 'both',
-    explLang: 'both',
+    lang: detectInitialLang(),
     done: new Set(JSON.parse(localStorage.getItem(STORAGE_DONE) || '[]')),
     star: new Set(JSON.parse(localStorage.getItem(STORAGE_STAR) || '[]')),
     activeId: null,
+    activeSec: null,
     activeMdCache: new Map(),
-    activeCodeText: '',
-    activeMermaid: '',
-    diagramRenderedFor: null,
+    diagramRenderedKey: null,
     zoom: 1,
     solBase: null,
   };
 
   const $ = (id) => document.getElementById(id);
+  const t = () => I18N[state.lang];
+  const tagLabel = (cn) => (state.lang === 'en' ? (TAG_EN[cn] || cn) : cn);
+  const problemTitle = (p) => (state.lang === 'zh' ? (p.cn || p.en) : p.en);
   const encSeg = (s) => encodeURIComponent(s).replace(/\(/g, '%28').replace(/\)/g, '%29');
   const pad4 = (n) => String(n).padStart(4, '0');
   const diffRank = { Easy: 1, Medium: 2, Hard: 3 };
 
-  const PLAN_LABELS = {
-    '': 'All Problems / 全部题目',
-    hot100: 'Hot 100 / 力扣热题',
-    top150: 'Top Interview 150',
-    blind75: 'Blind 75',
-    js30: 'JS 30 Days & 67 Track',
-  };
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
 
-  // Theme initialization
   function initTheme() {
+    const urlTheme = new URLSearchParams(location.search).get('theme');
     const saved = localStorage.getItem(STORAGE_THEME);
-    const preferDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const theme = saved || (preferDark ? 'dark' : 'light');
+    const theme = (urlTheme === 'dark' || urlTheme === 'light') ? urlTheme : (saved || 'light');
     document.documentElement.dataset.theme = theme;
     configureMermaid(theme);
   }
@@ -62,27 +266,27 @@
       flowchart: { padding: 18, nodeSpacing: 42, rankSpacing: 44, curve: 'basis' },
       themeVariables: isDark
         ? {
-            background: '#15213a',
-            primaryColor: '#1e2d4a',
-            primaryTextColor: '#e2e8f0',
-            primaryBorderColor: '#38bdf8',
-            lineColor: '#94a3b8',
-            secondaryColor: '#0f172a',
-            tertiaryColor: '#111a2e',
-            edgeLabelBackground: '#15213a',
-            fontFamily: 'Noto Sans SC, Space Grotesk, sans-serif',
+            background: '#121829',
+            primaryColor: '#1a243d',
+            primaryTextColor: '#e5e9f4',
+            primaryBorderColor: '#6c8cff',
+            lineColor: '#98a4be',
+            secondaryColor: '#0f1526',
+            tertiaryColor: '#151d31',
+            edgeLabelBackground: '#121829',
+            fontFamily: 'IBM Plex Sans, Noto Sans SC, sans-serif',
             fontSize: '14px',
           }
         : {
-            background: '#f8fafd',
-            primaryColor: '#eff6ff',
-            primaryTextColor: '#0f172a',
-            primaryBorderColor: '#2563eb',
-            lineColor: '#475569',
+            background: '#fafbfe',
+            primaryColor: '#edf2ff',
+            primaryTextColor: '#111827',
+            primaryBorderColor: '#3b5bdb',
+            lineColor: '#4b5563',
             secondaryColor: '#ffffff',
-            tertiaryColor: '#f1f5f9',
-            edgeLabelBackground: '#f8fafd',
-            fontFamily: 'Noto Sans SC, Space Grotesk, sans-serif',
+            tertiaryColor: '#eef1f6',
+            edgeLabelBackground: '#fafbfe',
+            fontFamily: 'IBM Plex Sans, Noto Sans SC, sans-serif',
             fontSize: '14px',
           },
     });
@@ -94,7 +298,6 @@
   }
 
   async function detectSolutionsBase() {
-    // Deployed GitHub Pages serves ./solutions/; local dev from repo root serves ../solutions/
     for (const base of ['./solutions/', '../solutions/']) {
       try {
         const r = await fetch(`${base}0001%20Two%20Sum/README.md`, { method: 'HEAD' });
@@ -104,17 +307,73 @@
     return 'https://raw.githubusercontent.com/etheranl/leetcode/master/solutions/';
   }
 
-  function renderRail() {
-    const { problems, plans, topTags } = state.data;
-    $('totalBadge').textContent = problems.length.toLocaleString();
+  function renderChrome() {
+    const L = t();
+    document.documentElement.lang = L.htmlLang;
+    document.title = L.pageTitle;
+    $('brandSub').textContent = L.brandSub;
+    $('searchInput').placeholder = L.searchPlaceholder;
+    $('randomBtn').textContent = L.random;
+    $('meterLabel').textContent = L.meterLabel;
+    $('tplLink').textContent = L.tplLink;
+    $('hDiff').textContent = L.hDiff;
+    $('hCat').textContent = L.hCat;
+    $('hTags').textContent = L.hTags;
+    $('thDone').textContent = L.thDone;
+    $('thStar').textContent = L.thStar;
+    $('thTitle').textContent = L.thTitle;
+    $('thDiff').textContent = L.thDiff;
+    $('thTags').textContent = L.thTags;
+    $('thLang').textContent = L.thLang;
+    $('clearBtn').textContent = L.reset;
+    $('emptyText').textContent = L.empty;
+    $('emptyResetBtn').textContent = L.reset;
+    $('prevPage').textContent = L.prev;
+    $('nextPage').textContent = L.next;
+    $('spoilerTitle').textContent = L.spoilerTitle;
+    $('spoilerDesc').textContent = L.spoilerDesc;
+    $('revealExplBtn').textContent = L.revealBtn;
+    $('explPaneLabel').textContent = L.explPaneLabel;
+    $('hideExplBtn').textContent = L.hideBtn;
+    $('diagramPaneLabel').textContent = L.diagramPaneLabel;
+    $('zoomResetBtn').textContent = L.zoomReset;
+    $('copyCodeBtn').textContent = L.copyCode;
 
-    // Study plans
+    document.querySelectorAll('#langSwitch button').forEach((b) => b.classList.toggle('active', b.dataset.lang === state.lang));
+
+    // Status segmented control
+    $('statusSwitch').innerHTML = Object.entries(L.statuses)
+      .map(([k, lbl]) => `<button data-status="${k}" class="${state.status === k ? 'active' : ''}">${lbl}</button>`)
+      .join('');
+
+    // Sort options
+    $('sortSelect').innerHTML = Object.entries(L.sorts)
+      .map(([k, lbl]) => `<option value="${k}" ${state.sort === k ? 'selected' : ''}>${lbl}</option>`)
+      .join('');
+
+    // Difficulty grid
+    $('diffChips').innerHTML = ['', 'Easy', 'Medium', 'Hard']
+      .map((d) => `<button class="diff-btn ${state.diff === d ? 'active' : ''}" data-diff="${d}">${L.diffs[d]}</button>`)
+      .join('');
+
+    // Drawer tabs
+    const curTab = document.querySelector('#drawerTabs button.active')?.dataset.tab || 'desc';
+    $('drawerTabs').innerHTML = Object.entries(L.tabs)
+      .map(([k, lbl]) => `<button data-tab="${k}" class="${curTab === k ? 'active' : ''}" role="tab">${lbl}</button>`)
+      .join('');
+  }
+
+  function renderNavigation() {
+    const L = t();
+    const { problems, plans, topTags } = state.data;
+
+    // Horizontal Study Plan Ribbon
     const planItems = [
-      { key: '', label: PLAN_LABELS[''], count: problems.length },
-      ...plans.map((pl) => ({ key: pl.key, label: PLAN_LABELS[pl.key] || pl.key, count: pl.count })),
+      { key: '', label: L.plans[''], count: problems.length },
+      ...plans.map((pl) => ({ key: pl.key, label: L.plans[pl.key] || pl.key, count: pl.count })),
     ];
-    $('planList').innerHTML = planItems
-      .map((it) => `<button class="rail-item ${state.plan === it.key ? 'active' : ''}" data-plan="${it.key}"><span>${it.label}</span><span class="cnt">${it.count}</span></button>`)
+    $('planTabs').innerHTML = planItems
+      .map((it) => `<button class="plan-tab ${state.plan === it.key ? 'active' : ''}" data-plan="${it.key}"><span>${it.label}</span><span class="cnt">${it.count.toLocaleString()}</span></button>`)
       .join('');
 
     // Categories
@@ -123,17 +382,18 @@
     for (const p of problems) catCounts.set(p.cat, (catCounts.get(p.cat) || 0) + 1);
     $('catList').innerHTML = cats
       .filter((c) => catCounts.has(c))
-      .map((c) => `<button class="rail-item ${state.cat === c ? 'active' : ''}" data-cat="${c}"><span>${c === 'pandas' ? 'Pandas' : c}</span><span class="cnt">${catCounts.get(c)}</span></button>`)
+      .map((c) => `<button class="rail-item ${state.cat === c ? 'active' : ''}" data-cat="${c}"><span>${L.cats[c] || c}</span><span class="cnt">${catCounts.get(c)}</span></button>`)
       .join('');
 
-    // Top tags
-    $('tagCloud').innerHTML = topTags
-      .slice(0, 24)
-      .map((t) => `<button class="tag-btn ${state.tag === t.name ? 'active' : ''}" data-tag="${t.name}">${t.name} <span>${t.count}</span></button>`)
+    // Clean vertical Topic list (no jagged pill cloud)
+    $('tagList').innerHTML = topTags
+      .slice(0, 28)
+      .map((tg) => `<button class="rail-item ${state.tag === tg.name ? 'active' : ''}" data-tag="${tg.name}"><span>${escapeHtml(tagLabel(tg.name))}</span><span class="cnt">${tg.count}</span></button>`)
       .join('');
   }
 
   function updateProgress() {
+    const L = t();
     const scope = state.plan
       ? state.data.problems.filter((p) => p.plans.includes(state.plan))
       : state.data.problems;
@@ -146,13 +406,15 @@
         else hard++;
       }
     }
-    const pct = scope.length ? (doneTotal / scope.length) * 100 : 0;
+    const denom = Math.max(1, scope.length);
     $('progressText').textContent = `${doneTotal.toLocaleString()} / ${scope.length.toLocaleString()}`;
-    $('progressFill').style.width = `${pct.toFixed(2)}%`;
+    $('segEasy').style.width = `${(easy / denom) * 100}%`;
+    $('segMed').style.width = `${(med / denom) * 100}%`;
+    $('segHard').style.width = `${(hard / denom) * 100}%`;
     $('progressSplit').innerHTML = `
-      <span class="diff-dot easy">Easy ${easy}</span>
-      <span class="diff-dot medium">Med ${med}</span>
-      <span class="diff-dot hard">Hard ${hard}</span>
+      <span class="m-dot easy">${L.diffs.Easy} ${easy}</span>
+      <span class="m-dot medium">${L.diffs.Medium} ${med}</span>
+      <span class="m-dot hard">${L.diffs.Hard} ${hard}</span>
     `;
   }
 
@@ -172,7 +434,7 @@
         if (p.en.toLowerCase().includes(q)) return true;
         if (p.cn && p.cn.toLowerCase().includes(q)) return true;
         if (p.slug.includes(q)) return true;
-        if (p.tags.some((t) => t.toLowerCase().includes(q))) return true;
+        if (p.tags.some((tg) => tg.toLowerCase().includes(q) || (TAG_EN[tg] || '').toLowerCase().includes(q))) return true;
         return false;
       }
       return true;
@@ -188,58 +450,52 @@
     updateProgress();
   }
 
-  function escapeHtml(s) {
-    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
-
   function renderTable() {
+    const L = t();
     const total = state.filtered.length;
     const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
     if (state.page > totalPages) state.page = totalPages;
     const start = (state.page - 1) * PAGE_SIZE;
     const slice = state.filtered.slice(start, start + PAGE_SIZE);
 
-    $('resultCount').textContent = `${total.toLocaleString()} problems`;
+    $('resultCount').textContent = L.countFmt(total);
     const activeParts = [];
-    if (state.plan) activeParts.push(PLAN_LABELS[state.plan]);
-    if (state.cat) activeParts.push(state.cat);
-    if (state.diff) activeParts.push(state.diff);
-    if (state.tag) activeParts.push(`#${state.tag}`);
-    if (state.status !== 'all') activeParts.push(state.status);
+    if (state.plan) activeParts.push(L.plans[state.plan]);
+    if (state.cat) activeParts.push(L.cats[state.cat] || state.cat);
+    if (state.diff) activeParts.push(L.diffs[state.diff]);
+    if (state.tag) activeParts.push(tagLabel(state.tag));
+    if (state.status !== 'all') activeParts.push(L.statuses[state.status]);
     $('activeFilterLabel').textContent = activeParts.join(' · ');
     $('clearBtn').hidden = !activeParts.length && !state.query;
 
-    const tbody = $('problemBody');
     $('emptyState').hidden = total > 0;
     $('pager').hidden = total <= PAGE_SIZE;
 
-    tbody.innerHTML = slice.map((p) => {
+    $('problemBody').innerHTML = slice.map((p) => {
       const isDone = state.done.has(p.id);
       const isStar = state.star.has(p.id);
       const ext = p.file.split('.').pop().toUpperCase();
-      let titleHtml = '';
-      if (state.lang === 'cn') {
-        titleHtml = `<div class="title-main">${escapeHtml(p.cn || p.en)}${p.paid ? '<span class="mini-badge">🔒</span>' : ''}${p.img ? '<span class="mini-badge">图</span>' : ''}</div>`;
-      } else if (state.lang === 'en') {
-        titleHtml = `<div class="title-main">${escapeHtml(p.en)}${p.paid ? '<span class="mini-badge">🔒</span>' : ''}${p.img ? '<span class="mini-badge">IMG</span>' : ''}</div>`;
-      } else {
-        titleHtml = `<div class="title-main">${escapeHtml(p.cn || p.en)}${p.paid ? '<span class="mini-badge">🔒</span>' : ''}${p.img ? '<span class="mini-badge">图</span>' : ''}</div><div class="title-sub">${escapeHtml(p.en)}</div>`;
-      }
-      const tagsHtml = p.tags.slice(0, 3).map((t) => `<span class="row-tag">${escapeHtml(t)}</span>`).join('');
+      const tagsHtml = p.tags.slice(0, 3).map((tg) => `<span class="row-tag">${escapeHtml(tagLabel(tg))}</span>`).join('');
       return `
         <tr data-id="${p.id}" class="${isDone ? 'is-done' : ''}">
-          <td class="col-chk"><button class="chk-btn ${isDone ? 'on' : ''}" data-act="done" data-id="${p.id}" title="Toggle done">${isDone ? '✓' : '○'}</button></td>
-          <td class="col-star"><button class="star-btn ${isStar ? 'on' : ''}" data-act="star" data-id="${p.id}" title="Toggle bookmark">${isStar ? '★' : '☆'}</button></td>
-          <td class="col-id mono">#${pad4(p.id)}</td>
-          <td class="col-title">${titleHtml}</td>
-          <td class="col-diff"><span class="diff-pill ${p.diff}">${p.diff}</span></td>
+          <td class="col-chk"><button class="chk-btn ${isDone ? 'on' : ''}" data-act="done" data-id="${p.id}">${isDone ? '✓' : '○'}</button></td>
+          <td class="col-star"><button class="star-btn ${isStar ? 'on' : ''}" data-act="star" data-id="${p.id}">${isStar ? '★' : '☆'}</button></td>
+          <td class="col-id mono">${pad4(p.id)}</td>
+          <td class="col-title">
+            <div class="title-cell">
+              <span class="title-text">${escapeHtml(problemTitle(p))}</span>
+              ${p.paid ? '<span class="mini-tag">🔒</span>' : ''}
+              ${p.img ? `<span class="mini-tag">${L.imgBadge}</span>` : ''}
+            </div>
+          </td>
+          <td class="col-diff"><span class="diff-pill ${p.diff}">${L.diffs[p.diff]}</span></td>
           <td class="col-tags"><div class="row-tags">${tagsHtml}</div></td>
-          <td class="col-lang"><span class="lang-badge">${ext}</span></td>
+          <td class="col-lang"><span class="lang-chip">${ext}</span></td>
         </tr>
       `;
     }).join('');
 
-    $('pageInfo').textContent = `Page ${state.page} / ${totalPages}`;
+    $('pageInfo').textContent = L.pageFmt(state.page, totalPages);
     $('prevPage').disabled = state.page <= 1;
     $('nextPage').disabled = state.page >= totalPages;
   }
@@ -260,13 +516,14 @@
     const refs = grab('## 参考与致谢 / References & Acknowledgements');
 
     const mmdMatch = /```mermaid\n([\s\S]*?)\n```/.exec(diagramBlock);
-    const codeMatch = /```[a-z]*\n([\s\S]*?)\n```/.exec(codeBlock);
+    const codeMatch = /```([a-z]*)\n([\s\S]*?)\n```/.exec(codeBlock);
     return {
       desc,
       explCn,
       explEn,
       mermaid: mmdMatch ? mmdMatch[1].trim() : '',
-      code: codeMatch ? codeMatch[1] : '',
+      lang: codeMatch ? (codeMatch[1] || 'javascript') : 'javascript',
+      code: codeMatch ? codeMatch[2] : '',
       refs,
     };
   }
@@ -284,23 +541,34 @@
     }
   }
 
+  function highlightCode(el, code, lang) {
+    el.textContent = code;
+    el.className = `language-${lang}`;
+    if (window.hljs) {
+      el.removeAttribute('data-highlighted');
+      try { window.hljs.highlightElement(el); } catch {}
+    }
+  }
+
   async function renderDiagram() {
+    const L = t();
     const canvas = $('dDiagram');
-    if (!state.activeMermaid) {
-      canvas.innerHTML = '<p class="muted">No Mermaid diagram found for this problem.</p>';
+    const mmd = state.activeSec && state.activeSec.mermaid;
+    if (!mmd) {
+      canvas.innerHTML = `<p class="muted">${L.noDiagram}</p>`;
       return;
     }
-    if (state.diagramRenderedFor === `${state.activeId}:${document.documentElement.dataset.theme}`) return;
-    canvas.innerHTML = '<p class="muted">Rendering diagram…</p>';
+    const key = `${state.activeId}:${document.documentElement.dataset.theme}`;
+    if (state.diagramRenderedKey === key) return;
+    canvas.innerHTML = `<p class="muted">${L.renderDiagram}</p>`;
     try {
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
-      const uid = `mmd_${state.activeId}_${Date.now()}`;
-      const { svg } = await window.mermaid.render(uid, state.activeMermaid);
+      const { svg } = await window.mermaid.render(`mmd_${state.activeId}_${Date.now()}`, mmd);
       canvas.innerHTML = svg;
-      state.diagramRenderedFor = `${state.activeId}:${document.documentElement.dataset.theme}`;
+      state.diagramRenderedKey = key;
       applyZoom();
-    } catch (e) {
-      canvas.innerHTML = `<pre class="code-block">${escapeHtml(state.activeMermaid)}</pre>`;
+    } catch {
+      canvas.innerHTML = `<pre class="code-frame">${escapeHtml(mmd)}</pre>`;
     }
   }
 
@@ -310,47 +578,88 @@
     if (svg) svg.style.transform = `scale(${state.zoom})`;
   }
 
-  function updateExplLangView() {
-    $('dExplCn').hidden = state.explLang === 'en';
-    $('dExplEn').hidden = state.explLang === 'cn';
-  }
-
   function switchDrawerTab(tab) {
     document.querySelectorAll('#drawerTabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
     document.querySelectorAll('.tab-pane').forEach((p) => p.classList.toggle('active', p.id === `tab-${tab}`));
     if (tab === 'diagram') renderDiagram();
   }
 
-  async function openProblem(id, initialTab = 'desc') {
-    const p = state.data.problems.find((x) => x.id === id);
-    if (!p) return;
-    state.activeId = id;
-    state.zoom = 1;
-    state.diagramRenderedFor = null;
-    history.replaceState(null, '', initialTab && initialTab !== 'desc' ? `#${id}/${initialTab}` : `#${id}`);
+  function syncDrawerButtons() {
+    const L = t();
+    const done = state.done.has(state.activeId);
+    const star = state.star.has(state.activeId);
+    $('dDoneBtn').textContent = done ? `✓ ${L.solved}` : L.markDone;
+    $('dDoneBtn').classList.toggle('done-active', done);
+    $('dStarBtn').textContent = star ? '★' : '☆';
+    $('dStarBtn').style.color = star ? '#f59e0b' : '';
+  }
 
+  function populateDrawerBody(p, md) {
+    const L = t();
+    const dirUrl = `${state.solBase}${encSeg(p.dir)}/`;
+    const rewriteImgs = (s) => s
+      .replace(/src="\.\/images\//g, `src="${dirUrl}images/`)
+      .replace(/\]\(\.\/images\//g, `](${dirUrl}images/`);
+
+    const sec = parseReadmeSections(md);
+    state.activeSec = sec;
+
+    const notice = $('dDescNotice');
+    if (L.enNotice) {
+      notice.innerHTML = L.enNotice(p.slug);
+      notice.hidden = false;
+    } else {
+      notice.hidden = true;
+    }
+
+    $('dDesc').innerHTML = rewriteImgs(sec.desc);
+    const activeExpl = state.lang === 'zh' ? sec.explCn : (sec.explEn || sec.explCn);
+    renderMarkdownWithMath($('dExpl'), rewriteImgs(activeExpl));
+
+    $('dCodeFile').textContent = p.file;
+    $('dCliHint').textContent = `npm run practice -- ${p.id}`;
+    highlightCode($('dCode'), sec.code, sec.lang);
+    renderMarkdownWithMath($('dRefs'), sec.refs);
+  }
+
+  function renderDrawerHeader(p) {
+    const L = t();
     $('dId').textContent = `#${pad4(p.id)}`;
-    $('dDiff').textContent = p.diff;
+    $('dDiff').textContent = L.diffs[p.diff];
     $('dDiff').className = `diff-pill ${p.diff}`;
-    $('dCat').textContent = p.cat;
+    $('dCat').textContent = L.cats[p.cat] || p.cat;
+    $('dPaid').textContent = `🔒 ${L.premium}`;
     $('dPaid').hidden = !p.paid;
-    $('dTitle').textContent = p.cn && p.cn !== p.en ? `${p.cn} · ${p.en}` : p.en;
+    $('dTitle').textContent = problemTitle(p);
     syncDrawerButtons();
 
+    const lcUrl = state.lang === 'zh'
+      ? `https://leetcode.cn/problems/${p.slug}/description/`
+      : `https://leetcode.com/problems/${p.slug}/description/`;
     const ghDir = `https://github.com/etheranl/leetcode/tree/master/solutions/${encSeg(p.dir)}`;
     const ghFile = `https://github.com/etheranl/leetcode/blob/master/solutions/${encSeg(p.dir)}/${encSeg(p.file)}`;
     $('dLinks').innerHTML = `
-      <a href="https://leetcode.cn/problems/${p.slug}/description/" target="_blank" rel="noopener">力扣中文 ↗</a>
-      <a href="https://leetcode.com/problems/${p.slug}/description/" target="_blank" rel="noopener">LeetCode EN ↗</a>
-      <a href="${ghFile}" target="_blank" rel="noopener">GitHub Source ↗</a>
-      <a href="${ghDir}" target="_blank" rel="noopener">GitHub Folder ↗</a>
+      <a href="${lcUrl}" target="_blank" rel="noopener">${L.lcLink}</a>
+      <a href="${ghFile}" target="_blank" rel="noopener">${L.ghFile}</a>
+      <a href="${ghDir}" target="_blank" rel="noopener">${L.ghDir}</a>
     `;
+  }
 
-    // Reset spoiler guard & default to Statement tab
+  async function openProblem(id, initialTab = 'desc') {
+    const p = state.data.problems.find((x) => x.id === id);
+    if (!p) return;
+    const L = t();
+    state.activeId = id;
+    state.activeSec = null;
+    state.zoom = 1;
+    state.diagramRenderedKey = null;
+    history.replaceState(null, '', initialTab && initialTab !== 'desc' ? `#${id}/${initialTab}` : `#${id}`);
+
+    renderDrawerHeader(p);
     $('spoilerGate').hidden = false;
     $('explContent').hidden = true;
     switchDrawerTab('desc');
-    $('dDesc').innerHTML = '<p class="muted">Loading problem…</p>';
+    $('dDesc').innerHTML = `<p class="muted">${L.loading}</p>`;
     $('drawerBackdrop').hidden = false;
     $('drawer').classList.add('open');
     $('drawer').setAttribute('aria-hidden', 'false');
@@ -364,28 +673,13 @@
         md = await r.text();
         state.activeMdCache.set(id, md);
       } catch (e) {
-        $('dDesc').innerHTML = `<p class="muted">Could not load local README (${escapeHtml(e.message)}). <a href="${ghDir}" target="_blank" rel="noopener">Open on GitHub ↗</a></p>`;
+        const ghDir = `https://github.com/etheranl/leetcode/tree/master/solutions/${encSeg(p.dir)}`;
+        $('dDesc').innerHTML = `<p class="muted">${escapeHtml(L.loadError(e.message))} <a href="${ghDir}" target="_blank" rel="noopener">${L.openGithub}</a></p>`;
         return;
       }
     }
 
-    // Rewrite relative ./images/ paths so images load cleanly from solutions/<dir>/images/
-    const rewriteImgs = (s) => s
-      .replace(/src="\.\/images\//g, `src="${dirUrl}images/`)
-      .replace(/\]\(\.\/images\//g, `](${dirUrl}images/`);
-
-    const sec = parseReadmeSections(md);
-    $('dDesc').innerHTML = rewriteImgs(sec.desc);
-    renderMarkdownWithMath($('dExplCn'), `<div class="expl-lang-badge">中文详解</div>\n\n${rewriteImgs(sec.explCn)}`);
-    renderMarkdownWithMath($('dExplEn'), `<div class="expl-lang-badge">English Explanation</div>\n\n${rewriteImgs(sec.explEn)}`);
-    updateExplLangView();
-
-    state.activeMermaid = sec.mermaid;
-    state.activeCodeText = sec.code;
-    $('dCodeFile').textContent = p.file;
-    $('dCliHint').textContent = `npm run practice -- ${p.id}`;
-    $('dCode').textContent = sec.code;
-    renderMarkdownWithMath($('dRefs'), sec.refs);
+    populateDrawerBody(p, md);
     if (initialTab && initialTab !== 'desc') switchDrawerTab(initialTab);
   }
 
@@ -394,15 +688,6 @@
     $('drawer').setAttribute('aria-hidden', 'true');
     $('drawerBackdrop').hidden = true;
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-  }
-
-  function syncDrawerButtons() {
-    const done = state.done.has(state.activeId);
-    const star = state.star.has(state.activeId);
-    $('dDoneBtn').textContent = done ? '✓ Solved' : 'Mark Done';
-    $('dDoneBtn').classList.toggle('done-active', done);
-    $('dStarBtn').textContent = star ? '★' : '☆';
-    $('dStarBtn').style.color = star ? '#f59e0b' : '';
   }
 
   function stepProblem(delta) {
@@ -421,6 +706,21 @@
     if (state.activeId === id) syncDrawerButtons();
   }
 
+  function setLanguage(lang) {
+    state.lang = lang;
+    localStorage.setItem(STORAGE_LANG, lang);
+    renderChrome();
+    renderNavigation();
+    renderTable();
+    updateProgress();
+    if ($('drawer').classList.contains('open') && state.activeId) {
+      const p = state.data.problems.find((x) => x.id === state.activeId);
+      const md = state.activeMdCache.get(state.activeId);
+      if (p) renderDrawerHeader(p);
+      if (p && md) populateDrawerBody(p, md);
+    }
+  }
+
   function bindEvents() {
     let searchTimer = null;
     $('searchInput').addEventListener('input', (e) => {
@@ -431,14 +731,13 @@
       }, 90);
     });
 
-    $('planList').addEventListener('click', (e) => {
+    $('planTabs').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-plan]');
       if (!btn) return;
       state.plan = btn.dataset.plan;
       if (state.plan) state.cat = '';
-      renderRail();
+      renderNavigation();
       applyFilters();
-      closeMobileRail();
     });
 
     $('catList').addEventListener('click', (e) => {
@@ -446,7 +745,7 @@
       if (!btn) return;
       state.cat = state.cat === btn.dataset.cat ? '' : btn.dataset.cat;
       if (state.cat) state.plan = '';
-      renderRail();
+      renderNavigation();
       applyFilters();
       closeMobileRail();
     });
@@ -455,32 +754,31 @@
       const btn = e.target.closest('[data-diff]');
       if (!btn) return;
       state.diff = btn.dataset.diff;
-      document.querySelectorAll('#diffChips button').forEach((b) => b.classList.toggle('active', b === btn));
+      renderChrome();
       applyFilters();
+      closeMobileRail();
     });
 
-    $('tagCloud').addEventListener('click', (e) => {
+    $('tagList').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-tag]');
       if (!btn) return;
       state.tag = state.tag === btn.dataset.tag ? '' : btn.dataset.tag;
-      renderRail();
+      renderNavigation();
       applyFilters();
+      closeMobileRail();
     });
 
     $('statusSwitch').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-status]');
       if (!btn) return;
       state.status = btn.dataset.status;
-      document.querySelectorAll('#statusSwitch button').forEach((b) => b.classList.toggle('active', b === btn));
+      renderChrome();
       applyFilters();
     });
 
     $('langSwitch').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-lang]');
-      if (!btn) return;
-      state.lang = btn.dataset.lang;
-      document.querySelectorAll('#langSwitch button').forEach((b) => b.classList.toggle('active', b === btn));
-      renderTable();
+      if (btn && btn.dataset.lang !== state.lang) setLanguage(btn.dataset.lang);
     });
 
     $('sortSelect').addEventListener('change', (e) => {
@@ -496,9 +794,8 @@
       state.tag = '';
       state.status = 'all';
       $('searchInput').value = '';
-      document.querySelectorAll('#diffChips button').forEach((b) => b.classList.toggle('active', b.dataset.diff === ''));
-      document.querySelectorAll('#statusSwitch button').forEach((b) => b.classList.toggle('active', b.dataset.status === 'all'));
-      renderRail();
+      renderChrome();
+      renderNavigation();
       applyFilters();
     };
     $('clearBtn').addEventListener('click', resetAll);
@@ -530,11 +827,10 @@
       document.documentElement.dataset.theme = next;
       localStorage.setItem(STORAGE_THEME, next);
       configureMermaid(next);
-      state.diagramRenderedFor = null;
+      state.diagramRenderedKey = null;
       if ($('tab-diagram').classList.contains('active') && state.activeId) renderDiagram();
     });
 
-    // Drawer controls
     $('dCloseBtn').addEventListener('click', closeDrawer);
     $('drawerBackdrop').addEventListener('click', closeDrawer);
     $('dDoneBtn').addEventListener('click', () => toggleSet(state.done, state.activeId));
@@ -555,27 +851,20 @@
       $('spoilerGate').hidden = false;
       $('explContent').hidden = true;
     });
-    $('explLangSwitch').addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-elang]');
-      if (!btn) return;
-      state.explLang = btn.dataset.elang;
-      document.querySelectorAll('#explLangSwitch button').forEach((b) => b.classList.toggle('active', b === btn));
-      updateExplLangView();
-    });
 
     $('zoomInBtn').addEventListener('click', () => { state.zoom = Math.min(2.2, +(state.zoom + 0.15).toFixed(2)); applyZoom(); });
     $('zoomOutBtn').addEventListener('click', () => { state.zoom = Math.max(0.5, +(state.zoom - 0.15).toFixed(2)); applyZoom(); });
     $('zoomResetBtn').addEventListener('click', () => { state.zoom = 1; applyZoom(); });
 
     $('copyCodeBtn').addEventListener('click', async () => {
+      if (!state.activeSec) return;
       try {
-        await navigator.clipboard.writeText(state.activeCodeText);
-        $('copyCodeBtn').textContent = 'Copied ✓';
-        setTimeout(() => { $('copyCodeBtn').textContent = 'Copy Code'; }, 1400);
+        await navigator.clipboard.writeText(state.activeSec.code);
+        $('copyCodeBtn').textContent = t().copied;
+        setTimeout(() => { $('copyCodeBtn').textContent = t().copyCode; }, 1400);
       } catch {}
     });
 
-    // Mobile rail
     const closeMobileRail = () => {
       $('rail').classList.remove('open');
       $('railBackdrop').classList.remove('open');
@@ -586,7 +875,6 @@
     });
     $('railBackdrop').addEventListener('click', closeMobileRail);
 
-    // Keyboard shortcuts
     window.addEventListener('keydown', (e) => {
       if (e.key === '/' && document.activeElement !== $('searchInput')) {
         e.preventDefault();
@@ -594,17 +882,21 @@
       } else if (e.key === 'Escape') {
         closeDrawer();
         closeMobileRail();
+      } else if ($('drawer').classList.contains('open') && document.activeElement !== $('searchInput')) {
+        if (e.key === 'ArrowLeft') stepProblem(-1);
+        else if (e.key === 'ArrowRight') stepProblem(1);
       }
     });
   }
 
   async function boot() {
     initTheme();
+    renderChrome();
     bindEvents();
     const [res, solBase] = await Promise.all([fetch('./data.json'), detectSolutionsBase()]);
     state.data = await res.json();
     state.solBase = solBase;
-    renderRail();
+    renderNavigation();
     applyFilters();
 
     const hashMatch = /^#(\d+)(?:\/(desc|expl|diagram|code))?$/.exec(location.hash);
@@ -612,6 +904,6 @@
   }
 
   boot().catch((err) => {
-    $('resultCount').textContent = `Failed to load data.json: ${err.message}`;
+    $('resultCount').textContent = t().loadError(err.message);
   });
 })();

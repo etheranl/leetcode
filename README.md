@@ -10,10 +10,10 @@ English | [简体中文](./README_CN.md)
 [![Problems](https://img.shields.io/badge/Solved-4%2C141%20%2F%204%2C142-2563EB?style=flat)](./docs/index/0001-1000.md)
 [![Zero-Dep JS](https://img.shields.io/badge/Pure%20JS-3%2C790-F59E0B?style=flat)](./templates/README.md)
 [![Mermaid Diagrams](https://img.shields.io/badge/Mermaid%20Diagrams-4%2C141-0D9488?style=flat)](./solutions/0002%20Add%20Two%20Numbers/README.md)
-[![Live Workbench](https://img.shields.io/badge/Web%20Workbench-GitHub%20Pages-0EA5E9?style=flat)](https://etheranl.github.io/leetcode/)
+[![Sieve Workbench](https://img.shields.io/badge/Sieve%20Workbench-GitHub%20Pages-3B5BDB?style=flat)](https://etheranl.github.io/leetcode/)
 [![License](https://img.shields.io/badge/License-MIT%20%2F%20CC--BY--SA--4.0-64748B?style=flat)](./LICENSE)
 
-[Interactive Web Workbench](https://etheranl.github.io/leetcode/) · [Hot 100](./docs/plans/hot-100.md) · [Top Interview 150](./docs/plans/top-interview-150.md) · [Blind 75](./docs/plans/blind-75.md) · [JS Templates](./templates/README.md) · [Full Index](./docs/index/0001-1000.md)
+[Sieve Web Workbench](https://etheranl.github.io/leetcode/) · [Hot 100](./docs/plans/hot-100.md) · [Top Interview 150](./docs/plans/top-interview-150.md) · [Blind 75](./docs/plans/blind-75.md) · [JS Templates](./templates/README.md) · [Full Index](./docs/index/0001-1000.md)
 
 </div>
 

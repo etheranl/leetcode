@@ -10,10 +10,10 @@
 [![题库覆盖](https://img.shields.io/badge/已覆盖-4%2C141%20%2F%204%2C142-2563EB?style=flat)](./docs/index/0001-1000.md)
 [![零依赖 JS](https://img.shields.io/badge/纯%20JS%20零依赖-3%2C790-F59E0B?style=flat)](./templates/README.md)
 [![Mermaid 图示](https://img.shields.io/badge/Mermaid%20流程图-4%2C141-0D9488?style=flat)](./solutions/0002%20Add%20Two%20Numbers/README.md)
-[![在线刷题站](https://img.shields.io/badge/在线交互工作台-GitHub%20Pages-0EA5E9?style=flat)](https://etheranl.github.io/leetcode/)
+[![Sieve 在线工作台](https://img.shields.io/badge/Sieve%20在线工作台-GitHub%20Pages-3B5BDB?style=flat)](https://etheranl.github.io/leetcode/)
 [![License](https://img.shields.io/badge/License-MIT%20%2F%20CC--BY--SA--4.0-64748B?style=flat)](./LICENSE)
 
-[在线刷题工作台](https://etheranl.github.io/leetcode/) · [力扣热题 100](./docs/plans/hot-100.md) · [面试经典 150](./docs/plans/top-interview-150.md) · [Blind 75](./docs/plans/blind-75.md) · [JS 模板库](./templates/README.md) · [完整题库索引](./docs/index/0001-1000.md)
+[Sieve 在线刷题工坊](https://etheranl.github.io/leetcode/) · [力扣热题 100](./docs/plans/hot-100.md) · [面试经典 150](./docs/plans/top-interview-150.md) · [Blind 75](./docs/plans/blind-75.md) · [JS 模板库](./templates/README.md) · [完整题库索引](./docs/index/0001-1000.md)
 
 </div>
 
