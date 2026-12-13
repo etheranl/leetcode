@@ -161,6 +161,15 @@ for (const d of dirs) {
   for (const h of REQ_HEADERS) {
     if (!md.includes(h)) errors.push(`${d}/README.md: missing section '${h}'`);
   }
+  const enExplStart = md.indexOf('\n## Solution Explanation (English)\n');
+  if (enExplStart >= 0) {
+    const bodyStart = enExplStart + '\n## Solution Explanation (English)\n'.length;
+    const nextH = md.slice(bodyStart).search(/\n## /);
+    const enExplBody = nextH < 0 ? md.slice(bodyStart) : md.slice(bodyStart, bodyStart + nextH);
+    if (/[\u4e00-\u9fff]/.test(enExplBody)) {
+      errors.push(`${d}/README.md: English explanation contains CJK characters`);
+    }
+  }
   const mm = /```mermaid\n([\s\S]*?)\n```/.exec(md);
   if (!mm) {
     errors.push(`${d}/README.md: missing mermaid block`);
@@ -223,6 +232,44 @@ for (const extraJs of ['site/app.js', 'scripts/practice.js', 'scripts/build_docs
     try { new vm.Script(fs.readFileSync(fp, 'utf8'), { filename: fp }); }
     catch (e) { errors.push(`${extraJs}: syntax error: ${e.message.split('\n')[0]}`); }
   }
+}
+
+// Verify English site chunks (site/en/*.json): full coverage, valid Mermaid, local images, zero CJK
+const enSiteDir = path.join(ROOT, 'site', 'en');
+if (!fs.existsSync(enSiteDir)) {
+  errors.push('site/en: directory missing');
+} else {
+  const enMap = new Map();
+  for (const f of fs.readdirSync(enSiteDir).filter((x) => x.endsWith('.json'))) {
+    try {
+      const obj = JSON.parse(fs.readFileSync(path.join(enSiteDir, f), 'utf8'));
+      for (const [k, v] of Object.entries(obj)) enMap.set(+k, v);
+    } catch (e) {
+      errors.push(`site/en/${f}: invalid JSON (${e.message})`);
+    }
+  }
+  const CJK_RE = /[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]/;
+  let enOk = 0;
+  for (const d of dirs) {
+    const id = +d.slice(0, 4);
+    const entry = enMap.get(id);
+    if (!entry || !entry.desc || !entry.mmd) {
+      errors.push(`site/en: missing desc or mmd for #${id}`);
+      continue;
+    }
+    if (CJK_RE.test(entry.desc)) errors.push(`site/en #${id}: EN desc contains CJK`);
+    if (CJK_RE.test(entry.mmd)) errors.push(`site/en #${id}: EN mermaid contains CJK`);
+    const mErrs = validateMermaid(entry.mmd);
+    if (mErrs.length) errors.push(`site/en #${id}: EN mermaid error: ${mErrs[0]}`);
+    for (const m of entry.desc.matchAll(/src="\.\/images\/([^"]+)"/g)) {
+      const fn = decodeURIComponent(m[1]);
+      if (!fs.existsSync(path.join(SOL, d, 'images', fn))) {
+        errors.push(`site/en #${id}: broken local image ./images/${fn}`);
+      }
+    }
+    enOk++;
+  }
+  counts.enSite = enOk;
 }
 
 console.log('Repository verification:', counts);

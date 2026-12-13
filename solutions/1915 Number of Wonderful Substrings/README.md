@@ -112,7 +112,7 @@ The time complexity is $O(n\Sigma)$, and the space complexity is $O(2^{\Sigma})$
 
 Similar problems:
 
-- [1371. 每个元音包含偶数次的最长子字符串](https://github.com/doocs/leetcode/blob/main/solution/1300-1399/1371.Find%20the%20Longest%20Substring%20Containing%20Vowels%20in%20Even%20Counts/README_EN.md)
+- [1371. Find the Longest Substring Containing Vowels in Even Counts](https://github.com/doocs/leetcode/blob/main/solution/1300-1399/1371.Find%20the%20Longest%20Substring%20Containing%20Vowels%20in%20Even%20Counts/README_EN.md)
 
 ## 解法图示 / Diagram
 

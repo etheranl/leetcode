@@ -5,7 +5,7 @@
   const STORAGE_DONE = 'sieve_done_v1';
   const STORAGE_STAR = 'sieve_star_v1';
   const STORAGE_THEME = 'sieve_theme_v1';
-  const STORAGE_LANG = 'sieve_lang_v1';
+  const STORAGE_LANG = 'sieve_lang_v2';
   const STORAGE_CODE_LANG = 'sieve_code_lang_v1';
 
   // Complete CN -> EN tag dictionary (100% coverage of all 163 tags in data.json)
@@ -193,7 +193,7 @@
       lcLink: 'LeetCode ↗',
       ghFile: 'GitHub Source ↗',
       ghDir: 'GitHub Folder ↗',
-      enNotice: (slug) => `Archived statement is in official Chinese. <a href="https://leetcode.com/problems/${slug}/description/" target="_blank" rel="noopener">Read English statement on LeetCode ↗</a>`,
+      enNotice: null,
       spoilerTitle: 'Think before peeking',
       spoilerDesc: 'Sketch the data structures, invariants, and complexity before revealing the walkthrough.',
       revealBtn: 'Reveal Approach',
@@ -216,7 +216,7 @@
     if (urlLang === 'zh' || urlLang === 'en') return urlLang;
     const saved = localStorage.getItem(STORAGE_LANG);
     if (saved === 'zh' || saved === 'en') return saved;
-    return (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+    return 'en';
   }
 
   const state = {
@@ -239,6 +239,7 @@
     activeId: null,
     activeSec: null,
     activeMdCache: new Map(),
+    enChunkCache: new Map(),
     diagramRenderedKey: null,
     zoom: 1,
     solBase: null,
@@ -479,7 +480,8 @@
     if (state.plan) activeParts.push(L.plans[state.plan]);
     if (state.cat) activeParts.push(L.cats[state.cat] || state.cat);
     if (state.diff) activeParts.push(L.diffs[state.diff]);
-    if (state.langFilter) activeParts.push(state.langFilter.toUpperCase());
+    const LANG_NAME = { js: 'JS', go: 'Go', rs: 'Rust', sql: 'SQL', py: 'Python', sh: 'Shell' };
+    if (state.langFilter) activeParts.push(LANG_NAME[state.langFilter] || state.langFilter.toUpperCase());
     if (state.tag) activeParts.push(tagLabel(state.tag));
     if (state.status !== 'all') activeParts.push(L.statuses[state.status]);
     $('activeFilterLabel').textContent = activeParts.join(' · ');
@@ -589,17 +591,19 @@
   async function renderDiagram() {
     const L = t();
     const canvas = $('dDiagram');
-    const mmd = state.activeSec && state.activeSec.mermaid;
+    const mmd = state.activeSec
+      ? (state.lang === 'en' ? (state.activeSec.mermaidEn || state.activeSec.mermaid) : state.activeSec.mermaid)
+      : '';
     if (!mmd) {
       canvas.innerHTML = `<p class="muted">${L.noDiagram}</p>`;
       return;
     }
-    const key = `${state.activeId}:${document.documentElement.dataset.theme}`;
+    const key = `${state.activeId}:${state.lang}:${document.documentElement.dataset.theme}`;
     if (state.diagramRenderedKey === key) return;
     canvas.innerHTML = `<p class="muted">${L.renderDiagram}</p>`;
     try {
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
-      const { svg } = await window.mermaid.render(`mmd_${state.activeId}_${Date.now()}`, mmd);
+      const { svg } = await window.mermaid.render(`mmd_${state.activeId}_${state.lang}_${Date.now()}`, mmd);
       canvas.innerHTML = svg;
       state.diagramRenderedKey = key;
       applyZoom();
@@ -655,7 +659,19 @@
     highlightCode($('dCode'), cur.code, cur.lang);
   }
 
-  function populateDrawerBody(p, md) {
+  async function loadEnEntry(id) {
+    const bucket = String(Math.floor(id / 100)).padStart(2, '0');
+    if (!state.enChunkCache.has(bucket)) {
+      const p = fetch(`./en/${bucket}.json`)
+        .then((r) => (r.ok ? r.json() : {}))
+        .catch(() => ({}));
+      state.enChunkCache.set(bucket, p);
+    }
+    const chunk = await state.enChunkCache.get(bucket);
+    return (chunk && chunk[String(id)]) || null;
+  }
+
+  function populateDrawerBody(p, md, enEntry) {
     const L = t();
     const dirUrl = `${state.solBase}${encSeg(p.dir)}/`;
     const rewriteImgs = (s) => s
@@ -663,6 +679,7 @@
       .replace(/\]\(\.\/images\//g, `](${dirUrl}images/`);
 
     const sec = parseReadmeSections(md);
+    sec.mermaidEn = (enEntry && enEntry.mmd) || '';
     state.activeSec = sec;
 
     const notice = $('dDescNotice');
@@ -673,7 +690,8 @@
       notice.hidden = true;
     }
 
-    $('dDesc').innerHTML = rewriteImgs(sec.desc);
+    const activeDesc = state.lang === 'en' && enEntry && enEntry.desc ? enEntry.desc : sec.desc;
+    $('dDesc').innerHTML = rewriteImgs(activeDesc);
     const activeExpl = state.lang === 'zh' ? sec.explCn : (sec.explEn || sec.explCn);
     renderMarkdownWithMath($('dExpl'), rewriteImgs(activeExpl));
 
@@ -751,6 +769,7 @@
 
     const dirUrl = `${state.solBase}${encSeg(p.dir)}/`;
     let md = state.activeMdCache.get(id);
+    const enPromise = state.lang === 'en' ? loadEnEntry(id) : Promise.resolve(null);
     if (!md) {
       try {
         const r = await fetch(`${dirUrl}README.md`);
@@ -763,8 +782,10 @@
         return;
       }
     }
+    const enEntry = await enPromise;
+    if (state.activeId !== id) return;
 
-    populateDrawerBody(p, md);
+    populateDrawerBody(p, md, enEntry);
     if (initialTab && initialTab !== 'desc') switchDrawerTab(initialTab);
   }
 
@@ -791,7 +812,7 @@
     if (state.activeId === id) syncDrawerButtons();
   }
 
-  function setLanguage(lang) {
+  async function setLanguage(lang) {
     state.lang = lang;
     localStorage.setItem(STORAGE_LANG, lang);
     renderChrome();
@@ -799,10 +820,17 @@
     renderTable();
     updateProgress();
     if ($('drawer').classList.contains('open') && state.activeId) {
-      const p = state.data.problems.find((x) => x.id === state.activeId);
-      const md = state.activeMdCache.get(state.activeId);
+      const id = state.activeId;
+      const p = state.data.problems.find((x) => x.id === id);
+      const md = state.activeMdCache.get(id);
       if (p) renderDrawerHeader(p);
-      if (p && md) populateDrawerBody(p, md);
+      if (p && md) {
+        const enEntry = lang === 'en' ? await loadEnEntry(id) : null;
+        if (state.activeId !== id || state.lang !== lang) return;
+        state.diagramRenderedKey = null;
+        populateDrawerBody(p, md, enEntry);
+        if ($('tab-diagram').classList.contains('active')) renderDiagram();
+      }
     }
   }
 
